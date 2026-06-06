@@ -14,10 +14,10 @@
     "serve": {
       "executor": "@nx/next:server",
       "defaultConfiguration": "development",
-      "options": { "buildTarget": "web:build", "dev": true },
+      "options": { "buildTarget": "web:build", "dev": true, "port": 3000 },
       "configurations": {
-        "development": { "buildTarget": "web:build:development", "dev": true },
-        "production": { "buildTarget": "web:build:production", "dev": false }
+        "development": { "buildTarget": "web:build:development", "dev": true, "port": 3000 },
+        "production": { "buildTarget": "web:build:production", "dev": false, "port": 3000 }
       }
     },
     "lint": { "executor": "@nx/eslint:lint" }

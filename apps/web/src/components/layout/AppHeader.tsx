@@ -1,6 +1,7 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   AppBar,
@@ -11,12 +12,17 @@ import {
   IconButton,
   Toolbar,
   Typography,
+  Menu,
+  MenuItem,
+  Button,
 } from '@mui/material';
 import NotificationsNoneRoundedIcon from '@mui/icons-material/NotificationsNoneRounded';
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
 import BusinessRoundedIcon from '@mui/icons-material/BusinessRounded';
 
 import { Logo } from '../ui/Logo';
+import { createClient } from '../../lib/supabase/client';
+import { getMe, type User } from '../../lib/api/users';
 
 const NAV_ITEMS = [
   { key: 'jobs', label: 'Find jobs', href: '/jobs' },
@@ -26,6 +32,62 @@ const NAV_ITEMS = [
 
 export function AppHeader() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const supabase = createClient();
+
+  useEffect(() => {
+    loadUser();
+  }, []);
+
+  const loadUser = async () => {
+    try {
+      const userData = await getMe();
+      setUser(userData);
+    } catch (error) {
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    router.push('/login');
+    router.refresh();
+    handleMenuClose();
+  };
+
+  const handleProfile = () => {
+    router.push('/profile');
+    handleMenuClose();
+  };
+
+  const handleMessages = () => {
+    router.push('/messages');
+    handleMenuClose();
+  };
+
+  const handleMyJobs = () => {
+    router.push('/dashboard');
+    handleMenuClose();
+  };
+
+  const handleMyApplications = () => {
+    router.push('/applications');
+    handleMenuClose();
+  };
+
   const isActive = (key: string) =>
     key === 'jobs' || key === 'messages' ? pathname.startsWith(`/${key}`) : pathname === key;
 
@@ -154,22 +216,59 @@ export function AppHeader() {
             </Badge>
           </IconButton>
 
-          {/* Avatar */}
-          <Avatar
-            sx={{
-              width: 38,
-              height: 38,
-              bgcolor: '#EDF2F9',
-              color: '#1D3461',
-              fontWeight: 700,
-              fontSize: 14,
-              cursor: 'pointer',
-              border: '2px solid #fff',
-              boxShadow: '0 0 0 1.5px #E2E8F0',
-            }}
-          >
-            DA
-          </Avatar>
+          {/* Avatar with dropdown */}
+          {!loading && user ? (
+            <>
+              <Avatar
+                onClick={handleMenuOpen}
+                sx={{
+                  width: 38,
+                  height: 38,
+                  bgcolor: '#EDF2F9',
+                  color: '#1D3461',
+                  fontWeight: 700,
+                  fontSize: 14,
+                  cursor: 'pointer',
+                  border: '2px solid #fff',
+                  boxShadow: '0 0 0 1.5px #E2E8F0',
+                }}
+              >
+                {`${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() || 'U'}
+              </Avatar>
+              <Menu
+                anchorEl={anchorEl}
+                open={Boolean(anchorEl)}
+                onClose={handleMenuClose}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+              >
+                <MenuItem onClick={handleProfile}>Профіль</MenuItem>
+                <MenuItem onClick={handleMessages}>Повідомлення</MenuItem>
+                {user.role === 'EMPLOYER' && (
+                  <MenuItem onClick={handleMyJobs}>Мої вакансії</MenuItem>
+                )}
+                {user.role === 'DOCTOR' && (
+                  <MenuItem onClick={handleMyApplications}>Мої відгуки</MenuItem>
+                )}
+                <MenuItem onClick={handleLogout} sx={{ color: '#d32f2f' }}>
+                  Logout
+                </MenuItem>
+              </Menu>
+            </>
+          ) : (
+            !loading && (
+              <Button
+                variant="contained"
+                onClick={() => router.push('/login')}
+                sx={{
+                  bgcolor: '#1976d2',
+                  '&:hover': { bgcolor: '#1565c0' },
+                }}
+              >
+                Login
+              </Button>
+            )
+          )}
         </Toolbar>
       </Container>
     </AppBar>

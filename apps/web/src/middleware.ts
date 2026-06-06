@@ -1,7 +1,17 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { createServerClient } from '@supabase/ssr'
+
+const protectedRoutes = ['/jobs/new', '/dashboard', '/applications', '/profile', '/messages']
 
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl
+
+  // Skip Supabase auth if credentials are not set (for development)
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return NextResponse.next()
+  }
+
+  const { createServerClient } = await import('@supabase/ssr')
+
   let supabaseResponse = NextResponse.next({
     request,
   })
@@ -46,6 +56,15 @@ export async function middleware(request: NextRequest) {
     })
   } else {
     supabaseResponse.cookies.delete('sb-access-token')
+  }
+
+  // Route protection
+  const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route))
+
+  if (isProtectedRoute && !user) {
+    const redirectUrl = new URL('/login', request.url)
+    redirectUrl.searchParams.set('next', pathname)
+    return NextResponse.redirect(redirectUrl)
   }
 
   return supabaseResponse

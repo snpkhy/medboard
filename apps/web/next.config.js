@@ -6,6 +6,7 @@ const nextConfig = {
   nx: { svgr: false },
   reactStrictMode: true,
   experimental: {},
+  port: 3000,
 };
 
 module.exports = composePlugins(withNx)(nextConfig);
