@@ -47,7 +47,17 @@ export function AppHeader() {
       const userData = await getMe();
       setUser(userData);
     } catch (error) {
-      setUser(null);
+      // Only treat 401/unauthorized as "not logged in"
+      // Other errors (network, 500, etc.) are transient - don't log out user
+      const isAuthError = error instanceof Error && (
+        error.message.includes('401') ||
+        error.message.includes('Unauthorized') ||
+        error.message.includes('JWT')
+      );
+      if (isAuthError) {
+        setUser(null);
+      }
+      // For transient errors, keep current user state (if any)
     } finally {
       setLoading(false);
     }

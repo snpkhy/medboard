@@ -1,104 +1,130 @@
-export interface Message {
-  id: string;
-  conversationId: string;
-  senderId: string;
-  content: string;
-  createdAt: string;
-  read: boolean;
+import { gql } from 'graphql-request';
+
+import { ChatMessage, ConversationDetail, ConversationSummary } from '@medboard/shared-types';
+
+import { gqlClient } from '../graphql/client';
+import { getWsClient } from '../graphql/ws-client';
+
+const MESSAGE_FIELDS = gql`
+  fragment MessageFields on MessageType {
+    id
+    conversationId
+    senderId
+    body
+    readAt
+    createdAt
+  }
+`;
+
+const MY_CONVERSATIONS_QUERY = gql`
+  ${MESSAGE_FIELDS}
+  query MyConversations {
+    myConversations {
+      id
+      applicationId
+      jobId
+      jobTitle
+      counterpartId
+      counterpartName
+      lastMessage {
+        ...MessageFields
+      }
+      unreadCount
+      updatedAt
+    }
+  }
+`;
+
+const CONVERSATION_QUERY = gql`
+  ${MESSAGE_FIELDS}
+  query Conversation($id: ID!, $before: ID, $limit: Int) {
+    conversation(id: $id, before: $before, limit: $limit) {
+      id
+      applicationId
+      jobId
+      jobTitle
+      counterpartId
+      counterpartName
+      messages {
+        ...MessageFields
+      }
+    }
+  }
+`;
+
+const SEND_MESSAGE_MUTATION = gql`
+  ${MESSAGE_FIELDS}
+  mutation SendMessage($input: SendMessageInputType!) {
+    sendMessage(input: $input) {
+      ...MessageFields
+    }
+  }
+`;
+
+const MARK_READ_MUTATION = gql`
+  mutation MarkConversationRead($id: ID!) {
+    markConversationRead(id: $id)
+  }
+`;
+
+const MESSAGE_ADDED_SUBSCRIPTION = gql`
+  ${MESSAGE_FIELDS}
+  subscription MessageAdded($conversationId: ID!) {
+    messageAdded(conversationId: $conversationId) {
+      ...MessageFields
+    }
+  }
+`;
+
+export async function fetchMyConversations(): Promise<ConversationSummary[]> {
+  const data = await gqlClient.request<{ myConversations: ConversationSummary[] }>(
+    MY_CONVERSATIONS_QUERY,
+  );
+  return data.myConversations;
 }
 
-export interface Conversation {
-  id: string;
-  participantId: string;
-  participantName: string;
-  lastMessage?: string;
-  lastMessageAt?: string;
-  unreadCount: number;
+export async function fetchConversation(
+  id: string,
+  opts: { before?: string; limit?: number } = {},
+): Promise<ConversationDetail> {
+  const data = await gqlClient.request<{ conversation: ConversationDetail }>(
+    CONVERSATION_QUERY,
+    { id, ...opts },
+  );
+  return data.conversation;
 }
 
-export async function fetchMyConversations(): Promise<Conversation[]> {
-  await new Promise((resolve) => setTimeout(resolve, 500));
-
-  return [
-    {
-      id: '1',
-      participantId: 'user1',
-      participantName: 'Dr. John Smith',
-      lastMessage: 'Hello, I am interested in the position...',
-      lastMessageAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
-      unreadCount: 2,
-    },
-    {
-      id: '2',
-      participantId: 'user2',
-      participantName: 'MedCare Hospital',
-      lastMessage: 'Thank you for applying...',
-      lastMessageAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
-      unreadCount: 0,
-    },
-    {
-      id: '3',
-      participantId: 'user3',
-      participantName: 'City Clinic',
-      lastMessage: 'When can you start?',
-      lastMessageAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
-      unreadCount: 1,
-    },
-  ];
+export async function sendMessage(conversationId: string, body: string): Promise<ChatMessage> {
+  const data = await gqlClient.request<{ sendMessage: ChatMessage }>(SEND_MESSAGE_MUTATION, {
+    input: { conversationId, body },
+  });
+  return data.sendMessage;
 }
 
-export async function fetchConversation(conversationId: string): Promise<Message[]> {
-  await new Promise((resolve) => setTimeout(resolve, 500));
-
-  return [
-    {
-      id: '1',
-      conversationId,
-      senderId: 'user1',
-      content: 'Hello, I am interested in the position.',
-      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
-      read: true,
-    },
-    {
-      id: '2',
-      conversationId,
-      senderId: 'me',
-      content: 'Great! Can you tell me more about the role?',
-      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 23).toISOString(),
-      read: true,
-    },
-    {
-      id: '3',
-      conversationId,
-      senderId: 'user1',
-      content: 'It is a full-time position with flexible hours.',
-      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 22).toISOString(),
-      read: true,
-    },
-    {
-      id: '4',
-      conversationId,
-      senderId: 'user1',
-      content: 'Hello, I am interested in the position...',
-      createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
-      read: false,
-    },
-  ];
+export async function markConversationRead(id: string): Promise<boolean> {
+  const data = await gqlClient.request<{ markConversationRead: boolean }>(MARK_READ_MUTATION, {
+    id,
+  });
+  return data.markConversationRead;
 }
 
-export async function sendMessage(conversationId: string, content: string): Promise<Message> {
-  await new Promise((resolve) => setTimeout(resolve, 300));
-
-  return {
-    id: Math.random().toString(36).substr(2, 9),
-    conversationId,
-    senderId: 'me',
-    content,
-    createdAt: new Date().toISOString(),
-    read: true,
-  };
-}
-
-export async function markConversationRead(conversationId: string): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 300));
+/**
+ * Live messages for a conversation. Returns an unsubscribe function —
+ * always call it on unmount or the ws subscription leaks.
+ */
+export function subscribeToMessages(
+  conversationId: string,
+  onMessage: (message: ChatMessage) => void,
+  onError?: (error: unknown) => void,
+): () => void {
+  return getWsClient().subscribe<{ messageAdded: ChatMessage }>(
+    { query: MESSAGE_ADDED_SUBSCRIPTION, variables: { conversationId } },
+    {
+      next: (result) => {
+        if (result.data?.messageAdded) onMessage(result.data.messageAdded);
+      },
+      error: (err) => onError?.(err),
+      complete: () => undefined,
+    },
+  );
 }
