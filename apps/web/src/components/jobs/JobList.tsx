@@ -10,7 +10,7 @@ interface Props {
 
 export function JobList({ jobs }: Props) {
   if (jobs.length === 0) {
-    return <Typography color="text.secondary">Не знайдено вакансій за цими фільтрами.</Typography>;
+    return <Typography color="text.secondary">No jobs found matching these filters.</Typography>;
   }
 
   return (

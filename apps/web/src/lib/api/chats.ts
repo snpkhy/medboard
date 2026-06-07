@@ -61,6 +61,12 @@ const SEND_MESSAGE_MUTATION = gql`
   }
 `;
 
+const START_CONVERSATION_MUTATION = gql`
+  mutation StartConversation($applicationId: ID!) {
+    startConversation(applicationId: $applicationId)
+  }
+`;
+
 const MARK_READ_MUTATION = gql`
   mutation MarkConversationRead($id: ID!) {
     markConversationRead(id: $id)
@@ -99,6 +105,18 @@ export async function sendMessage(conversationId: string, body: string): Promise
     input: { conversationId, body },
   });
   return data.sendMessage;
+}
+
+/**
+ * Get-or-create the conversation for an application. Returns the conversation
+ * id to navigate to (`/messages/{id}`). Idempotent — safe to call repeatedly.
+ */
+export async function startConversation(applicationId: string): Promise<string> {
+  const data = await gqlClient.request<{ startConversation: string }>(
+    START_CONVERSATION_MUTATION,
+    { applicationId },
+  );
+  return data.startConversation;
 }
 
 export async function markConversationRead(id: string): Promise<boolean> {

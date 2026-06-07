@@ -8,7 +8,7 @@ export default function JobsClientPage({ jobs }: { jobs: JobSummary[] }) {
   return (
     <Container maxWidth="lg" sx={{ py: 6 }}>
       <Typography variant="h4" component="h1" fontWeight={700} gutterBottom>
-        Відкриті вакансії
+        Open positions
       </Typography>
       <JobList jobs={jobs} />
     </Container>

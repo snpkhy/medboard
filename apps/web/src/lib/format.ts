@@ -43,10 +43,10 @@ export const shiftLabel = (s?: string): string | null => (s ? SHIFT_LABEL[s] ?? 
 export const employmentLabel = (e: string): string => EMPLOYMENT_LABEL[e] ?? e;
 
 const JOB_STATUS_MAP: Record<string, { bg: string; color: string; label: string }> = {
-  DRAFT: { bg: 'warning.light', color: 'warning.main', label: 'Чернетка' },
-  PUBLISHED: { bg: 'success.light', color: 'success.main', label: 'Опубліковано' },
-  CLOSED: { bg: 'error.light', color: 'error.main', label: 'Закрито' },
-  ARCHIVED: { bg: 'grey.300', color: 'text.secondary', label: 'Архівовано' },
+  DRAFT: { bg: 'warning.light', color: 'warning.main', label: 'Draft' },
+  PUBLISHED: { bg: 'success.light', color: 'success.main', label: 'Published' },
+  CLOSED: { bg: 'error.light', color: 'error.main', label: 'Closed' },
+  ARCHIVED: { bg: 'grey.300', color: 'text.secondary', label: 'Archived' },
 };
 
 export function getJobStatusStyle(status: string) {
@@ -54,12 +54,12 @@ export function getJobStatusStyle(status: string) {
 }
 
 const APP_STATUS_MAP: Record<string, { color: 'primary' | 'warning' | 'secondary' | 'success' | 'error' | 'default'; label: string }> = {
-  SUBMITTED: { color: 'primary', label: 'Надіслано' },
-  REVIEWING: { color: 'warning', label: 'Розглядається' },
-  INTERVIEW: { color: 'secondary', label: 'Співбесіда' },
-  OFFER: { color: 'success', label: 'Оффер' },
-  REJECTED: { color: 'error', label: 'Відхилено' },
-  WITHDRAWN: { color: 'default', label: 'Відкликано' },
+  SUBMITTED: { color: 'primary', label: 'Submitted' },
+  REVIEWING: { color: 'warning', label: 'Reviewing' },
+  INTERVIEW: { color: 'secondary', label: 'Interview' },
+  OFFER: { color: 'success', label: 'Offer' },
+  REJECTED: { color: 'error', label: 'Rejected' },
+  WITHDRAWN: { color: 'default', label: 'Withdrawn' },
 };
 
 export function getAppStatusStyle(status: string) {

@@ -88,7 +88,7 @@ export function ApplySection({ jobId }: ApplySectionProps) {
       setDialogOpen(false);
     } catch (err: any) {
       console.error(err);
-      setError(err?.response?.errors?.[0]?.message || 'Щось пішло не так. Спробуйте ще раз.');
+      setError(err?.response?.errors?.[0]?.message || 'Something went wrong. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -114,7 +114,7 @@ export function ApplySection({ jobId }: ApplySectionProps) {
           },
         }}
       >
-        Заявку подано
+        Application submitted
       </Button>
     );
   }
@@ -139,23 +139,23 @@ export function ApplySection({ jobId }: ApplySectionProps) {
           },
         }}
       >
-        Відгукнутися
+        Apply
       </Button>
 
       <Dialog open={dialogOpen} onClose={handleClose} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ fontWeight: 800, fontSize: '1.25rem', pb: 1 }}>
-          Супровідний лист
+          Cover letter
         </DialogTitle>
         <form onSubmit={handleSubmit}>
           <DialogContent sx={{ pt: 1 }}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
-              Розкажіть роботодавцю, чому саме ваша кандидатура підходить на цю посаду. Додавання супровідного листа значно підвищує шанси на відповідь.
+              Tell the employer why you're a great fit for this role. Adding a cover letter significantly increases your chances of getting a response.
             </Typography>
             <TextField
               autoFocus
               multiline
               rows={5}
-              placeholder="Напишіть декілька слів про свій досвід та мотивацію..."
+              placeholder="Write a few words about your experience and motivation..."
               fullWidth
               variant="outlined"
               value={coverLetter}
@@ -177,7 +177,7 @@ export function ApplySection({ jobId }: ApplySectionProps) {
               variant="outlined"
               sx={{ px: 3 }}
             >
-              Скасувати
+              Cancel
             </Button>
             <Button
               type="submit"
@@ -185,7 +185,7 @@ export function ApplySection({ jobId }: ApplySectionProps) {
               variant="contained"
               sx={{ px: 4 }}
             >
-              {submitting ? 'Надсилання...' : 'Надіслати відгук'}
+              {submitting ? 'Submitting...' : 'Submit application'}
             </Button>
           </DialogActions>
         </form>

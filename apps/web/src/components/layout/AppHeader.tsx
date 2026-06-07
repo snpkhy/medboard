@@ -50,17 +50,17 @@ export function AppHeader() {
 
   // Build nav items dynamically
   const navItems = [
-    { label: 'Вакансії', href: '/jobs' },
+    { label: 'Jobs', href: '/jobs' },
   ];
 
   if (isAuthenticated && !loading) {
     if (role === 'DOCTOR') {
-      navItems.push({ label: 'Мої відгуки', href: '/applications' });
+      navItems.push({ label: 'My applications', href: '/applications' });
     } else if (role === 'EMPLOYER') {
-      navItems.push({ label: 'Кабінет', href: '/dashboard' });
-      navItems.push({ label: 'Створити вакансію', href: '/jobs/new' });
+      navItems.push({ label: 'Dashboard', href: '/dashboard' });
+      navItems.push({ label: 'Post a job', href: '/jobs/new' });
     }
-    navItems.push({ label: 'Повідомлення', href: '/messages' });
+    navItems.push({ label: 'Messages', href: '/messages' });
   }
 
   // Get initials
@@ -181,35 +181,35 @@ export function AppHeader() {
                   >
                     <Box sx={{ px: 2, py: 1.5 }}>
                       <Typography variant="subtitle2" fontWeight={700} color="text.primary">
-                        {firstName ? `${firstName} ${lastName}` : 'Користувач'}
+                        {firstName ? `${firstName} ${lastName}` : 'User'}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        {role === 'DOCTOR' ? 'Лікар' : 'Роботодавець'}
+                        {role === 'DOCTOR' ? 'Doctor' : 'Employer'}
                       </Typography>
                     </Box>
 
                     <MenuItem onClick={() => router.push('/profile')}>
                       <PersonOutlineRoundedIcon sx={{ mr: 1.5, fontSize: 20, color: 'text.secondary' }} />
-                      Профіль
+                      Profile
                     </MenuItem>
 
                     {role === 'EMPLOYER' && (
                       <MenuItem onClick={() => router.push('/dashboard')}>
                         <DashboardRoundedIcon sx={{ mr: 1.5, fontSize: 20, color: 'text.secondary' }} />
-                        Кабінет
+                        Dashboard
                       </MenuItem>
                     )}
 
                     {role === 'DOCTOR' && (
                       <MenuItem onClick={() => router.push('/applications')}>
                         <DashboardRoundedIcon sx={{ mr: 1.5, fontSize: 20, color: 'text.secondary' }} />
-                        Мої відгуки
+                        My applications
                       </MenuItem>
                     )}
 
                     <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
                       <ExitToAppRoundedIcon sx={{ mr: 1.5, fontSize: 20, color: 'error.main' }} />
-                      Вийти
+                      Log out
                     </MenuItem>
                   </Menu>
                 </Box>
@@ -227,7 +227,7 @@ export function AppHeader() {
                       fontSize: '0.875rem',
                     }}
                   >
-                    Увійти
+                    Sign in
                   </Button>
                   <Button
                     component={Link}
@@ -242,7 +242,7 @@ export function AppHeader() {
                       boxShadow: 'none',
                     }}
                   >
-                    Реєстрація
+                    Sign up
                   </Button>
                 </Stack>
               )}

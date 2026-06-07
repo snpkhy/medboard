@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Box,
   Button,
@@ -22,10 +23,12 @@ import LaunchIcon from '@mui/icons-material/Launch';
 
 import { AppHeader } from '../../components/layout/AppHeader';
 import { fetchMyApplications, withdrawApplication } from '../../lib/api/applications';
+import { startConversation } from '../../lib/api/chats';
 import { getAppStatusStyle } from '../../lib/format';
 import { RoleGuard } from '../../components/auth/RoleGuard';
 
 function DoctorApplicationsContent() {
+  const router = useRouter();
   const [applications, setApplications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -47,9 +50,21 @@ function DoctorApplicationsContent() {
     loadApplications();
   }, []);
 
+  // Open (or create) the chat thread for this application
+  const handleOpenChat = async (id: string) => {
+    try {
+      setActionLoading(`chat-${id}`);
+      const conversationId = await startConversation(id);
+      router.push(`/messages/${conversationId}`);
+    } catch (err) {
+      console.error('Failed to open conversation:', err);
+      setActionLoading(null);
+    }
+  };
+
   // Withdraw application action
   const handleWithdraw = async (id: string) => {
-    if (!confirm('Ви впевнені, що хочете відкликати цей відгук?')) return;
+    if (!confirm('Are you sure you want to withdraw this application?')) return;
 
     try {
       setActionLoading(id);
@@ -68,10 +83,10 @@ function DoctorApplicationsContent() {
       <Container maxWidth="md" sx={{ py: 5 }}>
         <Box sx={{ mb: 4 }}>
           <Typography variant="h4" fontWeight={850} sx={{ letterSpacing: '-0.03em', mb: 1 }}>
-            Мої відгуки на вакансії
+            My applications
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Тут відображається статус усіх ваших поданих заявок.
+            Here you can track the status of every application you've submitted.
           </Typography>
         </Box>
 
@@ -82,13 +97,13 @@ function DoctorApplicationsContent() {
         ) : applications.length === 0 ? (
           <Paper variant="outlined" sx={{ p: 6, textAlign: 'center', borderRadius: 4 }}>
             <Typography variant="h6" fontWeight={700} gutterBottom>
-              Ви ще не відгукнулися на жодну вакансію
+              You haven't applied to any jobs yet
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-              Знайдіть підходящі пропозиції роботи в нашій базі вакансій!
+              Find the right opportunities for you in our job listings!
             </Typography>
             <Button component={Link} href="/jobs" variant="contained" color="primary">
-              Знайти вакансії
+              Browse jobs
             </Button>
           </Paper>
         ) : (
@@ -124,7 +139,7 @@ function DoctorApplicationsContent() {
                           <LaunchIcon sx={{ fontSize: 16 }} />
                         </Typography>
                         <Typography variant="body2" color="text.secondary" fontWeight={650}>
-                          Медичний заклад (Клініка)
+                          Medical facility (Clinic)
                         </Typography>
                       </Box>
                       <Chip
@@ -145,7 +160,7 @@ function DoctorApplicationsContent() {
                         />
                       )}
                       <Chip
-                        label={`Подано: ${new Date(app.createdAt).toLocaleDateString('uk-UA')}`}
+                        label={`Applied: ${new Date(app.createdAt).toLocaleDateString('en-US')}`}
                         size="small"
                         variant="outlined"
                         sx={{ fontWeight: 650, color: 'text.secondary' }}
@@ -166,23 +181,30 @@ function DoctorApplicationsContent() {
                           startIcon={isWithdrawing ? <CircularProgress size={12} color="error" /> : <RemoveCircleOutlineIcon />}
                           sx={{ borderRadius: 999 }}
                         >
-                          {isWithdrawing ? 'Відкликання...' : 'Відкликати відгук'}
+                          {isWithdrawing ? 'Withdrawing...' : 'Withdraw application'}
                         </Button>
                       ) : (
                         <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                          Дія недоступна для даного статусу
+                          This action is unavailable for the current status
                         </Typography>
                       )}
 
-                      {/* Chat placeholder */}
+                      {/* Message the employer */}
                       <Button
                         variant="outlined"
-                        disabled
                         size="small"
-                        startIcon={<ChatBubbleOutlineIcon />}
+                        disabled={actionLoading === `chat-${app.id}` || app.status === 'WITHDRAWN'}
+                        onClick={() => handleOpenChat(app.id)}
+                        startIcon={
+                          actionLoading === `chat-${app.id}` ? (
+                            <CircularProgress size={14} color="inherit" />
+                          ) : (
+                            <ChatBubbleOutlineIcon />
+                          )
+                        }
                         sx={{ borderRadius: 999 }}
                       >
-                        Написати (Чат незабаром)
+                        Message
                       </Button>
                     </Stack>
                   </CardContent>

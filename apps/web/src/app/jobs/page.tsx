@@ -30,7 +30,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
       <AppHeader />
       <Container maxWidth="lg" sx={{ py: 6 }}>
         <Typography variant="h4" component="h1" fontWeight={700} gutterBottom>
-          Відкриті вакансії
+          Open positions
         </Typography>
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={4} alignItems="flex-start">
           <JobFilters />
