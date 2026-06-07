@@ -6,6 +6,7 @@ import { GetConversationUseCase } from './application/use-cases/get-conversation
 import { GetMyConversationsUseCase } from './application/use-cases/get-my-conversations.use-case';
 import { MarkConversationReadUseCase } from './application/use-cases/mark-conversation-read.use-case';
 import { SendMessageUseCase } from './application/use-cases/send-message.use-case';
+import { StartConversationUseCase } from './application/use-cases/start-conversation.use-case';
 import { CONVERSATION_REPOSITORY } from './domain/repositories/conversation.repository';
 import { MESSAGE_REPOSITORY } from './domain/repositories/message.repository';
 import { PrismaChatContextReader } from './infrastructure/persistence/prisma-chat-context.reader';
@@ -20,6 +21,7 @@ import { ChatsResolver } from './presentation/graphql/chats.resolver';
     GetMyConversationsUseCase,
     GetConversationUseCase,
     SendMessageUseCase,
+    StartConversationUseCase,
     MarkConversationReadUseCase,
     ChatsResolver,
     redisPubSubProvider,

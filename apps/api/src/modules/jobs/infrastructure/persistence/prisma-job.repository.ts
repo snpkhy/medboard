@@ -12,11 +12,17 @@ import { Job } from '../../domain/entities/job.entity';
 import { JobRepository, JobSearchCriteria } from '../../domain/repositories/job.repository';
 import { JobMapper } from './job.mapper';
 
+/** Postgres `uuid` column: anything else makes Prisma throw, so reject early. */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 @Injectable()
 export class PrismaJobRepository implements JobRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async findById(id: string): Promise<Job | null> {
+    // A malformed id (empty string, garbage path segment) would otherwise blow
+    // up as a 500 on the uuid cast — treat it as a plain "not found".
+    if (!UUID_RE.test(id)) return null;
     const row = await this.prisma.job.findUnique({ where: { id } });
     return row ? JobMapper.toDomain(row) : null;
   }
