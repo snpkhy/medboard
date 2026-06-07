@@ -17,7 +17,6 @@ import {
   Stack,
 } from '@mui/material';
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
-import BusinessRoundedIcon from '@mui/icons-material/BusinessRounded';
 import ExitToAppRoundedIcon from '@mui/icons-material/ExitToAppRounded';
 import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
 
@@ -188,6 +187,11 @@ export function AppHeader() {
                         {role === 'DOCTOR' ? 'Лікар' : 'Роботодавець'}
                       </Typography>
                     </Box>
+
+                    <MenuItem onClick={() => router.push('/profile')}>
+                      <PersonOutlineRoundedIcon sx={{ mr: 1.5, fontSize: 20, color: 'text.secondary' }} />
+                      Профіль
+                    </MenuItem>
 
                     {role === 'EMPLOYER' && (
                       <MenuItem onClick={() => router.push('/dashboard')}>

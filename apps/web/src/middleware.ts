@@ -1,7 +1,24 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { createServerClient } from '@supabase/ssr'
+
+const protectedRoutes = ['/jobs/new', '/dashboard', '/applications', '/profile', '/messages']
 
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl
+
+  // Check if this is a protected route before doing any auth work
+  const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route))
+
+  if (!isProtectedRoute) {
+    return NextResponse.next()
+  }
+
+  // Fail loudly if Supabase credentials are not set
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    throw new Error('NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are required for protected routes')
+  }
+
+  const { createServerClient } = await import('@supabase/ssr')
+
   let supabaseResponse = NextResponse.next({
     request,
   })
@@ -46,6 +63,13 @@ export async function middleware(request: NextRequest) {
     })
   } else {
     supabaseResponse.cookies.delete('sb-access-token')
+  }
+
+  // Route protection
+  if (isProtectedRoute && !user) {
+    const redirectUrl = new URL('/login', request.url)
+    redirectUrl.searchParams.set('next', pathname)
+    return NextResponse.redirect(redirectUrl)
   }
 
   return supabaseResponse
