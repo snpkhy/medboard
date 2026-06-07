@@ -1,33 +1,79 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import React, { useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   AppBar,
   Avatar,
-  Badge,
   Box,
+  Button,
   Container,
   IconButton,
+  Menu,
+  MenuItem,
   Toolbar,
   Typography,
+  Stack,
 } from '@mui/material';
-import NotificationsNoneRoundedIcon from '@mui/icons-material/NotificationsNoneRounded';
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
 import BusinessRoundedIcon from '@mui/icons-material/BusinessRounded';
+import ExitToAppRoundedIcon from '@mui/icons-material/ExitToAppRounded';
+import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
 
 import { Logo } from '../ui/Logo';
-
-const NAV_ITEMS = [
-  { key: 'jobs', label: 'Find jobs', href: '/jobs' },
-  { key: 'saved', label: 'Saved', href: '#' },
-  { key: 'messages', label: 'Messages', href: '/messages' },
-];
+import { useAuth } from '../../application/auth/useAuth';
 
 export function AppHeader() {
   const pathname = usePathname();
-  const isActive = (key: string) =>
-    key === 'jobs' || key === 'messages' ? pathname.startsWith(`/${key}`) : pathname === key;
+  const router = useRouter();
+  const { user, role, firstName, lastName, isAuthenticated, loading, logout } = useAuth();
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
+  const isActive = (href: string) => {
+    if (href === '/jobs') return pathname.startsWith('/jobs') && pathname !== '/jobs/new';
+    if (href === '/messages') return pathname.startsWith('/messages');
+    return pathname === href;
+  };
+
+  const handleOpenMenu = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleCloseMenu = () => {
+    setAnchorEl(null);
+  };
+
+  const handleLogout = async () => {
+    handleCloseMenu();
+    await logout();
+  };
+
+  // Build nav items dynamically
+  const navItems = [
+    { label: 'Вакансії', href: '/jobs' },
+  ];
+
+  if (isAuthenticated && !loading) {
+    if (role === 'DOCTOR') {
+      navItems.push({ label: 'Мої відгуки', href: '/applications' });
+    } else if (role === 'EMPLOYER') {
+      navItems.push({ label: 'Кабінет', href: '/dashboard' });
+      navItems.push({ label: 'Створити вакансію', href: '/jobs/new' });
+    }
+    navItems.push({ label: 'Повідомлення', href: '/messages' });
+  }
+
+  // Get initials
+  const getInitials = () => {
+    if (firstName && lastName) {
+      return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+    }
+    if (user?.email) {
+      return user.email.slice(0, 2).toUpperCase();
+    }
+    return 'U';
+  };
 
   return (
     <AppBar
@@ -35,21 +81,19 @@ export function AppHeader() {
       elevation={0}
       sx={{
         height: 70,
-        background: 'rgba(255,255,255,0.82)',
+        background: 'rgba(255,255,255,0.85)',
         backdropFilter: 'saturate(1.4) blur(12px)',
         borderBottom: '1px solid',
         borderColor: 'divider',
         color: 'text.primary',
+        zIndex: (theme) => theme.zIndex.drawer + 1,
       }}
     >
       <Container maxWidth="xl" disableGutters sx={{ px: { xs: 2, md: 3.5 } }}>
-        <Toolbar
-          disableGutters
-          sx={{ height: 70, gap: { xs: 2, md: 3.25 } }}
-        >
+        <Toolbar disableGutters sx={{ height: 70, gap: { xs: 2, md: 3.25 } }}>
           <Logo size={26} />
 
-          {/* Desktop nav */}
+          {/* Desktop Nav */}
           <Box
             component="nav"
             sx={{
@@ -58,118 +102,148 @@ export function AppHeader() {
               ml: 2,
             }}
           >
-            {NAV_ITEMS.map((n) => (
-              <Box
-                key={n.key}
-                component={Link}
-                href={n.href}
-                sx={{
-                  px: 1.75,
-                  py: 1.1,
-                  borderRadius: 999,
-                  fontSize: '0.9375rem',
-                  fontWeight: 600,
-                  color: isActive(n.key) ? 'primary.dark' : 'text.secondary',
-                  bgcolor: isActive(n.key) ? '#EDF2F9' : 'transparent',
-                  textDecoration: 'none',
-                  transition: 'all 0.14s',
-                  '&:hover': {
-                    bgcolor: isActive(n.key) ? '#EDF2F9' : '#F6F8FB',
-                    color: isActive(n.key) ? 'primary.dark' : 'text.primary',
-                  },
-                }}
-              >
-                {n.label}
-              </Box>
-            ))}
+            {navItems.map((n) => {
+              const active = isActive(n.href);
+              return (
+                <Box
+                  key={n.href}
+                  component={Link}
+                  href={n.href}
+                  sx={{
+                    px: 2,
+                    py: 1,
+                    borderRadius: 999,
+                    fontSize: '0.9375rem',
+                    fontWeight: 650,
+                    color: active ? 'primary.dark' : 'text.secondary',
+                    bgcolor: active ? '#EDF2F9' : 'transparent',
+                    textDecoration: 'none',
+                    transition: 'all 0.15s ease-in-out',
+                    '&:hover': {
+                      bgcolor: active ? '#EDF2F9' : '#F6F8FB',
+                      color: active ? 'primary.dark' : 'text.primary',
+                    },
+                  }}
+                >
+                  {n.label}
+                </Box>
+              );
+            })}
           </Box>
 
           <Box sx={{ flex: 1 }} />
 
-          {/* Role switch */}
-          <Box
-            sx={{
-              display: { xs: 'none', md: 'flex' },
-              bgcolor: '#F6F8FB',
-              border: '1px solid',
-              borderColor: 'divider',
-              borderRadius: 999,
-              p: '3px',
-            }}
-          >
-            <Box
-              sx={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 0.75,
-                px: 1.6,
-                py: 0.9,
-                borderRadius: 999,
-                bgcolor: '#fff',
-                color: 'primary.dark',
-                boxShadow: '0 1px 2px rgba(30,50,80,0.06)',
-                fontSize: '0.8125rem',
-                fontWeight: 650,
-                cursor: 'pointer',
-              }}
-            >
-              <PersonOutlineRoundedIcon sx={{ fontSize: 16 }} />
-              Professional
-            </Box>
-            <Box
-              sx={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 0.75,
-                px: 1.6,
-                py: 0.9,
-                borderRadius: 999,
-                color: '#8896A6',
-                fontSize: '0.8125rem',
-                fontWeight: 650,
-                cursor: 'pointer',
-                transition: 'all 0.14s',
-                '&:hover': { color: 'text.secondary' },
-              }}
-            >
-              <BusinessRoundedIcon sx={{ fontSize: 16 }} />
-              Clinic
-            </Box>
-          </Box>
+          {/* Auth State */}
+          {!loading && (
+            <>
+              {isAuthenticated ? (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Typography
+                    variant="body2"
+                    fontWeight={600}
+                    color="text.secondary"
+                    sx={{ display: { xs: 'none', sm: 'block' } }}
+                  >
+                    {firstName ? `${firstName} ${lastName}` : user.email}
+                  </Typography>
+                  <IconButton onClick={handleOpenMenu} sx={{ p: 0 }}>
+                    <Avatar
+                      sx={{
+                        width: 38,
+                        height: 38,
+                        bgcolor: 'primary.light',
+                        color: 'primary.contrastText',
+                        fontWeight: 750,
+                        fontSize: 13,
+                        border: '2px solid #fff',
+                        boxShadow: '0 0 0 1.5px #E2E8F0',
+                      }}
+                    >
+                      {getInitials()}
+                    </Avatar>
+                  </IconButton>
+                  <Menu
+                    anchorEl={anchorEl}
+                    open={Boolean(anchorEl)}
+                    onClose={handleCloseMenu}
+                    onClick={handleCloseMenu}
+                    transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+                    anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+                    PaperProps={{
+                      elevation: 3,
+                      sx: {
+                        mt: 1.5,
+                        borderRadius: 3,
+                        minWidth: 200,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                      },
+                    }}
+                  >
+                    <Box sx={{ px: 2, py: 1.5 }}>
+                      <Typography variant="subtitle2" fontWeight={700} color="text.primary">
+                        {firstName ? `${firstName} ${lastName}` : 'Користувач'}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {role === 'DOCTOR' ? 'Лікар' : 'Роботодавець'}
+                      </Typography>
+                    </Box>
 
-          {/* Notification */}
-          <IconButton
-            sx={{
-              width: 42,
-              height: 42,
-              border: '1px solid',
-              borderColor: 'divider',
-              bgcolor: '#fff',
-              color: 'text.secondary',
-              '&:hover': { borderColor: '#A0AEC0', color: 'text.primary' },
-            }}
-          >
-            <Badge variant="dot" color="error" overlap="circular">
-              <NotificationsNoneRoundedIcon sx={{ fontSize: 20 }} />
-            </Badge>
-          </IconButton>
+                    {role === 'EMPLOYER' && (
+                      <MenuItem onClick={() => router.push('/dashboard')}>
+                        <DashboardRoundedIcon sx={{ mr: 1.5, fontSize: 20, color: 'text.secondary' }} />
+                        Кабінет
+                      </MenuItem>
+                    )}
 
-          {/* Avatar */}
-          <Avatar
-            sx={{
-              width: 38,
-              height: 38,
-              bgcolor: '#EDF2F9',
-              color: '#1D3461',
-              fontWeight: 700,
-              fontSize: 14,
-              cursor: 'pointer',
-              border: '2px solid #fff',
-              boxShadow: '0 0 0 1.5px #E2E8F0',
-            }}
-          >
-            DA
-          </Avatar>
+                    {role === 'DOCTOR' && (
+                      <MenuItem onClick={() => router.push('/applications')}>
+                        <DashboardRoundedIcon sx={{ mr: 1.5, fontSize: 20, color: 'text.secondary' }} />
+                        Мої відгуки
+                      </MenuItem>
+                    )}
+
+                    <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
+                      <ExitToAppRoundedIcon sx={{ mr: 1.5, fontSize: 20, color: 'error.main' }} />
+                      Вийти
+                    </MenuItem>
+                  </Menu>
+                </Box>
+              ) : (
+                <Stack direction="row" spacing={1.5} alignItems="center">
+                  <Button
+                    component={Link}
+                    href="/login"
+                    variant="outlined"
+                    sx={{
+                      borderRadius: 999,
+                      px: 3,
+                      py: 0.75,
+                      fontWeight: 650,
+                      fontSize: '0.875rem',
+                    }}
+                  >
+                    Увійти
+                  </Button>
+                  <Button
+                    component={Link}
+                    href="/register"
+                    variant="contained"
+                    sx={{
+                      borderRadius: 999,
+                      px: 3,
+                      py: 0.75,
+                      fontWeight: 650,
+                      fontSize: '0.875rem',
+                      boxShadow: 'none',
+                    }}
+                  >
+                    Реєстрація
+                  </Button>
+                </Stack>
+              )}
+            </>
+          )}
         </Toolbar>
       </Container>
     </AppBar>
