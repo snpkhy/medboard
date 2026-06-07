@@ -27,7 +27,6 @@ import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
 import AttachMoneyOutlinedIcon from '@mui/icons-material/AttachMoneyOutlined';
 import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
-import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 
 import { fetchJob } from '../../../lib/api/jobs';
@@ -71,7 +70,7 @@ export default async function JobDetailPage({ params }: { params: { id: string }
         startIcon={<ArrowBackIcon />}
         sx={{ mb: 4, fontWeight: 700, color: 'text.secondary', '&:hover': { bgcolor: 'background.paper', color: 'text.primary' } }}
       >
-        До вакансій
+        Back to jobs
       </Button>
 
       <Grid container spacing={5}>
@@ -101,14 +100,14 @@ export default async function JobDetailPage({ params }: { params: { id: string }
                   {job.urgent && (
                     <Chip 
                       icon={<BoltIcon sx={{ color: '#8E2814 !important' }} />} 
-                      label="Терміново" 
+                      label="Urgent"
                       size="small"
                       sx={{ bgcolor: '#FBE9E7', color: '#C45C3A', fontWeight: 750, '& .MuiChip-icon': { color: '#C45C3A' } }} 
                     />
                   )}
                 </Stack>
                 <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-                  <Typography variant="subtitle1" fontWeight={750} color="text.primary">Медичний заклад (Клініка)</Typography>
+                  <Typography variant="subtitle1" fontWeight={750} color="text.primary">Medical facility (Clinic)</Typography>
                   <VerifiedUserIcon color="primary" sx={{ fontSize: 18 }} />
                   <Typography color="text.secondary" sx={{ mx: 0.5 }}>·</Typography>
                   <Typography color="text.secondary" fontWeight={600}>{job.city}</Typography>
@@ -119,19 +118,19 @@ export default async function JobDetailPage({ params }: { params: { id: string }
 
           {/* Facts Grid */}
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: { xs: 3, sm: 4 }, mb: 6 }}>
-            <Fact icon={<AttachMoneyOutlinedIcon />} label="Зарплата" value={salary ? `${salary} / ${job.salaryPeriod === 'YEAR' ? 'рік' : job.salaryPeriod === 'WEEK' ? 'тиждень' : 'год'}` : 'За домовленістю'} accent />
-            <Fact icon={<WorkOutlineOutlinedIcon />} label="Зайнятість" value={employmentLabel(job.employmentType)} />
-            {shift && <Fact icon={<AccessTimeOutlinedIcon />} label="Графік" value={shift} />}
-            {job.city && <Fact icon={<LocationOnOutlinedIcon />} label="Локація" value={job.city} />}
-            {job.experience && <Fact icon={<WorkspacePremiumOutlinedIcon />} label="Досвід" value={job.experience} />}
-            <Fact icon={<AutoAwesomeOutlinedIcon />} label="Спеціалізація" value={job.specialization} />
+            <Fact icon={<AttachMoneyOutlinedIcon />} label="Salary" value={salary ? `${salary} / ${job.salaryPeriod === 'YEAR' ? 'year' : job.salaryPeriod === 'WEEK' ? 'week' : 'hr'}` : 'Negotiable'} accent />
+            <Fact icon={<WorkOutlineOutlinedIcon />} label="Employment" value={employmentLabel(job.employmentType)} />
+            {shift && <Fact icon={<AccessTimeOutlinedIcon />} label="Schedule" value={shift} />}
+            {job.city && <Fact icon={<LocationOnOutlinedIcon />} label="Location" value={job.city} />}
+            {job.experience && <Fact icon={<WorkspacePremiumOutlinedIcon />} label="Experience" value={job.experience} />}
+            <Fact icon={<AutoAwesomeOutlinedIcon />} label="Specialization" value={job.specialization} />
           </Box>
 
           {/* Content Sections */}
           <Stack spacing={5}>
             {job.summary && (
               <Box>
-                <Typography variant="h5" fontWeight={800} gutterBottom sx={{ letterSpacing: '-0.01em', mb: 2 }}>Про вакансію</Typography>
+                <Typography variant="h5" fontWeight={800} gutterBottom sx={{ letterSpacing: '-0.01em', mb: 2 }}>About the role</Typography>
                 <Typography variant="body1" sx={{ color: 'text.primary', lineHeight: 1.6, fontSize: '1.05rem' }}>{job.summary}</Typography>
                 {job.description && (
                   <Typography variant="body1" sx={{ color: 'text.primary', lineHeight: 1.6, mt: 2, whiteSpace: 'pre-line', fontSize: '1.05rem' }}>{job.description}</Typography>
@@ -141,7 +140,7 @@ export default async function JobDetailPage({ params }: { params: { id: string }
 
             {job.requirements && job.requirements.length > 0 && (
               <Box>
-                <Typography variant="h5" fontWeight={800} gutterBottom sx={{ letterSpacing: '-0.01em', mb: 2 }}>Вимоги</Typography>
+                <Typography variant="h5" fontWeight={800} gutterBottom sx={{ letterSpacing: '-0.01em', mb: 2 }}>Requirements</Typography>
                 <List disablePadding>
                   {job.requirements.map((r, i) => (
                     <ListItem key={i} sx={{ px: 0, py: 0.75, alignItems: 'flex-start' }}>
@@ -155,7 +154,7 @@ export default async function JobDetailPage({ params }: { params: { id: string }
 
             {job.benefits && job.benefits.length > 0 && (
               <Box>
-                <Typography variant="h5" fontWeight={800} gutterBottom sx={{ letterSpacing: '-0.01em', mb: 2.5 }}>Що ми пропонуємо</Typography>
+                <Typography variant="h5" fontWeight={800} gutterBottom sx={{ letterSpacing: '-0.01em', mb: 2.5 }}>What we offer</Typography>
                 <Stack direction="row" flexWrap="wrap" gap={1.5}>
                   {job.benefits.map((b, i) => (
                     <Chip 
@@ -176,32 +175,23 @@ export default async function JobDetailPage({ params }: { params: { id: string }
           <Box sx={{ position: 'sticky', top: 100 }}>
             <Card variant="outlined" sx={{ borderRadius: 5, boxShadow: '0 4px 12px rgba(30,50,80,0.04)' }}>
               <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
-                <Typography color="text.secondary" fontWeight={650} fontSize="0.95rem" gutterBottom>Оплата</Typography>
+                <Typography color="text.secondary" fontWeight={650} fontSize="0.95rem" gutterBottom>Compensation</Typography>
                 <Typography variant="h3" fontWeight={800} color="primary.main" sx={{ letterSpacing: '-0.03em', mb: 0.5 }}>
-                  {salary || 'За домовленістю'}
+                  {salary || 'Negotiable'}
                 </Typography>
                 {salary && (
                     <Typography color="text.secondary" variant="body2" fontWeight={600} sx={{ mb: 3 }}>
-                      {job.salaryPeriod === 'YEAR' ? 'на рік' : job.salaryPeriod === 'WEEK' ? 'на тиждень' : 'на годину'}
+                      {job.salaryPeriod === 'YEAR' ? 'per year' : job.salaryPeriod === 'WEEK' ? 'per week' : 'per hour'}
                     </Typography>
                 )}
 
                 <Stack spacing={2} sx={{ mt: 3 }}>
                   <ApplySection jobId={job.id} />
-                  <Button 
-                    variant="outlined" 
-                    size="large" 
-                    fullWidth 
-                    startIcon={<BookmarkBorderIcon />}
-                    sx={{ py: 1.5, borderRadius: 999, color: 'text.primary', borderColor: 'divider', fontWeight: 650 }}
-                  >
-                    Зберегти вакансію
-                  </Button>
                 </Stack>
 
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 3, pt: 3, borderTop: '1px solid', borderColor: 'divider' }}>
                   <Typography variant="body2" color="text.secondary" fontWeight={600}>
-                    Опубліковано нещодавно
+                    Posted recently
                   </Typography>
                 </Box>
               </CardContent>

@@ -33,6 +33,21 @@ export class SyncUserFromSupabaseUseCase implements UseCase<SyncUserFromSupabase
       return;
     }
 
+    // Same email under a different id: the account was deleted and re-created
+    // in Supabase (common in local dev, where the DELETE webhook never
+    // arrives). Re-point the existing row to the new auth id so the user
+    // keeps their data — FKs cascade on update.
+    const sameEmail = await this.users.findByEmail(input.email);
+    if (sameEmail) {
+      await this.users.updateId(sameEmail.id, input.id);
+      const migrated = await this.users.findById(input.id);
+      if (migrated) {
+        migrated.rename(input.firstName, input.lastName);
+        await this.users.save(migrated);
+      }
+      return;
+    }
+
     await this.registerUserUseCase.execute({
       supabaseUserId: input.id,
       email: input.email,

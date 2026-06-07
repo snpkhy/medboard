@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import { Alert, Box, Checkbox, FormControlLabel, Typography } from '@mui/material';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -24,6 +24,16 @@ export default function SignInForm() {
     },
   });
   const { submit, isSubmitting, errorMessage, successMessage } = useSignIn();
+  const [infoMessage, setInfoMessage] = useState<string | null>(null);
+
+  // /auth/callback lands here with ?notice=... when it could not create a
+  // session automatically (e.g. the link was opened in another browser).
+  useEffect(() => {
+    const notice = new URLSearchParams(window.location.search).get('notice');
+    if (notice === 'confirm-signin') {
+      setInfoMessage('Your email is confirmed — sign in to continue.');
+    }
+  }, []);
 
   return (
     <Box
@@ -38,6 +48,12 @@ export default function SignInForm() {
         gap: '16px',
       }}
     >
+      {infoMessage && !errorMessage && !successMessage && (
+        <Alert severity="info" sx={{ borderRadius: 2 }}>
+          {infoMessage}
+        </Alert>
+      )}
+
       {errorMessage && (
         <Alert severity="error" sx={{ borderRadius: 2 }}>
           {errorMessage}

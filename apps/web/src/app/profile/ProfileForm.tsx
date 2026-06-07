@@ -10,7 +10,11 @@ import { updateDoctorProfile, updateEmployerProfile, type User } from '../../lib
 
 const doctorSchema = z.object({
   specialization: z.string().min(1, 'Specialization is required'),
-  yearsOfExp: z.number().min(0, 'Years of experience must be at least 0'),
+  yearsOfExp: z
+    .number()
+    .int('Enter a whole number')
+    .min(0, 'Years of experience must be at least 0')
+    .max(80, 'Please enter a realistic number'),
   city: z.string().optional(),
   country: z.string().optional(),
   bio: z.string().optional(),
@@ -55,6 +59,8 @@ function DoctorProfileForm({ user }: { user: User }) {
       await updateDoctorProfile(data);
       setSuccess(true);
       router.refresh();
+      // Doctors continue to the job board after completing their profile.
+      setTimeout(() => router.push('/jobs'), 800);
     } catch (err) {
       setError('Failed to update profile. Please try again.');
     }
@@ -92,7 +98,7 @@ function DoctorProfileForm({ user }: { user: User }) {
             fullWidth
             label="Years of Experience"
             type="number"
-            {...register('yearsOfExp')}
+            {...register('yearsOfExp', { valueAsNumber: true })}
             error={!!errors.yearsOfExp}
             helperText={errors.yearsOfExp?.message}
             sx={{ mb: 2 }}
@@ -167,6 +173,8 @@ function EmployerProfileForm({ user }: { user: User }) {
       await updateEmployerProfile(data);
       setSuccess(true);
       router.refresh();
+      // Employers continue to their dashboard after completing their profile.
+      setTimeout(() => router.push('/dashboard'), 800);
     } catch (err) {
       setError('Failed to update profile. Please try again.');
     }

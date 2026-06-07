@@ -44,7 +44,7 @@ function NewJobPageContent() {
   const [salaryPeriod, setSalaryPeriod] = useState('WEEK');
   const [currency, setCurrency] = useState('UAH');
   const [city, setCity] = useState('');
-  const [country, setCountry] = useState('Україна');
+  const [country, setCountry] = useState('Ukraine');
   const [remote, setRemote] = useState(false);
   const [urgent, setUrgent] = useState(false);
 
@@ -58,7 +58,7 @@ function NewJobPageContent() {
 
   const handleSubmit = async (action: 'draft' | 'publish') => {
     if (!title.trim() || !specialization.trim() || !description.trim()) {
-      setError('Будь ласка, заповніть обов\'язкові поля (Назва, Спеціалізація, Опис).');
+      setError('Please fill in the required fields (Title, Specialization, Description).');
       return;
     }
 
@@ -97,7 +97,7 @@ function NewJobPageContent() {
       router.push('/dashboard');
     } catch (err: any) {
       console.error(err);
-      setError(err?.response?.errors?.[0]?.message || 'Помилка при створенні вакансії.');
+      setError(err?.response?.errors?.[0]?.message || 'Something went wrong while creating the job.');
       setSubmitting(false);
     }
   };
@@ -112,16 +112,16 @@ function NewJobPageContent() {
           startIcon={<ArrowBackIcon />}
           sx={{ mb: 3, fontWeight: 700 }}
         >
-          Назад до кабінету
+          Back to dashboard
         </Button>
 
         {/* Title */}
         <Box sx={{ mb: 4 }}>
           <Typography variant="h4" fontWeight={850} sx={{ letterSpacing: '-0.03em', mb: 1 }}>
-            Створення вакансії
+            Create a job
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Заповніть форму для створення нової вакансії на MedBoard.
+            Fill out the form to post a new job on MedBoard.
           </Typography>
         </Box>
 
@@ -140,14 +140,14 @@ function NewJobPageContent() {
         <Card variant="outlined" sx={{ borderRadius: 4 }}>
           <CardContent sx={{ p: { xs: 3, md: 5 } }}>
             <Typography variant="h6" fontWeight={750} sx={{ mb: 3 }}>
-              Основна інформація
+              Basic information
             </Typography>
 
             <Grid container spacing={3}>
               <Grid item xs={12}>
                 <TextField
-                  label="Назва вакансії *"
-                  placeholder="наприклад, Лікар-кардіолог"
+                  label="Job title *"
+                  placeholder="e.g. Cardiologist"
                   fullWidth
                   variant="outlined"
                   value={title}
@@ -157,8 +157,8 @@ function NewJobPageContent() {
 
               <Grid item xs={12} sm={6}>
                 <TextField
-                  label="Спеціалізація *"
-                  placeholder="наприклад, Кардіологія"
+                  label="Specialization *"
+                  placeholder="e.g. Cardiology"
                   fullWidth
                   variant="outlined"
                   value={specialization}
@@ -168,25 +168,25 @@ function NewJobPageContent() {
 
               <Grid item xs={12} sm={6}>
                 <FormControl fullWidth>
-                  <InputLabel>Тип зайнятості</InputLabel>
+                  <InputLabel>Employment type</InputLabel>
                   <Select
                     value={employmentType}
-                    label="Тип зайнятості"
+                    label="Employment type"
                     onChange={(e) => setEmploymentType(e.target.value)}
                   >
-                    <MenuItem value="FULL_TIME">Повна зайнятість</MenuItem>
-                    <MenuItem value="PART_TIME">Часткова зайнятість</MenuItem>
-                    <MenuItem value="CONTRACT">Контракт</MenuItem>
-                    <MenuItem value="LOCUM">Тимчасова робота (Locum)</MenuItem>
-                    <MenuItem value="INTERNSHIP">Стажування</MenuItem>
+                    <MenuItem value="FULL_TIME">Full-time</MenuItem>
+                    <MenuItem value="PART_TIME">Part-time</MenuItem>
+                    <MenuItem value="CONTRACT">Contract</MenuItem>
+                    <MenuItem value="LOCUM">Locum</MenuItem>
+                    <MenuItem value="INTERNSHIP">Internship</MenuItem>
                   </Select>
                 </FormControl>
               </Grid>
 
               <Grid item xs={12} sm={6}>
                 <TextField
-                  label="Зміна / графік роботи"
-                  placeholder="наприклад, Денна, Подобово"
+                  label="Shift / work schedule"
+                  placeholder="e.g. Day, 24-hour"
                   fullWidth
                   variant="outlined"
                   value={shift}
@@ -196,8 +196,8 @@ function NewJobPageContent() {
 
               <Grid item xs={12} sm={6}>
                 <TextField
-                  label="Необхідний досвід"
-                  placeholder="наприклад, Від 2 років"
+                  label="Required experience"
+                  placeholder="e.g. 2+ years"
                   fullWidth
                   variant="outlined"
                   value={experience}
@@ -207,8 +207,8 @@ function NewJobPageContent() {
 
               <Grid item xs={12}>
                 <TextField
-                  label="Короткий опис"
-                  placeholder="Короткий опис для прев'ю вакансії..."
+                  label="Short summary"
+                  placeholder="A brief summary for the job preview..."
                   fullWidth
                   variant="outlined"
                   multiline
@@ -220,8 +220,8 @@ function NewJobPageContent() {
 
               <Grid item xs={12}>
                 <TextField
-                  label="Детальний опис *"
-                  placeholder="Опишіть обов'язки, умови та очікування від кандидата..."
+                  label="Detailed description *"
+                  placeholder="Describe the responsibilities, conditions, and what you expect from the candidate..."
                   fullWidth
                   variant="outlined"
                   multiline
@@ -235,14 +235,14 @@ function NewJobPageContent() {
             <Divider sx={{ my: 4 }} />
 
             <Typography variant="h6" fontWeight={750} sx={{ mb: 3 }}>
-              Локація та умови
+              Location & conditions
             </Typography>
 
             <Grid container spacing={3}>
               <Grid item xs={12} sm={6}>
                 <TextField
-                  label="Місто"
-                  placeholder="наприклад, Київ"
+                  label="City"
+                  placeholder="e.g. Kyiv"
                   fullWidth
                   variant="outlined"
                   value={city}
@@ -252,8 +252,8 @@ function NewJobPageContent() {
 
               <Grid item xs={12} sm={6}>
                 <TextField
-                  label="Країна"
-                  placeholder="наприклад, Україна"
+                  label="Country"
+                  placeholder="e.g. Ukraine"
                   fullWidth
                   variant="outlined"
                   value={country}
@@ -270,7 +270,7 @@ function NewJobPageContent() {
                       color="primary"
                     />
                   }
-                  label="Можливість працювати віддалено (Remote)"
+                  label="Remote work available"
                 />
               </Grid>
 
@@ -283,7 +283,7 @@ function NewJobPageContent() {
                       color="primary"
                     />
                   }
-                  label="Термінова вакансія (Urgent)"
+                  label="Urgent position"
                 />
               </Grid>
             </Grid>
@@ -291,13 +291,13 @@ function NewJobPageContent() {
             <Divider sx={{ my: 4 }} />
 
             <Typography variant="h6" fontWeight={750} sx={{ mb: 3 }}>
-              Оплата
+              Compensation
             </Typography>
 
             <Grid container spacing={3}>
               <Grid item xs={12} sm={3}>
                 <TextField
-                  label="Мін. зарплата"
+                  label="Min. salary"
                   type="number"
                   fullWidth
                   variant="outlined"
@@ -308,7 +308,7 @@ function NewJobPageContent() {
 
               <Grid item xs={12} sm={3}>
                 <TextField
-                  label="Макс. зарплата"
+                  label="Max. salary"
                   type="number"
                   fullWidth
                   variant="outlined"
@@ -319,25 +319,25 @@ function NewJobPageContent() {
 
               <Grid item xs={12} sm={3}>
                 <FormControl fullWidth>
-                  <InputLabel>Період оплати</InputLabel>
+                  <InputLabel>Pay period</InputLabel>
                   <Select
                     value={salaryPeriod}
-                    label="Період оплати"
+                    label="Pay period"
                     onChange={(e) => setSalaryPeriod(e.target.value)}
                   >
-                    <MenuItem value="HOUR">За годину</MenuItem>
-                    <MenuItem value="WEEK">За тиждень</MenuItem>
-                    <MenuItem value="YEAR">За рік</MenuItem>
+                    <MenuItem value="HOUR">Per hour</MenuItem>
+                    <MenuItem value="WEEK">Per week</MenuItem>
+                    <MenuItem value="YEAR">Per year</MenuItem>
                   </Select>
                 </FormControl>
               </Grid>
 
               <Grid item xs={12} sm={3}>
                 <FormControl fullWidth>
-                  <InputLabel>Валюта</InputLabel>
+                  <InputLabel>Currency</InputLabel>
                   <Select
                     value={currency}
-                    label="Валюта"
+                    label="Currency"
                     onChange={(e) => setCurrency(e.target.value)}
                   >
                     <MenuItem value="UAH">₴ (UAH)</MenuItem>
@@ -351,15 +351,15 @@ function NewJobPageContent() {
             <Divider sx={{ my: 4 }} />
 
             <DynamicListInput
-              title="Вимоги (Requirements)"
-              placeholder="Введіть вимогу до кандидата..."
+              title="Requirements"
+              placeholder="Enter a requirement for the candidate..."
               items={requirements}
               onChange={setRequirements}
             />
 
             <DynamicListInput
-              title="Переваги (Benefits)"
-              placeholder="Введіть перевагу або бонус..."
+              title="Benefits"
+              placeholder="Enter a benefit or perk..."
               items={benefits}
               onChange={setBenefits}
             />
@@ -372,7 +372,7 @@ function NewJobPageContent() {
             onClick={() => handleSubmit('draft')}
             sx={{ px: 4, py: 1.5 }}
           >
-            Зберегти чернетку
+            Save draft
           </Button>
           <Button
             variant="contained"
@@ -380,7 +380,7 @@ function NewJobPageContent() {
             onClick={() => handleSubmit('publish')}
             sx={{ px: 4, py: 1.5 }}
           >
-            Опублікувати
+            Publish
           </Button>
         </Stack>
       </Container>

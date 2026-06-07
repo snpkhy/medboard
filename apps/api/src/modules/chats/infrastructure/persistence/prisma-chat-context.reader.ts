@@ -2,9 +2,13 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
 import {
+  ApplicationParticipants,
   ChatContextReader,
   ConversationContext,
 } from '../../application/ports/chat-context.reader';
+
+/** Postgres `uuid` column: anything else makes Prisma throw, so reject early. */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Injectable()
 export class PrismaChatContextReader implements ChatContextReader {
@@ -53,5 +57,17 @@ export class PrismaChatContextReader implements ChatContextReader {
           `${job.employer.firstName} ${job.employer.lastName}`,
       };
     });
+  }
+
+  async getApplicationParticipants(
+    applicationId: string,
+  ): Promise<ApplicationParticipants | null> {
+    if (!UUID_RE.test(applicationId)) return null;
+    const row = await this.prisma.jobApplication.findUnique({
+      where: { id: applicationId },
+      select: { doctorId: true, job: { select: { employerId: true } } },
+    });
+    if (!row) return null;
+    return { doctorId: row.doctorId, employerId: row.job.employerId };
   }
 }

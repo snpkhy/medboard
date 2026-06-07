@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import type { CookieOptions } from '@supabase/ssr'
 
 const protectedRoutes = ['/jobs/new', '/dashboard', '/applications', '/profile', '/messages']
 
@@ -19,9 +20,10 @@ export async function middleware(request: NextRequest) {
 
   const { createServerClient } = await import('@supabase/ssr')
 
-  let supabaseResponse = NextResponse.next({
-    request,
-  })
+  // Cookies the Supabase client wants persisted (e.g. after a token refresh).
+  // Collected here and applied to the final response, which is created only
+  // after all request-cookie mutations so Server Components see them too.
+  const pendingCookies: Array<{ name: string; value: string; options: CookieOptions }> = []
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -33,12 +35,7 @@ export async function middleware(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({
-            request,
-          })
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
-          )
+          pendingCookies.push(...cookiesToSet)
         },
       },
     }
@@ -53,9 +50,31 @@ export async function middleware(request: NextRequest) {
     data: { session },
   } = await supabase.auth.getSession()
 
-  // Sync access token to 'sb-access-token' for the NestJS API Guard
-  if (user && !error && session?.access_token) {
-    supabaseResponse.cookies.set('sb-access-token', session.access_token, {
+  // Route protection
+  if (isProtectedRoute && !user) {
+    const redirectUrl = new URL('/login', request.url)
+    redirectUrl.searchParams.set('next', pathname)
+    return NextResponse.redirect(redirectUrl)
+  }
+
+  // Sync access token to 'sb-access-token' for the NestJS API Guard.
+  // Set on the *request* first so Server Components rendering on this very
+  // request can already forward it — not only the next navigation.
+  const accessToken = user && !error ? session?.access_token : undefined
+  if (accessToken) {
+    request.cookies.set('sb-access-token', accessToken)
+  } else {
+    request.cookies.delete('sb-access-token')
+  }
+
+  const supabaseResponse = NextResponse.next({ request })
+
+  pendingCookies.forEach(({ name, value, options }) =>
+    supabaseResponse.cookies.set(name, value, options)
+  )
+
+  if (accessToken) {
+    supabaseResponse.cookies.set('sb-access-token', accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
@@ -63,13 +82,6 @@ export async function middleware(request: NextRequest) {
     })
   } else {
     supabaseResponse.cookies.delete('sb-access-token')
-  }
-
-  // Route protection
-  if (isProtectedRoute && !user) {
-    const redirectUrl = new URL('/login', request.url)
-    redirectUrl.searchParams.set('next', pathname)
-    return NextResponse.redirect(redirectUrl)
   }
 
   return supabaseResponse

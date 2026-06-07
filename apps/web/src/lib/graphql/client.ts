@@ -6,7 +6,7 @@ import { GraphQLClient } from 'graphql-request';
  * which on this app are reserved for the auth module).
  */
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:3001/api';
-const GRAPHQL_URL =
+export const GRAPHQL_URL =
   process.env.NEXT_PUBLIC_GRAPHQL_URL ?? API_URL.replace(/\/api\/?$/, '') + '/graphql';
 
 export const gqlClient = new GraphQLClient(GRAPHQL_URL, {

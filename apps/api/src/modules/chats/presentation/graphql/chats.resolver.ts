@@ -12,6 +12,7 @@ import { GetConversationUseCase } from '../../application/use-cases/get-conversa
 import { GetMyConversationsUseCase } from '../../application/use-cases/get-my-conversations.use-case';
 import { MarkConversationReadUseCase } from '../../application/use-cases/mark-conversation-read.use-case';
 import { SendMessageUseCase } from '../../application/use-cases/send-message.use-case';
+import { StartConversationUseCase } from '../../application/use-cases/start-conversation.use-case';
 import { CHAT_PUB_SUB } from '../../infrastructure/pubsub/redis-pubsub.provider';
 import { ConversationDetailType, ConversationSummaryType, MessageType } from './chat.type';
 import { SendMessageInputType } from './send-message.input';
@@ -24,6 +25,7 @@ export class ChatsResolver {
     private readonly getMyConversations: GetMyConversationsUseCase,
     private readonly getConversation: GetConversationUseCase,
     private readonly sendMessageUseCase: SendMessageUseCase,
+    private readonly startConversationUseCase: StartConversationUseCase,
     private readonly markConversationReadUseCase: MarkConversationReadUseCase,
     @Inject(CHAT_PUB_SUB) private readonly pubSub: RedisPubSub,
     @Inject(CONVERSATION_REPOSITORY)
@@ -55,6 +57,15 @@ export class ChatsResolver {
       senderId: user.id,
       body: input.body,
     });
+  }
+
+  /** Get-or-create the conversation for an application; returns its id. */
+  @Mutation(() => ID, { name: 'startConversation' })
+  startConversation(
+    @CurrentUser() user: { id: string },
+    @Args('applicationId', { type: () => ID }) applicationId: string,
+  ): Promise<string> {
+    return this.startConversationUseCase.execute({ applicationId, userId: user.id });
   }
 
   @Mutation(() => Boolean, { name: 'markConversationRead' })

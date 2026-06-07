@@ -16,7 +16,13 @@ export interface SignUpResponse {
   requiresEmailConfirmation?: boolean;
 }
 
+export interface ResendConfirmationResponse {
+  success: boolean;
+  error?: string;
+}
+
 export interface AuthService {
   signIn(credentials: SignInCredentials): Promise<SignInResponse>;
   signUp(credentials: SignUpCredentials): Promise<SignUpResponse>;
+  resendConfirmation(email: string): Promise<ResendConfirmationResponse>;
 }

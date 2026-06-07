@@ -37,4 +37,10 @@ export class PrismaUserRepository implements UserRepository {
   async delete(id: string): Promise<void> {
     await this.prisma.user.delete({ where: { id } });
   }
+
+  async updateId(currentId: string, newId: string): Promise<void> {
+    // All FKs referencing users.id are ON UPDATE CASCADE, so related rows
+    // (profiles, jobs, applications, messages) follow automatically.
+    await this.prisma.user.update({ where: { id: currentId }, data: { id: newId } });
+  }
 }

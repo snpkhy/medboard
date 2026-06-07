@@ -41,7 +41,7 @@ export function DynamicListInput({ title, placeholder, items, onChange }: Dynami
           onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAdd())}
         />
         <Button variant="outlined" onClick={handleAdd} startIcon={<AddIcon />}>
-          Додати
+          Add
         </Button>
       </Stack>
       <List dense sx={{ mb: 3 }}>

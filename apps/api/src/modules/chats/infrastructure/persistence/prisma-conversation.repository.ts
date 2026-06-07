@@ -10,11 +10,15 @@ const withParticipants = {
   application: { select: { doctorId: true, job: { select: { employerId: true } } } },
 } as const;
 
+/** Postgres `uuid` column: anything else makes Prisma throw, so reject early. */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 @Injectable()
 export class PrismaConversationRepository implements ConversationRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async findById(id: string): Promise<Conversation | null> {
+    if (!UUID_RE.test(id)) return null;
     const row = await this.prisma.conversation.findUnique({
       where: { id },
       include: withParticipants,
@@ -23,6 +27,7 @@ export class PrismaConversationRepository implements ConversationRepository {
   }
 
   async findByApplicationId(applicationId: string): Promise<Conversation | null> {
+    if (!UUID_RE.test(applicationId)) return null;
     const row = await this.prisma.conversation.findUnique({
       where: { applicationId },
       include: withParticipants,

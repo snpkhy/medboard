@@ -192,7 +192,7 @@ export function JobFilters() {
 
         <Box sx={{ p: 2.25, borderBottom: '1px solid', borderColor: '#EDF2F9' }}>
           <TextField
-            label="Пошук"
+            label="Search"
             size="small"
             key={params.get('query') ?? ''}
             defaultValue={params.get('query') ?? ''}
