@@ -1,10 +1,11 @@
 import { getMe } from '../../lib/api/users';
+import { createServerGqlClient } from '../../lib/graphql/server';
 import { redirect } from 'next/navigation';
 import ProfileForm from './ProfileForm';
 
 export default async function ProfilePage() {
   try {
-    const user = await getMe();
+    const user = await getMe(await createServerGqlClient());
 
     const isProfileEmpty =
       user.role === 'DOCTOR'
@@ -24,7 +25,7 @@ export default async function ProfilePage() {
               color: '#856404',
             }}
           >
-            Будь ласка, заповніть свій профіль, щоб отримати доступ до всіх функцій.
+            Please complete your profile to unlock all features.
           </div>
         )}
         <ProfileForm user={user} />

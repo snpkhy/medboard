@@ -21,7 +21,7 @@ interface SignInState {
 
 export function useSignIn({
   authService = authApi,
-  redirectTo = '/',
+  redirectTo = '/profile',
   redirectDelayMs = 1000,
 }: UseSignInOptions = {}) {
   const router = useRouter();

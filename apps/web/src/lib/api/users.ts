@@ -1,4 +1,4 @@
-import { gql } from 'graphql-request';
+import { gql, type GraphQLClient } from 'graphql-request';
 import { gqlClient } from '../graphql/client';
 
 const ME_QUERY = gql`
@@ -85,8 +85,12 @@ export interface MeResponse {
   me: User;
 }
 
-export async function getMe(): Promise<User> {
-  const data = await gqlClient.request<MeResponse>(ME_QUERY);
+/**
+ * Server Components must pass a client from `createServerGqlClient()` —
+ * the default browser client cannot forward auth cookies server-side.
+ */
+export async function getMe(client: GraphQLClient = gqlClient): Promise<User> {
+  const data = await client.request<MeResponse>(ME_QUERY);
   return data.me;
 }
 

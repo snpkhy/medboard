@@ -11,6 +11,7 @@ import { Controller, useForm } from 'react-hook-form';
 
 import { useSignUp } from '../../application/auth/useSignUp';
 import { signUpCredentialsSchema, type SignUpCredentials } from '../../domain/auth/credentials.schema';
+import CheckEmailNotice from './CheckEmailNotice';
 import { AuthPasswordField, AuthSubmitButton, AuthTextField } from './fields';
 import { RoleCards } from './RoleCards';
 
@@ -31,10 +32,32 @@ export default function SignUpForm() {
       agree: false,
     },
   });
-  const { submit, isSubmitting, errorMessage, successMessage } = useSignUp();
+  const {
+    submit,
+    isSubmitting,
+    errorMessage,
+    successMessage,
+    pendingEmail,
+    resend,
+    isResending,
+    resendMessage,
+    resendError,
+  } = useSignUp();
 
   const role = watch('role');
   const isClinic = role === 'EMPLOYER';
+
+  if (pendingEmail) {
+    return (
+      <CheckEmailNotice
+        email={pendingEmail}
+        onResend={resend}
+        isResending={isResending}
+        resendMessage={resendMessage}
+        resendError={resendError}
+      />
+    );
+  }
 
   return (
     <Box
