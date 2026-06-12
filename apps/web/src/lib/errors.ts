@@ -1,4 +1,3 @@
-/** Extract a user-presentable message from a graphql-request / generic error. */
 export function getErrorMessage(err: unknown, fallback = 'Something went wrong. Please try again.'): string {
   const gqlMessage = (err as { response?: { errors?: { message?: string }[] } })?.response
     ?.errors?.[0]?.message;

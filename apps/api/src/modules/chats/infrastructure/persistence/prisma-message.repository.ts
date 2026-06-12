@@ -30,7 +30,6 @@ export class PrismaMessageRepository implements MessageRepository {
         body: message.body,
       },
     });
-    // Bump the conversation's updatedAt so the inbox sorts by last activity.
     await this.prisma.conversation.update({
       where: { id: message.conversationId },
       data: { updatedAt: new Date() },

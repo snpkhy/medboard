@@ -16,7 +16,6 @@ export class UpdateDoctorProfileUseCase {
 
   async execute(userId: string, command: UpdateDoctorProfileCommand) {
     const updateData: any = { ...command };
-    // Remove undefined values
     Object.keys(updateData).forEach(key => updateData[key] === undefined && delete updateData[key]);
 
     const createData: any = {

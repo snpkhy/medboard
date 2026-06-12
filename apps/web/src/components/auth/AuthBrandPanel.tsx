@@ -40,7 +40,7 @@ export default function AuthBrandPanel({ mode = 'login' }: AuthBrandPanelProps) 
         overflow: 'hidden',
       }}
     >
-      {/* Decorative Blur Circles (Top Right glowing effects) */}
+
       <Box
         sx={{
           position: 'absolute',
@@ -70,11 +70,10 @@ export default function AuthBrandPanel({ mode = 'login' }: AuthBrandPanelProps) 
         }}
       />
 
-      {/* Main Content (Z-Index ensure it is on top of circles) */}
       <Box sx={{ zIndex: 1, display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between', flexGrow: 1 }}>
-        {/* Top: Logo */}
+
         <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          {/* Logo Cross Icon Container */}
+
           <Box
             sx={{
               width: '28px',
@@ -114,7 +113,6 @@ export default function AuthBrandPanel({ mode = 'login' }: AuthBrandPanelProps) 
           </Typography>
         </Box>
 
-        {/* Center Section: Headline, description and cards */}
         <Box sx={{ my: 'auto', py: '40px' }}>
           <Typography
             variant="h1"
@@ -146,7 +144,6 @@ export default function AuthBrandPanel({ mode = 'login' }: AuthBrandPanelProps) 
           <HeroCards />
         </Box>
 
-        {/* Bottom: Trustbadge */}
         <TrustBadge />
       </Box>
     </Box>

@@ -17,7 +17,6 @@ export function JobCard({ job }: Props) {
   const salary = formatSalary(job);
   const shift = shiftLabel(job.shift);
 
-  // Fallback letter for the monogram
   const avatarLetter = (job.employerName || job.title).charAt(0).toUpperCase();
 
   return (
@@ -41,7 +40,7 @@ export function JobCard({ job }: Props) {
               sx={{
                 width: 52,
                 height: 52,
-                bgcolor: '#EDF2F9', // brand-50 from design
+                bgcolor: '#EDF2F9',
                 color: 'primary.main',
                 fontWeight: 800,
                 fontSize: '1.25rem',

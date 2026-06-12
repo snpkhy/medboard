@@ -13,7 +13,6 @@ export class SearchJobsUseCase implements UseCase<JobSearchCriteria, JobSummaryR
   constructor(@Inject(JOB_REPOSITORY) private readonly jobs: JobRepository) {}
 
   async execute(criteria: JobSearchCriteria): Promise<JobSummaryReadModel[]> {
-    // Public feed only ever exposes published jobs.
     const list = await this.jobs.search({ ...criteria, publishedOnly: true });
     return list.map(toJobSummary);
   }

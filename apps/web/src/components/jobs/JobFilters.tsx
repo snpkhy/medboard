@@ -151,7 +151,7 @@ export function JobFilters() {
           overflow: 'hidden',
         }}
       >
-        {/* Header */}
+
         <Box
           sx={{
             display: 'flex',
@@ -220,7 +220,6 @@ export function JobFilters() {
           onSelect={(v) => toggleParam('shift', v)}
         />
 
-        {/* Remote & Urgent */}
         <Box sx={{ py: 2, px: 2.25 }}>
           <Box
             onClick={() => setParam('remote', params.get('remote') !== 'true')}
@@ -300,7 +299,7 @@ export function JobFilters() {
 
   return (
     <>
-      {/* Mobile: filters live in a drawer */}
+
       <Box sx={{ display: { xs: 'block', md: 'none' }, width: '100%' }}>
         <Badge badgeContent={activeCount} color="primary">
           <Button
@@ -322,7 +321,6 @@ export function JobFilters() {
         </Drawer>
       </Box>
 
-      {/* Desktop: sticky sidebar */}
       <Box
         component="aside"
         sx={{

@@ -41,7 +41,6 @@ export default async function ProfilePage() {
       </>
     );
   } catch (error) {
-    // If user is not authenticated or token is invalid, redirect to login
     const isAuthError =
       error instanceof Error &&
       (error.message.includes('401') ||

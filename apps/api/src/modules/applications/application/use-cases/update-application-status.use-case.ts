@@ -12,8 +12,6 @@ export interface UpdateApplicationStatusInput {
   status: ApplicationStatus;
 }
 
-/** SUBMITTED is the doctor's initial state and WITHDRAWN is the doctor's own
- *  exit — an employer may only move an application through the review funnel. */
 const EMPLOYER_SETTABLE_STATUSES: ReadonlySet<ApplicationStatus> = new Set([
   ApplicationStatus.REVIEWING,
   ApplicationStatus.INTERVIEW,

@@ -6,7 +6,6 @@ export type SalaryPeriod = 'YEAR' | 'WEEK' | 'HOUR';
 export interface JobSummary {
   id: string;
   title: string;
-  /** Employer's company name (null until the employer fills their profile). */
   employerName?: string | null;
   summary?: string;
   specialization: string;

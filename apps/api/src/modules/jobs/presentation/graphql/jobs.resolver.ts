@@ -27,8 +27,6 @@ async function resolveEmployerName(
   return profile?.companyName ?? null;
 }
 
-// JobDetailType extends JobType in TS, but in code-first SDL they are separate
-// object types — each needs its own field resolver.
 @Resolver(() => JobDetailType)
 export class JobDetailFieldsResolver {
   constructor(private readonly prisma: PrismaService) {}
@@ -50,14 +48,11 @@ export class JobsResolver {
     private readonly prisma: PrismaService,
   ) {}
 
-  /** Company name from the employer's profile — read models only carry employerId. */
   @ResolveField(() => String, { name: 'employerName', nullable: true })
   employerName(@Parent() job: { employerId?: string }): Promise<string | null> {
     return resolveEmployerName(this.prisma, job.employerId);
   }
 
-  // Public browsing — the global SupabaseAuthGuard blocks everything not
-  // marked @Public.
   @Public()
   @Query(() => [JobType], { name: 'jobs' })
   jobs(

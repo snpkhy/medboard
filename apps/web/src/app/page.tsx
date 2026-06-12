@@ -1,4 +1,3 @@
-
 import Link from 'next/link';
 import {
   Box,
@@ -100,7 +99,7 @@ function HowStep({ n, icon, title, body }: { n: string; icon: React.ReactNode; t
 export default function HomePage() {
   return (
     <Box>
-      {/* ──── Landing top bar ──── */}
+
       <Box
         component="header"
         sx={{
@@ -181,7 +180,6 @@ export default function HomePage() {
         </Container>
       </Box>
 
-      {/* ──── Hero ──── */}
       <Box
         component="section"
         sx={{
@@ -211,7 +209,7 @@ export default function HomePage() {
             px: { xs: 2.25, md: 3.5 },
           }}
         >
-          {/* Copy */}
+
           <Box>
             <Box
               sx={{
@@ -301,7 +299,6 @@ export default function HomePage() {
             </Box>
           </Box>
 
-          {/* Visual */}
           <Box
             sx={{
               position: 'relative',
@@ -311,7 +308,7 @@ export default function HomePage() {
               justifyContent: 'center',
             }}
           >
-            {/* Deep blue blob */}
+
             <Box
               sx={{
                 position: 'absolute',
@@ -330,7 +327,7 @@ export default function HomePage() {
                 },
               }}
             />
-            {/* Floating job card */}
+
             <Box
               sx={{
                 position: 'relative',
@@ -414,7 +411,7 @@ export default function HomePage() {
                 </Box>
               </Box>
             </Box>
-            {/* Floating candidate mini-card */}
+
             <Box
               sx={{
                 display: { xs: 'none', md: 'block' },
@@ -477,7 +474,7 @@ export default function HomePage() {
                 Available now
               </Box>
             </Box>
-            {/* Floating verified pill */}
+
             <Box
               sx={{
                 display: { xs: 'none', md: 'inline-flex' },
@@ -507,7 +504,6 @@ export default function HomePage() {
         </Container>
       </Box>
 
-      {/* ──── Trust strip ──── */}
       <Container
         maxWidth="xl"
         sx={{
@@ -548,7 +544,6 @@ export default function HomePage() {
         </Box>
       </Container>
 
-      {/* ──── Dual paths ──── */}
       <Container
         maxWidth="xl"
         sx={{
@@ -669,7 +664,6 @@ export default function HomePage() {
         </Box>
       </Container>
 
-      {/* ──── How it works ──── */}
       <Container id="how-it-works" maxWidth="xl" sx={{ pt: 9.5, px: { xs: 2.25, md: 3.5 }, scrollMarginTop: 90 }}>
         <Box sx={{ textAlign: 'center', maxWidth: 640, mx: 'auto' }}>
           <Typography variant="h2" sx={{ fontSize: { xs: 26, md: 'clamp(26px, 3vw, 36px)' } }}>
@@ -708,7 +702,6 @@ export default function HomePage() {
         </Box>
       </Container>
 
-      {/* ──── Specialties ──── */}
       <Container maxWidth="xl" sx={{ pt: 9.5, px: { xs: 2.25, md: 3.5 } }}>
         <Box sx={{ textAlign: 'center' }}>
           <Typography variant="h2" sx={{ fontSize: { xs: 26, md: 'clamp(26px, 3vw, 36px)' } }}>
@@ -759,7 +752,6 @@ export default function HomePage() {
         </Box>
       </Container>
 
-      {/* ──── CTA band ──── */}
       <Container maxWidth="xl" sx={{ px: { xs: 2.25, md: 3.5 } }}>
         <Box
           sx={{
@@ -830,10 +822,8 @@ export default function HomePage() {
         </Box>
       </Container>
 
-      {/* ──── Footer ──── */}
       <Footer />
     </Box>
   );
-
 }
 

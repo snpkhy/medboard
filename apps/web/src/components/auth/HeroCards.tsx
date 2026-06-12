@@ -13,7 +13,7 @@ export default function HeroCards() {
         alignSelf: 'flex-start',
       }}
     >
-      {/* Card 1: Job Offer (Back card, slightly offset top-left) */}
+
       <Box
         sx={{
           position: 'absolute',
@@ -35,7 +35,7 @@ export default function HeroCards() {
           },
         }}
       >
-        {/* Avatar with Slate/Blue background */}
+
         <Box
           sx={{
             width: '36px',
@@ -54,7 +54,6 @@ export default function HeroCards() {
           BH
         </Box>
 
-        {/* Content */}
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
           <Typography
             sx={{
@@ -85,7 +84,6 @@ export default function HeroCards() {
           </Typography>
         </Box>
 
-        {/* Salary Info */}
         <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
           <Typography
             sx={{
@@ -110,7 +108,6 @@ export default function HeroCards() {
         </Box>
       </Box>
 
-      {/* Card 2: Professional Status (Front card, shifted bottom-right, overlapping Card 1) */}
       <Box
         sx={{
           position: 'absolute',
@@ -132,7 +129,7 @@ export default function HeroCards() {
           },
         }}
       >
-        {/* Avatar with Teal background */}
+
         <Box
           sx={{
             width: '36px',
@@ -151,7 +148,6 @@ export default function HeroCards() {
           JW
         </Box>
 
-        {/* Content */}
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
           <Typography
             sx={{
@@ -166,8 +162,7 @@ export default function HeroCards() {
           >
             James Whitfield
           </Typography>
-          
-          {/* Status Badge */}
+
           <Box
             sx={{
               display: 'inline-flex',

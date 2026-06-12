@@ -17,7 +17,6 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue>({ toast: () => {} });
 
-/** App-wide transient feedback: `const { toast } = useToast(); toast('Saved', 'success')`. */
 export function useToast(): ToastContextValue {
   return useContext(ToastContext);
 }
@@ -27,7 +26,6 @@ export function SnackbarProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
 
   const toast = useCallback((message: string, severity: ToastSeverity = 'info') => {
-    // key forces remount so back-to-back toasts restart the auto-hide timer
     setCurrent({ message, severity, key: Date.now() });
     setOpen(true);
   }, []);

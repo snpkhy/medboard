@@ -46,7 +46,6 @@ function DoctorApplicationsContent() {
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [withdrawTarget, setWithdrawTarget] = useState<string | null>(null);
 
-  // Load doctor's applications
   const loadApplications = async () => {
     try {
       setLoading(true);
@@ -65,7 +64,6 @@ function DoctorApplicationsContent() {
     loadApplications();
   }, []);
 
-  // Open (or create) the chat thread for this application
   const handleOpenChat = async (id: string) => {
     try {
       setActionLoading(`chat-${id}`);
@@ -78,7 +76,6 @@ function DoctorApplicationsContent() {
     }
   };
 
-  // Withdraw application action — confirmed via dialog
   const handleWithdraw = async (id: string) => {
     setWithdrawTarget(null);
     try {
@@ -196,7 +193,7 @@ function DoctorApplicationsContent() {
                     <Divider sx={{ my: 2 }} />
 
                     <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} gap={2}>
-                      {/* Withdraw action */}
+
                       {!isWithdrawDisabled ? (
                         <Button
                           variant="outlined"
@@ -215,7 +212,6 @@ function DoctorApplicationsContent() {
                         </Typography>
                       )}
 
-                      {/* Message the employer */}
                       <Button
                         variant="outlined"
                         size="small"
@@ -240,7 +236,6 @@ function DoctorApplicationsContent() {
           </Stack>
         )}
 
-        {/* Withdraw confirmation */}
         <Dialog open={!!withdrawTarget} onClose={() => setWithdrawTarget(null)} maxWidth="xs" fullWidth>
           <DialogTitle sx={{ fontWeight: 800 }}>Withdraw application?</DialogTitle>
           <DialogContent>

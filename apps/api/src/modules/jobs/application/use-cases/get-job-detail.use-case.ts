@@ -12,8 +12,6 @@ export class GetJobDetailUseCase implements UseCase<string, JobDetailReadModel> 
   async execute(id: string): Promise<JobDetailReadModel> {
     const job = await this.jobs.findById(id);
 
-    // Public detail page only surfaces published jobs; drafts/archived are 404.
-    // TODO: relax this once an owner/admin view needs to read non-published jobs.
     if (!job || job.status !== JobStatus.PUBLISHED) {
       throw new NotFoundException('Job not found');
     }

@@ -48,7 +48,6 @@ export function AppHeader() {
     await logout();
   };
 
-  // Build nav items dynamically
   const navItems = [
     { label: 'Jobs', href: '/jobs' },
   ];
@@ -63,7 +62,6 @@ export function AppHeader() {
     navItems.push({ label: 'Messages', href: '/messages' });
   }
 
-  // Get initials
   const getInitials = () => {
     if (firstName && lastName) {
       return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
@@ -92,7 +90,6 @@ export function AppHeader() {
         <Toolbar disableGutters sx={{ height: 70, gap: { xs: 2, md: 3.25 } }}>
           <Logo size={26} />
 
-          {/* Desktop Nav */}
           <Box
             component="nav"
             sx={{
@@ -133,7 +130,6 @@ export function AppHeader() {
 
           <Box sx={{ flex: 1 }} />
 
-          {/* Auth State */}
           {!loading && (
             <>
               {isAuthenticated ? (

@@ -4,14 +4,8 @@ import { JobStatus } from '../../domain/value-objects/job-status.vo';
 import { SalaryPeriod } from '../../domain/value-objects/salary-period.vo';
 import { Shift } from '../../domain/value-objects/shift.vo';
 
-/**
- * Read-models — the shape use-cases hand back to the presentation layer
- * (GraphQL resolvers / controllers). Kept separate from domain entities so the
- * transport contract can evolve without leaking the aggregate's internals.
- */
 export interface JobSummaryReadModel {
   id: string;
-  /** Not exposed on JobType in SDL — carried for the employerName field resolver. */
   employerId: string;
   title: string;
   summary?: string;

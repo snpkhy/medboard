@@ -37,8 +37,6 @@ export class GetMyConversationsUseCase
     const contexts = await this.contextReader.getByConversationIds(conversations.map((c) => c.id));
     const contextById = new Map(contexts.map((c) => [c.conversationId, c]));
 
-    // N+1 over the user's conversations — fine at prototype scale, the inbox
-    // is bounded by how many jobs one person applies to / posts.
     return Promise.all(
       conversations.map(async (conversation) => {
         const ctx = contextById.get(conversation.id);

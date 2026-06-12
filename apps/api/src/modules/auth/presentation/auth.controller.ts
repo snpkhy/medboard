@@ -30,17 +30,13 @@ export class AuthController {
     const secret = process.env.SUPABASE_WEBHOOK_SECRET;
     if (!secret) throw new Error('SUPABASE_WEBHOOK_SECRET is not set');
 
-    // Verify HMAC signature
     const hmac = createHmac('sha256', secret);
-    const rawBody = (req as any).rawBody; // Configured in main.ts
-    
+    const rawBody = (req as any).rawBody;
+
     if (!rawBody) throw new UnauthorizedException('No raw body for webhook verification');
 
     const expectedSignatureHex = hmac.update(rawBody).digest('hex');
-    
-    // Supabase Auth sends `v1=...` or `t=...,v1=...`. 
-    // Usually x-supabase-signature is just the hex for Auth webhooks, or `v1=hex` for DB webhooks.
-    // Let's strip `v1=` if it exists.
+
     const actualSignatureHex = signature.replace(/^v1=/, '');
 
     const expectedBuffer = Buffer.from(expectedSignatureHex, 'utf8');

@@ -1,6 +1,3 @@
-/**
- * Base class for all Value Objects. Structural equality, immutable.
- */
 export abstract class ValueObject<TProps extends object> {
   protected readonly props: TProps;
 

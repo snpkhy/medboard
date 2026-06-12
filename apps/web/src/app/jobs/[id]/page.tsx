@@ -64,9 +64,9 @@ export default async function JobDetailPage({ params }: { params: { id: string }
     <>
       <AppHeader />
       <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
-      <Button 
-        component={Link} 
-        href="/jobs" 
+      <Button
+        component={Link}
+        href="/jobs"
         startIcon={<ArrowBackIcon />}
         sx={{ mb: 4, fontWeight: 700, color: 'text.secondary', '&:hover': { bgcolor: 'background.paper', color: 'text.primary' } }}
       >
@@ -75,15 +75,15 @@ export default async function JobDetailPage({ params }: { params: { id: string }
 
       <Grid container spacing={5}>
         <Grid item xs={12} md={8}>
-          {/* Header */}
+
           <Box sx={{ mb: 5 }}>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} alignItems={{ xs: 'flex-start', sm: 'center' }}>
-              <Avatar 
-                variant="rounded" 
-                sx={{ 
-                  width: { xs: 72, md: 84 }, 
-                  height: { xs: 72, md: 84 }, 
-                  bgcolor: '#EDF2F9', 
+              <Avatar
+                variant="rounded"
+                sx={{
+                  width: { xs: 72, md: 84 },
+                  height: { xs: 72, md: 84 },
+                  bgcolor: '#EDF2F9',
                   color: 'primary.main',
                   fontWeight: 800,
                   fontSize: '2.5rem',
@@ -98,11 +98,11 @@ export default async function JobDetailPage({ params }: { params: { id: string }
                     {job.title}
                   </Typography>
                   {job.urgent && (
-                    <Chip 
-                      icon={<BoltIcon sx={{ color: '#8E2814 !important' }} />} 
+                    <Chip
+                      icon={<BoltIcon sx={{ color: '#8E2814 !important' }} />}
                       label="Urgent"
                       size="small"
-                      sx={{ bgcolor: '#FBE9E7', color: '#C45C3A', fontWeight: 750, '& .MuiChip-icon': { color: '#C45C3A' } }} 
+                      sx={{ bgcolor: '#FBE9E7', color: '#C45C3A', fontWeight: 750, '& .MuiChip-icon': { color: '#C45C3A' } }}
                     />
                   )}
                 </Stack>
@@ -122,7 +122,6 @@ export default async function JobDetailPage({ params }: { params: { id: string }
             </Stack>
           </Box>
 
-          {/* Facts Grid */}
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: { xs: 3, sm: 4 }, mb: 6 }}>
             <Fact icon={<AttachMoneyOutlinedIcon />} label="Salary" value={salary ? `${salary} / ${job.salaryPeriod === 'YEAR' ? 'year' : job.salaryPeriod === 'WEEK' ? 'week' : 'hr'}` : 'Negotiable'} accent />
             <Fact icon={<WorkOutlineOutlinedIcon />} label="Employment" value={employmentLabel(job.employmentType)} />
@@ -132,7 +131,6 @@ export default async function JobDetailPage({ params }: { params: { id: string }
             <Fact icon={<AutoAwesomeOutlinedIcon />} label="Specialization" value={job.specialization} />
           </Box>
 
-          {/* Content Sections */}
           <Stack spacing={5}>
             {job.summary && (
               <Box>
@@ -163,11 +161,11 @@ export default async function JobDetailPage({ params }: { params: { id: string }
                 <Typography variant="h5" fontWeight={800} gutterBottom sx={{ letterSpacing: '-0.01em', mb: 2.5 }}>What we offer</Typography>
                 <Stack direction="row" flexWrap="wrap" gap={1.5}>
                   {job.benefits.map((b, i) => (
-                    <Chip 
+                    <Chip
                       key={i}
-                      icon={<AutoAwesomeOutlinedIcon sx={{ fontSize: '18px !important', color: 'primary.main' }} />} 
-                      label={b} 
-                      sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', fontWeight: 650, color: 'text.primary', p: 1.5, borderRadius: 3, fontSize: '0.95rem' }} 
+                      icon={<AutoAwesomeOutlinedIcon sx={{ fontSize: '18px !important', color: 'primary.main' }} />}
+                      label={b}
+                      sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', fontWeight: 650, color: 'text.primary', p: 1.5, borderRadius: 3, fontSize: '0.95rem' }}
                     />
                   ))}
                 </Stack>
@@ -176,7 +174,6 @@ export default async function JobDetailPage({ params }: { params: { id: string }
           </Stack>
         </Grid>
 
-        {/* Sidebar Apply Card */}
         <Grid item xs={12} md={4}>
           <Box sx={{ position: 'sticky', top: 100 }}>
             <Card variant="outlined" sx={{ borderRadius: 5, boxShadow: '0 4px 12px rgba(30,50,80,0.04)' }}>

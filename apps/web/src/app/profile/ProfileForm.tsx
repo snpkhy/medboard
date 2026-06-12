@@ -60,7 +60,6 @@ function DoctorProfileForm({ user }: { user: User }) {
       await updateDoctorProfile(data);
       setSuccess(true);
       router.refresh();
-      // Doctors continue to the job board after completing their profile.
       setTimeout(() => router.push('/jobs'), 800);
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to update profile. Please try again.'));
@@ -172,7 +171,6 @@ function EmployerProfileForm({ user }: { user: User }) {
       await updateEmployerProfile(data);
       setSuccess(true);
       router.refresh();
-      // Employers continue to their dashboard after completing their profile.
       setTimeout(() => router.push('/dashboard'), 800);
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to update profile. Please try again.'));

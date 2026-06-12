@@ -40,7 +40,6 @@ export function ApplySection({ jobId }: ApplySectionProps) {
       return;
     }
 
-    // Lightweight check — only fetches id, jobId, status (no nested job/doctor)
     checkMyApplicationStatus(jobId)
       .then(({ hasApplied }) => {
         setHasApplied(hasApplied);
@@ -58,7 +57,6 @@ export function ApplySection({ jobId }: ApplySectionProps) {
     );
   }
 
-  // EMPLOYER -> hide the apply button
   if (role === 'EMPLOYER') {
     return null;
   }

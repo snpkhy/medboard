@@ -19,8 +19,7 @@ export class UpdateEmployerProfileUseCase {
     if (normalizedCompanyName !== undefined) {
       updateData.companyName = normalizedCompanyName;
     }
-    
-    // Remove undefined values
+
     Object.keys(updateData).forEach(key => updateData[key] === undefined && delete updateData[key]);
 
     const createData: any = {

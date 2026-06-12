@@ -9,11 +9,9 @@ interface EmptyStateProps {
   actionLabel?: string;
   actionHref?: string;
   onAction?: () => void;
-  /** Visual size — `large` for full-page empties, `compact` for panel sections. */
   size?: 'large' | 'compact';
 }
 
-/** Single empty-state pattern shared by dashboard, applications, messages and job list. */
 export function EmptyState({
   icon,
   title,

@@ -57,7 +57,6 @@ const JOB_QUERY = gql`
   }
 `;
 
-/** `null` means the request itself failed (API down) — distinct from "no matches". */
 export async function fetchJobs(filter: JobFilter = {}): Promise<JobSummary[] | null> {
   try {
     const data = await gqlClient.request<{ jobs: JobSummary[] }>(JOBS_QUERY, { filter });

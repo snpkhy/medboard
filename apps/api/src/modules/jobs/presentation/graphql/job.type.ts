@@ -4,7 +4,6 @@ import { EmploymentType } from '../../domain/value-objects/employment-type.vo';
 import { SalaryPeriod } from '../../domain/value-objects/salary-period.vo';
 import { Shift } from '../../domain/value-objects/shift.vo';
 
-// Surface the domain enums in the generated SDL.
 registerEnumType(EmploymentType, { name: 'EmploymentType' });
 registerEnumType(Shift, { name: 'Shift' });
 registerEnumType(SalaryPeriod, { name: 'SalaryPeriod' });

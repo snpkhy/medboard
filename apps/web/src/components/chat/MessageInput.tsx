@@ -9,7 +9,6 @@ interface MessageInputProps {
   disabled?: boolean;
 }
 
-/** Enter — send, Shift+Enter — newline. */
 export function MessageInput({ onSend, disabled }: MessageInputProps) {
   const [value, setValue] = useState('');
 
@@ -20,7 +19,7 @@ export function MessageInput({ onSend, disabled }: MessageInputProps) {
     try {
       await onSend(body);
     } catch {
-      setValue(body); // give the text back so it isn't lost on failure
+      setValue(body);
     }
   };
 

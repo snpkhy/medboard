@@ -7,7 +7,6 @@ import {
   ConversationContext,
 } from '../../application/ports/chat-context.reader';
 
-/** Postgres `uuid` column: anything else makes Prisma throw, so reject early. */
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Injectable()

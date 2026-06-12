@@ -32,7 +32,6 @@ import { DynamicListInput } from '../../../components/ui/DynamicListInput';
 function NewJobPageContent() {
   const router = useRouter();
 
-  // Form states
   const [title, setTitle] = useState('');
   const [specialization, setSpecialization] = useState('');
   const [summary, setSummary] = useState('');
@@ -49,7 +48,6 @@ function NewJobPageContent() {
   const [remote, setRemote] = useState(false);
   const [urgent, setUrgent] = useState(false);
 
-  // Dynamic requirements and benefits list
   const [requirements, setRequirements] = useState<string[]>([]);
   const [benefits, setBenefits] = useState<string[]>([]);
 
@@ -124,7 +122,7 @@ function NewJobPageContent() {
     <>
       <AppHeader />
       <Container maxWidth="lg" sx={{ py: 5 }}>
-        {/* Back button */}
+
         <Button
           onClick={() => router.push('/dashboard')}
           startIcon={<ArrowBackIcon />}
@@ -133,7 +131,6 @@ function NewJobPageContent() {
           Back to dashboard
         </Button>
 
-        {/* Title */}
         <Box sx={{ mb: 4 }}>
           <Typography variant="h4" fontWeight={850} sx={{ letterSpacing: '-0.03em', mb: 1 }}>
             Create a job

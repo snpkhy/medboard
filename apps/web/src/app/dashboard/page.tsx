@@ -94,14 +94,12 @@ function EmployerDashboardContent() {
   const [appsError, setAppsError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  // Load jobs
   const loadJobs = async () => {
     try {
       setLoadingJobs(true);
       setJobsError(null);
       const data = await fetchMyJobs();
       setJobs(data);
-      // Auto-select first job if present and none selected
       if (data.length > 0 && !selectedJobId) {
         setSelectedJobId(data[0].id);
       }
@@ -117,7 +115,6 @@ function EmployerDashboardContent() {
     loadJobs();
   }, []);
 
-  // Load applications when selected job changes
   useEffect(() => {
     if (!selectedJobId) return;
 
@@ -138,7 +135,6 @@ function EmployerDashboardContent() {
     loadApps();
   }, [selectedJobId]);
 
-  // Publish job action
   const handlePublishJob = async (id: string) => {
     try {
       setActionLoading(`publish-${id}`);
@@ -153,7 +149,6 @@ function EmployerDashboardContent() {
     }
   };
 
-  // Close job action
   const handleCloseJob = async (id: string) => {
     try {
       setActionLoading(`close-${id}`);
@@ -168,12 +163,10 @@ function EmployerDashboardContent() {
     }
   };
 
-  // Update application status action
   const handleUpdateStatus = async (appId: string, status: string) => {
     try {
       setActionLoading(`app-${appId}`);
       await updateApplicationStatus(appId, status);
-      // Reload applications
       if (selectedJobId) {
         const data = await fetchJobApplications(selectedJobId);
         setApplications(data);
@@ -187,7 +180,6 @@ function EmployerDashboardContent() {
     }
   };
 
-  // Open (or create) the chat thread for an application
   const handleOpenChat = async (appId: string) => {
     try {
       setActionLoading(`chat-${appId}`);
@@ -271,7 +263,7 @@ function EmployerDashboardContent() {
             />
           ) : (
             <>
-              {/* Summary stats */}
+
               <Grid container spacing={2.5} sx={{ mb: 4 }}>
                 <Grid item xs={12} sm={4}>
                   <StatCard
@@ -300,7 +292,7 @@ function EmployerDashboardContent() {
               </Grid>
 
               <Grid container spacing={4}>
-                {/* Left side: Job list */}
+
                 <Grid item xs={12} md={5}>
                   <Typography variant="h6" fontWeight={750} sx={{ mb: 2 }}>
                     Your jobs ({jobs.length})
@@ -442,7 +434,6 @@ function EmployerDashboardContent() {
                   </Stack>
                 </Grid>
 
-                {/* Right side: Applicants details */}
                 <Grid item xs={12} md={7}>
                   {selectedJob ? (
                     <Box>
@@ -499,7 +490,7 @@ function EmployerDashboardContent() {
                                 sx={{ borderRadius: 3, overflow: 'visible' }}
                               >
                                 <CardContent sx={{ p: 3 }}>
-                                  {/* Doctor Header */}
+
                                   <Grid container spacing={2} sx={{ mb: 2 }}>
                                     <Grid item xs={12} sm={8}>
                                       <Stack direction="row" spacing={2} alignItems="center">
@@ -630,7 +621,7 @@ function EmployerDashboardContent() {
                                     alignItems={{ xs: 'flex-start', sm: 'center' }}
                                     gap={2}
                                   >
-                                    {/* Status Update Dropdown */}
+
                                     <Stack
                                       direction="row"
                                       alignItems="center"
@@ -654,7 +645,7 @@ function EmployerDashboardContent() {
                                           onChange={(e) => handleUpdateStatus(app.id, e.target.value)}
                                           sx={{ borderRadius: 2, fontSize: '0.85rem' }}
                                         >
-                                          {/* SUBMITTED is the doctor's initial state — shown but not a valid employer target */}
+
                                           <MenuItem value="SUBMITTED" disabled>
                                             Submitted
                                           </MenuItem>
@@ -671,7 +662,6 @@ function EmployerDashboardContent() {
                                       </FormControl>
                                     </Stack>
 
-                                    {/* Chat button */}
                                     <Button
                                       variant="outlined"
                                       size="small"

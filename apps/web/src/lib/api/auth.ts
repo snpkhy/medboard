@@ -12,11 +12,6 @@ function splitFullName(fullName: string): { firstName: string; lastName: string 
   return { firstName: firstName ?? '', lastName: rest.join(' ') };
 }
 
-/**
- * Where Supabase email links land. /auth/callback exchanges the code for a
- * session so the user arrives already signed in.
- * NOTE: this URL must be whitelisted in Supabase → Auth → URL Configuration.
- */
 function emailRedirectTo(): string {
   return `${window.location.origin}/auth/callback?next=/profile`;
 }
@@ -47,8 +42,6 @@ async function signUp(credentials: SignUpCredentials): Promise<SignUpResponse> {
     password: credentials.password,
     options: {
       emailRedirectTo: emailRedirectTo(),
-      // Lands in raw_user_meta_data — the API webhook (POST /auth/webhook)
-      // syncs role/firstName/lastName into our users table.
       data: {
         role: credentials.role,
         firstName,
@@ -66,7 +59,6 @@ async function signUp(credentials: SignUpCredentials): Promise<SignUpResponse> {
     return { success: false, error: error.message };
   }
 
-  // Supabase returns a user with no identities when the email is already taken.
   if (data.user && data.user.identities?.length === 0) {
     return { success: false, error: 'This email is already registered. Try signing in instead.' };
   }

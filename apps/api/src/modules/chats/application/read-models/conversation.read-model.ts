@@ -1,10 +1,3 @@
-/**
- * Read models for the chat inbox / conversation views. Projections are
- * assembled in the use-cases (or a dedicated query service) — they pull from
- * several contexts (job title, counterpart name), so they don't map 1:1 to
- * domain entities.
- */
-
 export interface MessageReadModel {
   id: string;
   conversationId: string;
@@ -14,13 +7,11 @@ export interface MessageReadModel {
   createdAt: Date;
 }
 
-/** One row of the `/messages` inbox. */
 export interface ConversationSummaryReadModel {
   id: string;
   applicationId: string;
   jobId: string;
   jobTitle: string;
-  /** The other participant from the current user's point of view. */
   counterpartId: string;
   counterpartName: string;
   lastMessage?: MessageReadModel;
@@ -35,6 +26,5 @@ export interface ConversationDetailReadModel {
   jobTitle: string;
   counterpartId: string;
   counterpartName: string;
-  /** Newest-first page; client reverses for display. */
   messages: MessageReadModel[];
 }

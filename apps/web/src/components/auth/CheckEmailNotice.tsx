@@ -16,10 +16,6 @@ interface CheckEmailNoticeProps {
   resendError: string | null;
 }
 
-/**
- * Shown after sign-up when Supabase requires email confirmation.
- * The confirmation link signs the user in and lands them on /profile.
- */
 export default function CheckEmailNotice({
   email,
   onResend,
@@ -29,9 +25,6 @@ export default function CheckEmailNotice({
 }: CheckEmailNoticeProps) {
   const router = useRouter();
 
-  // The confirmation link opens in a new tab where /auth/callback creates the
-  // session. Cookies are shared across tabs, so this tab watches for the
-  // session and follows to the profile automatically — no stale tab left behind.
   useEffect(() => {
     const supabase = createClient();
     let active = true;
@@ -50,15 +43,12 @@ export default function CheckEmailNotice({
       if (session) goToProfile();
     };
 
-    // Instant signal when supabase-js broadcasts the sign-in across tabs...
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session) goToProfile();
     });
 
-    // ...plus a cookie poll as a reliable fallback (the callback route sets
-    // cookies server-side, which does not always emit a client auth event).
     const interval = setInterval(checkSession, 2500);
     const onFocus = () => void checkSession();
     window.addEventListener('focus', onFocus);

@@ -10,8 +10,6 @@ import { SalaryRange } from '../../domain/value-objects/salary-range.vo';
 import { Shift } from '../../domain/value-objects/shift.vo';
 
 export interface CreateJobInput {
-  // TODO(auth): derive employerId from the authenticated employer in the GraphQL
-  // context once the auth module lands, instead of trusting it from the client.
   employerId: string;
   title: string;
   description: string;
@@ -37,8 +35,6 @@ export class CreateJobUseCase implements UseCase<CreateJobInput, { id: string }>
   constructor(@Inject(JOB_REPOSITORY) private readonly jobs: JobRepository) {}
 
   async execute(input: CreateJobInput): Promise<{ id: string }> {
-    // A one-sided range would otherwise be silently dropped by the
-    // `min != null && max != null` check below — reject it instead.
     if ((input.salaryMin == null) !== (input.salaryMax == null)) {
       throw new BadRequestException('Provide both salaryMin and salaryMax, or neither');
     }

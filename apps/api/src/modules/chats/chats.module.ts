@@ -30,8 +30,6 @@ import { ChatsResolver } from './presentation/graphql/chats.resolver';
     { provide: CHAT_EVENTS_PUBLISHER, useClass: RedisChatEventsPublisher },
     { provide: CHAT_CONTEXT_READER, useClass: PrismaChatContextReader },
   ],
-  // Applications' apply-to-job use-case will need CONVERSATION_REPOSITORY to
-  // create the conversation right after an application is submitted.
   exports: [CONVERSATION_REPOSITORY],
 })
 export class ChatsModule {}
