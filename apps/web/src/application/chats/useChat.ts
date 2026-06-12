@@ -10,40 +10,34 @@ import {
   sendMessage as sendMessageApi,
   subscribeToMessages,
 } from '../../lib/api/chats';
+import { getWsClient } from '../../lib/graphql/ws-client';
+
+const PAGE_SIZE = 50;
 
 export interface UseChatResult {
   conversation: Omit<ConversationDetail, 'messages'> | null;
-  /** Oldest-first — ready for top-to-bottom rendering. */
   messages: ChatMessage[];
   loading: boolean;
   error: string | null;
   sending: boolean;
   send: (body: string) => Promise<void>;
+  hasMore: boolean;
+  loadingOlder: boolean;
+  loadOlder: () => Promise<void>;
 }
 
-/**
- * History → live subscription → send. Basic happy path is wired; the
- * polish is left as TODOs:
- *
- * TODO(chats-ui): optimistic send — append a temp message immediately,
- *   reconcile by id when the real one arrives (own messages also come back
- *   through the subscription — the id-dedup below already absorbs that).
- * TODO(chats-ui): load older messages — call fetchConversation with
- *   `before: messages[0]?.id` on scroll-to-top and prepend.
- * TODO(chats-ui): refetch history when the ws client reconnects
- *   (getWsClient().on('connected', ...)) — messages sent while offline are
- *   missed otherwise.
- */
 export function useChat(conversationId: string): UseChatResult {
   const [conversation, setConversation] = useState<UseChatResult['conversation']>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
   const seenIds = useRef(new Set<string>());
+  const loadingOlderRef = useRef(false);
 
   const append = useCallback((message: ChatMessage) => {
-    // Own messages arrive twice (mutation response + subscription) — dedup by id.
     if (seenIds.current.has(message.id)) return;
     seenIds.current.add(message.id);
     setMessages((prev) => [...prev, message]);
@@ -55,51 +49,111 @@ export function useChat(conversationId: string): UseChatResult {
     setLoading(true);
     setError(null);
     setMessages([]);
+    setHasMore(false);
 
-    fetchConversation(conversationId)
+    const mergeLatestPage = (page: ChatMessage[], markRead: boolean) => {
+      const oldestFirst = [...page].reverse();
+      oldestFirst.forEach((m) => seenIds.current.add(m.id));
+      setMessages((live) => {
+        const fromPage = new Set(oldestFirst.map((m) => m.id));
+        return [...oldestFirst, ...live.filter((m) => !fromPage.has(m.id))];
+      });
+      if (markRead) void markConversationRead(conversationId);
+    };
+
+    fetchConversation(conversationId, { limit: PAGE_SIZE })
       .then((detail) => {
         if (cancelled) return;
         const { messages: page, ...rest } = detail;
-        const oldestFirst = [...page].reverse();
-        oldestFirst.forEach((m) => seenIds.current.add(m.id));
         setConversation(rest);
-        // A message can arrive via the subscription while history is loading —
-        // it's already in state (and in seenIds), so merge instead of overwrite.
-        setMessages((live) => {
-          const fromHistory = new Set(oldestFirst.map((m) => m.id));
-          return [...oldestFirst, ...live.filter((m) => !fromHistory.has(m.id))];
-        });
-        // Opening the conversation reads it.
-        void markConversationRead(conversationId);
+        setHasMore(page.length >= PAGE_SIZE);
+        mergeLatestPage(page, true);
       })
       .catch((err) => !cancelled && setError(err instanceof Error ? err.message : 'Failed to load chat'))
       .finally(() => !cancelled && setLoading(false));
 
     const unsubscribe = subscribeToMessages(conversationId, (message) => {
       append(message);
-      // A message that arrives while the window is open is read immediately.
       void markConversationRead(conversationId);
+    });
+
+    let firstConnect = true;
+    const offConnected = getWsClient().on('connected', () => {
+      if (firstConnect) {
+        firstConnect = false;
+        return;
+      }
+      fetchConversation(conversationId, { limit: PAGE_SIZE })
+        .then((detail) => {
+          if (!cancelled) mergeLatestPage(detail.messages, true);
+        })
+        .catch(() => undefined);
     });
 
     return () => {
       cancelled = true;
       unsubscribe();
+      offConnected();
     };
   }, [conversationId, append]);
+
+  const loadOlder = useCallback(async () => {
+    if (loadingOlderRef.current) return;
+    const oldest = messages.find((m) => !m.id.startsWith('optimistic-'));
+    if (!oldest) return;
+    loadingOlderRef.current = true;
+    setLoadingOlder(true);
+    try {
+      const detail = await fetchConversation(conversationId, {
+        before: oldest.id,
+        limit: PAGE_SIZE,
+      });
+      setHasMore(detail.messages.length >= PAGE_SIZE);
+      const olderFirst = [...detail.messages]
+        .reverse()
+        .filter((m) => !seenIds.current.has(m.id));
+      olderFirst.forEach((m) => seenIds.current.add(m.id));
+      if (olderFirst.length > 0) {
+        setMessages((prev) => [...olderFirst, ...prev]);
+      }
+    } finally {
+      loadingOlderRef.current = false;
+      setLoadingOlder(false);
+    }
+  }, [conversationId, messages]);
 
   const send = useCallback(
     async (body: string) => {
       const trimmed = body.trim();
-      if (!trimmed) return;
+      if (!trimmed || !conversation) return;
       setSending(true);
+      const optimistic: ChatMessage = {
+        id: `optimistic-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        conversationId,
+        senderId: `not-${conversation.counterpartId}`,
+        body: trimmed,
+        readAt: null,
+        createdAt: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, optimistic]);
       try {
-        append(await sendMessageApi(conversationId, trimmed));
+        const real = await sendMessageApi(conversationId, trimmed);
+        setMessages((prev) => {
+          if (seenIds.current.has(real.id)) {
+            return prev.filter((m) => m.id !== optimistic.id);
+          }
+          seenIds.current.add(real.id);
+          return prev.map((m) => (m.id === optimistic.id ? real : m));
+        });
+      } catch (err) {
+        setMessages((prev) => prev.filter((m) => m.id !== optimistic.id));
+        throw err;
       } finally {
         setSending(false);
       }
     },
-    [conversationId, append],
+    [conversationId, conversation],
   );
 
-  return { conversation, messages, loading, error, sending, send };
+  return { conversation, messages, loading, error, sending, send, hasMore, loadingOlder, loadOlder };
 }
