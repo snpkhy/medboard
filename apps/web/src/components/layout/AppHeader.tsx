@@ -108,6 +108,7 @@ export function AppHeader() {
                   key={n.href}
                   component={Link}
                   href={n.href}
+                  aria-current={active ? 'page' : undefined}
                   sx={{
                     px: 2,
                     py: 1,
@@ -145,7 +146,12 @@ export function AppHeader() {
                   >
                     {firstName ? `${firstName} ${lastName}` : user.email}
                   </Typography>
-                  <IconButton onClick={handleOpenMenu} sx={{ p: 0 }}>
+                  <IconButton
+                    onClick={handleOpenMenu}
+                    aria-label="Account menu"
+                    aria-haspopup="true"
+                    sx={{ p: 0 }}
+                  >
                     <Avatar
                       sx={{
                         width: 38,

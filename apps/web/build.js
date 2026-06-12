@@ -8,7 +8,12 @@ const distDir = path.resolve(projectRoot, '../../dist/apps/web');
 console.log('Building Next.js application...');
 try {
   const cleanEnv = {
-    ...process.env
+    ...process.env,
+    // Nx loads the workspace root .env (NODE_ENV=development) into process.env.
+    // `next build` must run in production mode — a development NODE_ENV makes
+    // the prerenderer mix dev/prod React runtimes and crash with
+    // "Cannot read properties of null (reading 'useContext')".
+    NODE_ENV: 'production'
   };
   // Run Next.js build
   execSync('npx next build', {

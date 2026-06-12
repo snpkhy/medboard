@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -57,8 +58,24 @@ function NewJobPageContent() {
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (action: 'draft' | 'publish') => {
+    if (submitting) return;
+
     if (!title.trim() || !specialization.trim() || !description.trim()) {
       setError('Please fill in the required fields (Title, Specialization, Description).');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const min = salaryMin ? parseInt(salaryMin, 10) : undefined;
+    const max = salaryMax ? parseInt(salaryMax, 10) : undefined;
+    if ((min == null) !== (max == null)) {
+      setError('Please provide both minimum and maximum salary, or leave both empty.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (min != null && max != null && min > max) {
+      setError('Minimum salary cannot exceed maximum salary.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -73,8 +90,8 @@ function NewJobPageContent() {
       employmentType,
       shift: shift || undefined,
       experience: experience || undefined,
-      salaryMin: salaryMin ? parseInt(salaryMin, 10) : undefined,
-      salaryMax: salaryMax ? parseInt(salaryMax, 10) : undefined,
+      salaryMin: min,
+      salaryMax: max,
       salaryPeriod,
       currency,
       city: city || undefined,
@@ -98,6 +115,7 @@ function NewJobPageContent() {
     } catch (err: any) {
       console.error(err);
       setError(err?.response?.errors?.[0]?.message || 'Something went wrong while creating the job.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       setSubmitting(false);
     }
   };
@@ -126,15 +144,9 @@ function NewJobPageContent() {
         </Box>
 
         {error && (
-          <Box sx={{ mb: 3, p: 2, bgcolor: 'error.light', color: 'error.main', borderRadius: 3, fontWeight: 700 }}>
+          <Alert severity="error" sx={{ mb: 3, borderRadius: 3, fontWeight: 600 }}>
             {error}
-          </Box>
-        )}
-
-        {submitting && (
-          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-            <CircularProgress color="primary" />
-          </Box>
+          </Alert>
         )}
 
         <Card variant="outlined" sx={{ borderRadius: 4 }}>
@@ -369,6 +381,7 @@ function NewJobPageContent() {
         <Stack direction="row" spacing={3} justifyContent="flex-end" sx={{ mt: 4 }}>
           <Button
             variant="outlined"
+            disabled={submitting}
             onClick={() => handleSubmit('draft')}
             sx={{ px: 4, py: 1.5 }}
           >
@@ -377,10 +390,12 @@ function NewJobPageContent() {
           <Button
             variant="contained"
             color="primary"
+            disabled={submitting}
+            startIcon={submitting ? <CircularProgress size={16} color="inherit" /> : undefined}
             onClick={() => handleSubmit('publish')}
             sx={{ px: 4, py: 1.5 }}
           >
-            Publish
+            {submitting ? 'Saving…' : 'Publish'}
           </Button>
         </Stack>
       </Container>

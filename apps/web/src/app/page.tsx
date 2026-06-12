@@ -129,11 +129,17 @@ export default function HomePage() {
             component="nav"
             sx={{ display: { xs: 'none', md: 'flex' }, gap: 1, ml: 2.25 }}
           >
-            {['For professionals', 'For clinics', 'How it works'].map((label) => (
+            {([
+              ['For professionals', '/jobs'],
+              ['For clinics', '/register'],
+              ['How it works', '#how-it-works'],
+            ] as const).map(([label, href]) => (
               <Typography
                 key={label}
-                component="span"
+                component={Link}
+                href={href}
                 sx={{
+                  textDecoration: 'none',
                   px: 1.75,
                   py: 1.1,
                   borderRadius: 999,
@@ -264,6 +270,8 @@ export default function HomePage() {
                 Find a job
               </Button>
               <Button
+                component={Link}
+                href="/register"
                 variant="outlined"
                 size="large"
                 startIcon={<PeopleOutlineRoundedIcon />}
@@ -662,7 +670,7 @@ export default function HomePage() {
       </Container>
 
       {/* ──── How it works ──── */}
-      <Container maxWidth="xl" sx={{ pt: 9.5, px: { xs: 2.25, md: 3.5 } }}>
+      <Container id="how-it-works" maxWidth="xl" sx={{ pt: 9.5, px: { xs: 2.25, md: 3.5 }, scrollMarginTop: 90 }}>
         <Box sx={{ textAlign: 'center', maxWidth: 640, mx: 'auto' }}>
           <Typography variant="h2" sx={{ fontSize: { xs: 26, md: 'clamp(26px, 3vw, 36px)' } }}>
             From search to signed in days, not months
@@ -745,12 +753,7 @@ export default function HomePage() {
               <Typography component="span" sx={{ fontWeight: 'inherit', fontSize: 'inherit' }}>
                 {s}
               </Typography>
-              <Typography
-                component="span"
-                sx={{ color: '#8896A6', fontSize: 13, fontVariantNumeric: 'tabular-nums' }}
-              >
-                {120 + ((s.length * 37) % 900)}
-              </Typography>
+              <ArrowForwardRoundedIcon sx={{ fontSize: 16, color: '#8896A6' }} />
             </Box>
           ))}
         </Box>
@@ -810,6 +813,8 @@ export default function HomePage() {
               Find a job
             </Button>
             <Button
+              component={Link}
+              href="/register"
               size="large"
               sx={{
                 bgcolor: 'rgba(255,255,255,0.14)',

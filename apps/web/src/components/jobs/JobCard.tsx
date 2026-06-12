@@ -18,7 +18,7 @@ export function JobCard({ job }: Props) {
   const shift = shiftLabel(job.shift);
 
   // Fallback letter for the monogram
-  const avatarLetter = job.title.charAt(0).toUpperCase();
+  const avatarLetter = (job.employerName || job.title).charAt(0).toUpperCase();
 
   return (
     <Card
@@ -56,7 +56,7 @@ export function JobCard({ job }: Props) {
                   {job.title}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" fontWeight={600}>
-                  Medical facility (Clinic)
+                  {job.employerName || 'Medical employer'}
                 </Typography>
               </Box>
 

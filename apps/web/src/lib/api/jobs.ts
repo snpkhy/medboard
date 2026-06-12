@@ -9,6 +9,7 @@ const JOBS_QUERY = gql`
     jobs(filter: $filter) {
       id
       title
+      employerName
       summary
       specialization
       employmentType
@@ -31,6 +32,7 @@ const JOB_QUERY = gql`
     job(id: $id) {
       id
       title
+      employerName
       summary
       description
       specialization
@@ -55,13 +57,14 @@ const JOB_QUERY = gql`
   }
 `;
 
-export async function fetchJobs(filter: JobFilter = {}): Promise<JobSummary[]> {
+/** `null` means the request itself failed (API down) — distinct from "no matches". */
+export async function fetchJobs(filter: JobFilter = {}): Promise<JobSummary[] | null> {
   try {
     const data = await gqlClient.request<{ jobs: JobSummary[] }>(JOBS_QUERY, { filter });
     return data.jobs;
   } catch (err) {
     console.error('FETCH JOBS ERROR:', err);
-    return [];
+    return null;
   }
 }
 

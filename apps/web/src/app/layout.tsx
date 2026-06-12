@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uk" className={inter.className}>
+    <html lang="en" className={inter.className}>
       <body style={{ margin: 0 }}>
         <Providers>{children}</Providers>
       </body>

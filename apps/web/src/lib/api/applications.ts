@@ -29,6 +29,7 @@ const MY_APPLICATIONS_QUERY = gql`
       job {
         id
         title
+        employerName
         city
         country
         salaryMin

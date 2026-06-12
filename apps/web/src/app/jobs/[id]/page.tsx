@@ -58,7 +58,7 @@ export default async function JobDetailPage({ params }: { params: { id: string }
 
   const salary = formatSalary(job);
   const shift = shiftLabel(job.shift);
-  const avatarLetter = job.title.charAt(0).toUpperCase();
+  const avatarLetter = (job.employerName || job.title).charAt(0).toUpperCase();
 
   return (
     <>
@@ -107,10 +107,16 @@ export default async function JobDetailPage({ params }: { params: { id: string }
                   )}
                 </Stack>
                 <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-                  <Typography variant="subtitle1" fontWeight={750} color="text.primary">Medical facility (Clinic)</Typography>
+                  <Typography variant="subtitle1" fontWeight={750} color="text.primary">
+                    {job.employerName || 'Medical employer'}
+                  </Typography>
                   <VerifiedUserIcon color="primary" sx={{ fontSize: 18 }} />
-                  <Typography color="text.secondary" sx={{ mx: 0.5 }}>·</Typography>
-                  <Typography color="text.secondary" fontWeight={600}>{job.city}</Typography>
+                  {job.city && (
+                    <>
+                      <Typography color="text.secondary" sx={{ mx: 0.5 }}>·</Typography>
+                      <Typography color="text.secondary" fontWeight={600}>{job.city}</Typography>
+                    </>
+                  )}
                 </Stack>
               </Box>
             </Stack>
@@ -191,7 +197,9 @@ export default async function JobDetailPage({ params }: { params: { id: string }
 
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 3, pt: 3, borderTop: '1px solid', borderColor: 'divider' }}>
                   <Typography variant="body2" color="text.secondary" fontWeight={600}>
-                    Posted recently
+                    {job.publishedAt
+                      ? `Posted ${new Date(job.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+                      : 'Posted recently'}
                   </Typography>
                 </Box>
               </CardContent>

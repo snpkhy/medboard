@@ -63,7 +63,12 @@ export function useChat(conversationId: string): UseChatResult {
         const oldestFirst = [...page].reverse();
         oldestFirst.forEach((m) => seenIds.current.add(m.id));
         setConversation(rest);
-        setMessages(oldestFirst);
+        // A message can arrive via the subscription while history is loading —
+        // it's already in state (and in seenIds), so merge instead of overwrite.
+        setMessages((live) => {
+          const fromHistory = new Set(oldestFirst.map((m) => m.id));
+          return [...oldestFirst, ...live.filter((m) => !fromHistory.has(m.id))];
+        });
         // Opening the conversation reads it.
         void markConversationRead(conversationId);
       })

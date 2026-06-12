@@ -7,7 +7,8 @@ import {
   Avatar,
   Badge,
   Box,
-  CircularProgress,
+  Skeleton,
+  Stack,
   Typography,
 } from '@mui/material';
 import ForumRoundedIcon from '@mui/icons-material/ForumRounded';
@@ -27,12 +28,20 @@ export function ConversationList() {
       .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load messages'));
   }, []);
 
-  if (error) return <Alert severity="error" sx={{ m: 3 }}>{error}</Alert>;
+  if (error) return <Alert severity="error" sx={{ m: 3, borderRadius: 3 }}>{error}</Alert>;
   if (!conversations) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}>
-        <CircularProgress />
-      </Box>
+      <Stack spacing={0}>
+        {[0, 1, 2].map((i) => (
+          <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.75, px: 2.5, py: 1.75 }}>
+            <Skeleton variant="circular" width={44} height={44} />
+            <Box sx={{ flex: 1 }}>
+              <Skeleton variant="text" width="40%" height={22} />
+              <Skeleton variant="text" width="65%" height={18} />
+            </Box>
+          </Box>
+        ))}
+      </Stack>
     );
   }
   if (conversations.length === 0) {
