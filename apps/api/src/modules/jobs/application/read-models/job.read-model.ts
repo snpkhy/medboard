@@ -11,6 +11,8 @@ import { Shift } from '../../domain/value-objects/shift.vo';
  */
 export interface JobSummaryReadModel {
   id: string;
+  /** Not exposed on JobType in SDL — carried for the employerName field resolver. */
+  employerId: string;
   title: string;
   summary?: string;
   specialization: string;
@@ -32,7 +34,6 @@ export interface JobDetailReadModel extends JobSummaryReadModel {
   experience?: string;
   requirements: string[];
   benefits: string[];
-  employerId: string;
   status: JobStatus;
   createdAt: Date;
 }
@@ -40,6 +41,7 @@ export interface JobDetailReadModel extends JobSummaryReadModel {
 export function toJobSummary(job: Job): JobSummaryReadModel {
   return {
     id: job.id,
+    employerId: job.employerId,
     title: job.title,
     summary: job.summary,
     specialization: job.specialization,
@@ -64,7 +66,6 @@ export function toJobDetail(job: Job): JobDetailReadModel {
     experience: job.experience,
     requirements: job.requirements,
     benefits: job.benefits,
-    employerId: job.employerId,
     status: job.status,
     createdAt: job.createdAt,
   };

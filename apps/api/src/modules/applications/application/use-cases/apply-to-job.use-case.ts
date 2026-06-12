@@ -50,7 +50,16 @@ export class ApplyToJobUseCase implements UseCase<ApplyToJobInput, { id: string 
       coverLetter: input.coverLetter,
     });
 
-    await this.applications.save(application);
+    try {
+      await this.applications.save(application);
+    } catch (err) {
+      // Two concurrent applies can both pass the existence check above; the
+      // @@unique([jobId, doctorId]) constraint catches the loser (P2002).
+      if ((err as { code?: string })?.code === 'P2002') {
+        throw new BadRequestException('You have already applied to this job');
+      }
+      throw err;
+    }
     return { id: application.id };
   }
 }

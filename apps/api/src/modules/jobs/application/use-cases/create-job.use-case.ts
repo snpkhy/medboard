@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 
 import { UseCase } from '../../../../shared/application/use-case.interface';
@@ -37,6 +37,12 @@ export class CreateJobUseCase implements UseCase<CreateJobInput, { id: string }>
   constructor(@Inject(JOB_REPOSITORY) private readonly jobs: JobRepository) {}
 
   async execute(input: CreateJobInput): Promise<{ id: string }> {
+    // A one-sided range would otherwise be silently dropped by the
+    // `min != null && max != null` check below — reject it instead.
+    if ((input.salaryMin == null) !== (input.salaryMax == null)) {
+      throw new BadRequestException('Provide both salaryMin and salaryMax, or neither');
+    }
+
     const salary =
       input.salaryMin != null && input.salaryMax != null
         ? SalaryRange.create(input.salaryMin, input.salaryMax, input.currency)

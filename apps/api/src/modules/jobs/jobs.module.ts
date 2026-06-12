@@ -5,7 +5,7 @@ import { GetJobDetailUseCase } from './application/use-cases/get-job-detail.use-
 import { SearchJobsUseCase } from './application/use-cases/search-jobs.use-case';
 import { JOB_REPOSITORY } from './domain/repositories/job.repository';
 import { PrismaJobRepository } from './infrastructure/persistence/prisma-job.repository';
-import { JobsResolver } from './presentation/graphql/jobs.resolver';
+import { JobDetailFieldsResolver, JobsResolver } from './presentation/graphql/jobs.resolver';
 
 @Module({
   providers: [
@@ -13,6 +13,7 @@ import { JobsResolver } from './presentation/graphql/jobs.resolver';
     SearchJobsUseCase,
     GetJobDetailUseCase,
     JobsResolver,
+    JobDetailFieldsResolver,
     { provide: JOB_REPOSITORY, useClass: PrismaJobRepository },
   ],
   exports: [JOB_REPOSITORY],
