@@ -26,8 +26,6 @@ export default function SignInForm() {
   const { submit, isSubmitting, errorMessage, successMessage } = useSignIn();
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
 
-  // /auth/callback lands here with ?notice=... when it could not create a
-  // session automatically (e.g. the link was opened in another browser).
   useEffect(() => {
     const notice = new URLSearchParams(window.location.search).get('notice');
     if (notice === 'confirm-signin') {
@@ -113,7 +111,7 @@ export default function SignInForm() {
             />
           )}
         />
-        {/* "Forgot password?" lands together with the Supabase reset flow (see ROADMAP §2.1). */}
+
       </Box>
 
       <AuthSubmitButton label="Sign in" busyLabel="Signing in..." isSubmitting={isSubmitting} />

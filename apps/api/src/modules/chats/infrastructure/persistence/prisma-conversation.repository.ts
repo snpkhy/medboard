@@ -5,12 +5,10 @@ import { Conversation } from '../../domain/entities/conversation.entity';
 import { ConversationRepository } from '../../domain/repositories/conversation.repository';
 import { ConversationMapper } from './conversation.mapper';
 
-/** Pulls the participants (doctor + employer) along with every conversation. */
 const withParticipants = {
   application: { select: { doctorId: true, job: { select: { employerId: true } } } },
 } as const;
 
-/** Postgres `uuid` column: anything else makes Prisma throw, so reject early. */
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Injectable()
@@ -56,7 +54,7 @@ export class PrismaConversationRepository implements ConversationRepository {
     await this.prisma.conversation.upsert({
       where: { id: conversation.id },
       create: data,
-      update: {}, // nothing mutable on the row itself; updatedAt bumps via messages
+      update: {},
     });
   }
 }

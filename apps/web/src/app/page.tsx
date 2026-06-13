@@ -1,4 +1,3 @@
-
 import Link from 'next/link';
 import {
   Box,
@@ -19,6 +18,7 @@ import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { Logo } from '../components/ui/Logo';
 import { Monogram } from '../components/ui/Monogram';
 import { Footer } from '../components/layout/Footer';
+import { LandingHeaderActions } from '../components/layout/LandingHeaderActions';
 
 const SPECIALTIES = [
   'Registered Nurse',
@@ -100,7 +100,7 @@ function HowStep({ n, icon, title, body }: { n: string; icon: React.ReactNode; t
 export default function HomePage() {
   return (
     <Box>
-      {/* ──── Landing top bar ──── */}
+
       <Box
         component="header"
         sx={{
@@ -129,11 +129,17 @@ export default function HomePage() {
             component="nav"
             sx={{ display: { xs: 'none', md: 'flex' }, gap: 1, ml: 2.25 }}
           >
-            {['For professionals', 'For clinics', 'How it works'].map((label) => (
+            {([
+              ['For professionals', '/jobs'],
+              ['For clinics', '/register'],
+              ['How it works', '#how-it-works'],
+            ] as const).map(([label, href]) => (
               <Typography
                 key={label}
-                component="span"
+                component={Link}
+                href={href}
                 sx={{
+                  textDecoration: 'none',
                   px: 1.75,
                   py: 1.1,
                   borderRadius: 999,
@@ -150,32 +156,10 @@ export default function HomePage() {
             ))}
           </Box>
           <Box sx={{ flex: 1 }} />
-          <Button
-            component={Link}
-            href="/login"
-            variant="outlined"
-            size="small"
-            sx={{
-              borderColor: '#E2E8F0',
-              color: 'text.primary',
-              '&:hover': { borderColor: '#A0AEC0', bgcolor: '#F6F8FB' },
-            }}
-          >
-            Sign in
-          </Button>
-          <Button
-            component={Link}
-            href="/jobs"
-            variant="contained"
-            size="small"
-            sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
-          >
-            Get started
-          </Button>
+          <LandingHeaderActions />
         </Container>
       </Box>
 
-      {/* ──── Hero ──── */}
       <Box
         component="section"
         sx={{
@@ -205,7 +189,7 @@ export default function HomePage() {
             px: { xs: 2.25, md: 3.5 },
           }}
         >
-          {/* Copy */}
+
           <Box>
             <Box
               sx={{
@@ -264,6 +248,8 @@ export default function HomePage() {
                 Find a job
               </Button>
               <Button
+                component={Link}
+                href="/register"
                 variant="outlined"
                 size="large"
                 startIcon={<PeopleOutlineRoundedIcon />}
@@ -293,7 +279,6 @@ export default function HomePage() {
             </Box>
           </Box>
 
-          {/* Visual */}
           <Box
             sx={{
               position: 'relative',
@@ -303,7 +288,7 @@ export default function HomePage() {
               justifyContent: 'center',
             }}
           >
-            {/* Deep blue blob */}
+
             <Box
               sx={{
                 position: 'absolute',
@@ -322,7 +307,7 @@ export default function HomePage() {
                 },
               }}
             />
-            {/* Floating job card */}
+
             <Box
               sx={{
                 position: 'relative',
@@ -406,7 +391,7 @@ export default function HomePage() {
                 </Box>
               </Box>
             </Box>
-            {/* Floating candidate mini-card */}
+
             <Box
               sx={{
                 display: { xs: 'none', md: 'block' },
@@ -469,7 +454,7 @@ export default function HomePage() {
                 Available now
               </Box>
             </Box>
-            {/* Floating verified pill */}
+
             <Box
               sx={{
                 display: { xs: 'none', md: 'inline-flex' },
@@ -499,7 +484,6 @@ export default function HomePage() {
         </Container>
       </Box>
 
-      {/* ──── Trust strip ──── */}
       <Container
         maxWidth="xl"
         sx={{
@@ -540,7 +524,6 @@ export default function HomePage() {
         </Box>
       </Container>
 
-      {/* ──── Dual paths ──── */}
       <Container
         maxWidth="xl"
         sx={{
@@ -661,8 +644,7 @@ export default function HomePage() {
         </Box>
       </Container>
 
-      {/* ──── How it works ──── */}
-      <Container maxWidth="xl" sx={{ pt: 9.5, px: { xs: 2.25, md: 3.5 } }}>
+      <Container id="how-it-works" maxWidth="xl" sx={{ pt: 9.5, px: { xs: 2.25, md: 3.5 }, scrollMarginTop: 90 }}>
         <Box sx={{ textAlign: 'center', maxWidth: 640, mx: 'auto' }}>
           <Typography variant="h2" sx={{ fontSize: { xs: 26, md: 'clamp(26px, 3vw, 36px)' } }}>
             From search to signed in days, not months
@@ -700,7 +682,6 @@ export default function HomePage() {
         </Box>
       </Container>
 
-      {/* ──── Specialties ──── */}
       <Container maxWidth="xl" sx={{ pt: 9.5, px: { xs: 2.25, md: 3.5 } }}>
         <Box sx={{ textAlign: 'center' }}>
           <Typography variant="h2" sx={{ fontSize: { xs: 26, md: 'clamp(26px, 3vw, 36px)' } }}>
@@ -745,18 +726,12 @@ export default function HomePage() {
               <Typography component="span" sx={{ fontWeight: 'inherit', fontSize: 'inherit' }}>
                 {s}
               </Typography>
-              <Typography
-                component="span"
-                sx={{ color: '#8896A6', fontSize: 13, fontVariantNumeric: 'tabular-nums' }}
-              >
-                {120 + ((s.length * 37) % 900)}
-              </Typography>
+              <ArrowForwardRoundedIcon sx={{ fontSize: 16, color: '#8896A6' }} />
             </Box>
           ))}
         </Box>
       </Container>
 
-      {/* ──── CTA band ──── */}
       <Container maxWidth="xl" sx={{ px: { xs: 2.25, md: 3.5 } }}>
         <Box
           sx={{
@@ -810,6 +785,8 @@ export default function HomePage() {
               Find a job
             </Button>
             <Button
+              component={Link}
+              href="/register"
               size="large"
               sx={{
                 bgcolor: 'rgba(255,255,255,0.14)',
@@ -825,10 +802,8 @@ export default function HomePage() {
         </Box>
       </Container>
 
-      {/* ──── Footer ──── */}
       <Footer />
     </Box>
   );
-
 }
 

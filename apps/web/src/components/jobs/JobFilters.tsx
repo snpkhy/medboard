@@ -1,12 +1,17 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
+  Badge,
   Box,
+  Button,
+  Drawer,
   TextField,
   Typography,
 } from '@mui/material';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 
 const SPECIALTIES = [
   'Registered Nurse',
@@ -110,6 +115,7 @@ function CheckGroup({ title, options, selected, onSelect }: CheckGroupProps) {
 export function JobFilters() {
   const router = useRouter();
   const params = useSearchParams();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const setParam = (key: string, value: string | boolean) => {
     const next = new URLSearchParams(params.toString());
@@ -134,18 +140,7 @@ export function JobFilters() {
     (params.get('remote') === 'true' ? 1 : 0) +
     (params.get('urgent') === 'true' ? 1 : 0);
 
-  return (
-    <Box
-      component="aside"
-      sx={{
-        width: 276,
-        flexShrink: 0,
-        position: 'sticky',
-        top: 86,
-        alignSelf: 'start',
-        display: { xs: 'none', md: 'block' },
-      }}
-    >
+  const panel = (
       <Box
         sx={{
           bgcolor: '#fff',
@@ -156,7 +151,7 @@ export function JobFilters() {
           overflow: 'hidden',
         }}
       >
-        {/* Header */}
+
         <Box
           sx={{
             display: 'flex',
@@ -225,7 +220,6 @@ export function JobFilters() {
           onSelect={(v) => toggleParam('shift', v)}
         />
 
-        {/* Remote & Urgent */}
         <Box sx={{ py: 2, px: 2.25 }}>
           <Box
             onClick={() => setParam('remote', params.get('remote') !== 'true')}
@@ -301,6 +295,45 @@ export function JobFilters() {
           </Box>
         </Box>
       </Box>
-    </Box>
+  );
+
+  return (
+    <>
+
+      <Box sx={{ display: { xs: 'block', md: 'none' }, width: '100%' }}>
+        <Badge badgeContent={activeCount} color="primary">
+          <Button
+            variant="outlined"
+            startIcon={<TuneRoundedIcon />}
+            onClick={() => setMobileOpen(true)}
+            sx={{ bgcolor: '#fff' }}
+          >
+            Filters
+          </Button>
+        </Badge>
+        <Drawer
+          anchor="left"
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          PaperProps={{ sx: { width: 312, p: 1.5, bgcolor: 'background.default' } }}
+        >
+          {panel}
+        </Drawer>
+      </Box>
+
+      <Box
+        component="aside"
+        sx={{
+          width: 276,
+          flexShrink: 0,
+          position: 'sticky',
+          top: 86,
+          alignSelf: 'start',
+          display: { xs: 'none', md: 'block' },
+        }}
+      >
+        {panel}
+      </Box>
+    </>
   );
 }

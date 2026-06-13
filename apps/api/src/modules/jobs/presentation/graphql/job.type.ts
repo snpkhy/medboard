@@ -4,7 +4,6 @@ import { EmploymentType } from '../../domain/value-objects/employment-type.vo';
 import { SalaryPeriod } from '../../domain/value-objects/salary-period.vo';
 import { Shift } from '../../domain/value-objects/shift.vo';
 
-// Surface the domain enums in the generated SDL.
 registerEnumType(EmploymentType, { name: 'EmploymentType' });
 registerEnumType(Shift, { name: 'Shift' });
 registerEnumType(SalaryPeriod, { name: 'SalaryPeriod' });
@@ -13,6 +12,7 @@ registerEnumType(SalaryPeriod, { name: 'SalaryPeriod' });
 export class JobType {
   @Field(() => ID) id!: string;
   @Field() title!: string;
+  @Field(() => String, { nullable: true }) employerName?: string | null;
   @Field({ nullable: true }) summary?: string;
   @Field() specialization!: string;
   @Field(() => EmploymentType) employmentType!: EmploymentType;

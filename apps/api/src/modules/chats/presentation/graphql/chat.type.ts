@@ -10,7 +10,6 @@ export class MessageType {
   @Field(() => GraphQLISODateTime) createdAt!: Date;
 }
 
-/** One row of the `/messages` inbox. */
 @ObjectType()
 export class ConversationSummaryType {
   @Field(() => ID) id!: string;
@@ -32,6 +31,5 @@ export class ConversationDetailType {
   @Field() jobTitle!: string;
   @Field(() => ID) counterpartId!: string;
   @Field() counterpartName!: string;
-  /** Newest-first page; client reverses for display. */
   @Field(() => [MessageType]) messages!: MessageType[];
 }

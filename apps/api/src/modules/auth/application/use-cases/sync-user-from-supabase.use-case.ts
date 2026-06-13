@@ -22,21 +22,13 @@ export class SyncUserFromSupabaseUseCase implements UseCase<SyncUserFromSupabase
 
   async execute(input: SyncUserFromSupabaseInput): Promise<void> {
     const existing = await this.users.findById(input.id);
-    
+
     if (existing) {
-      // Intentionally omitting email and role updates here.
-      // These are core domain properties that should ideally be managed by
-      // dedicated administrative workflows, rather than blindly overwritten
-      // by raw metadata from the auth provider webhook.
       existing.rename(input.firstName, input.lastName);
       await this.users.save(existing);
       return;
     }
 
-    // Same email under a different id: the account was deleted and re-created
-    // in Supabase (common in local dev, where the DELETE webhook never
-    // arrives). Re-point the existing row to the new auth id so the user
-    // keeps their data — FKs cascade on update.
     const sameEmail = await this.users.findByEmail(input.email);
     if (sameEmail) {
       await this.users.updateId(sameEmail.id, input.id);

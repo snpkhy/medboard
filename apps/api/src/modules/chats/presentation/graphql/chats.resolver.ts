@@ -17,8 +17,6 @@ import { CHAT_PUB_SUB } from '../../infrastructure/pubsub/redis-pubsub.provider'
 import { ConversationDetailType, ConversationSummaryType, MessageType } from './chat.type';
 import { SendMessageInputType } from './send-message.input';
 
-// Auth is enforced by the global SupabaseAuthGuard (APP_GUARD in AuthModule) —
-// same convention as users/jobs resolvers. Nothing here is @Public.
 @Resolver()
 export class ChatsResolver {
   constructor(
@@ -59,7 +57,6 @@ export class ChatsResolver {
     });
   }
 
-  /** Get-or-create the conversation for an application; returns its id. */
   @Mutation(() => ID, { name: 'startConversation' })
   startConversation(
     @CurrentUser() user: { id: string },
@@ -76,12 +73,6 @@ export class ChatsResolver {
     return this.markConversationReadUseCase.execute({ conversationId: id, readerId: user.id });
   }
 
-  /**
-   * Auth on ws: the upgrade request's sb-access-token cookie is surfaced to
-   * the global SupabaseAuthGuard by the context factory in app.module.ts.
-   * Participation is checked HERE, before the iterator is handed out — a
-   * non-participant can never hold a live feed of someone else's chat.
-   */
   @Subscription(() => MessageType, { name: 'messageAdded' })
   async messageAdded(
     @CurrentUser() user: { id: string },

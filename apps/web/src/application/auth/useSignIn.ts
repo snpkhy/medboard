@@ -65,11 +65,8 @@ export function useSignIn({
         });
 
         redirectTimerRef.current = setTimeout(() => {
-          // Honor ?next=/jobs/123 set by guarded routes; only same-origin paths.
           const next = new URLSearchParams(window.location.search).get('next');
           router.push(next && next.startsWith('/') && !next.startsWith('//') ? next : redirectTo);
-          // Re-run the middleware + server components so the session cookie
-          // (sb-access-token) is reflected in the UI immediately.
           router.refresh();
         }, redirectDelayMs);
       } catch {

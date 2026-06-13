@@ -12,15 +12,9 @@ import { CHAT_CONTEXT_READER, ChatContextReader } from '../ports/chat-context.re
 
 export interface StartConversationInput {
   applicationId: string;
-  /** The user initiating the chat — must be the application's doctor or employer. */
   userId: string;
 }
 
-/**
- * Get-or-create the single conversation tied to an application. Idempotent:
- * either side (doctor or employer) can open the chat from their dashboard and
- * land in the same thread. Returns the conversation id to navigate to.
- */
 @Injectable()
 export class StartConversationUseCase implements UseCase<StartConversationInput, string> {
   constructor(

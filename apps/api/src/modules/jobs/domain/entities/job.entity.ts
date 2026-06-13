@@ -82,6 +82,10 @@ export class Job extends AggregateRoot<string> {
   }
 
   close(): void {
+    if (this.props.status === JobStatus.CLOSED) return;
+    if (this.props.status !== JobStatus.PUBLISHED) {
+      throw new DomainException(`Cannot close a job in status ${this.props.status}`);
+    }
     this.props.status = JobStatus.CLOSED;
     this.props.updatedAt = new Date();
   }

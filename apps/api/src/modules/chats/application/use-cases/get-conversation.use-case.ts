@@ -19,7 +19,6 @@ import { toMessageReadModel } from '../read-models/message.read-model.mapper';
 export interface GetConversationInput {
   conversationId: string;
   userId: string;
-  /** Cursor pagination for older messages. */
   before?: string;
   limit?: number;
 }

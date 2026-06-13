@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -15,6 +16,7 @@ import {
   Grid,
   MenuItem,
   Select,
+  Skeleton,
   Stack,
   Typography,
   Paper,
@@ -34,8 +36,11 @@ import { AppHeader } from '../../components/layout/AppHeader';
 import { fetchMyJobs, publishJob, closeJob } from '../../lib/api/jobs';
 import { fetchJobApplications, updateApplicationStatus } from '../../lib/api/applications';
 import { startConversation } from '../../lib/api/chats';
-import { formatSalary, getJobStatusStyle, getAppStatusStyle } from '../../lib/format';
+import { getJobStatusStyle, getAppStatusStyle } from '../../lib/format';
+import { getErrorMessage } from '../../lib/errors';
 import { RoleGuard } from '../../components/auth/RoleGuard';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { useToast } from '../../components/feedback/SnackbarProvider';
 
 interface StatCardProps {
   icon: React.ReactNode;
@@ -79,25 +84,28 @@ function StatCard({ icon, label, value, tint }: StatCardProps) {
 
 function EmployerDashboardContent() {
   const router = useRouter();
+  const { toast } = useToast();
   const [jobs, setJobs] = useState<any[]>([]);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [applications, setApplications] = useState<any[]>([]);
   const [loadingJobs, setLoadingJobs] = useState(true);
+  const [jobsError, setJobsError] = useState<string | null>(null);
   const [loadingApps, setLoadingApps] = useState(false);
+  const [appsError, setAppsError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  // Load jobs
   const loadJobs = async () => {
     try {
       setLoadingJobs(true);
+      setJobsError(null);
       const data = await fetchMyJobs();
       setJobs(data);
-      // Auto-select first job if present and none selected
       if (data.length > 0 && !selectedJobId) {
         setSelectedJobId(data[0].id);
       }
     } catch (err) {
       console.error('Failed to load my jobs:', err);
+      setJobsError(getErrorMessage(err, 'Failed to load your jobs. Please check your connection and try again.'));
     } finally {
       setLoadingJobs(false);
     }
@@ -107,17 +115,18 @@ function EmployerDashboardContent() {
     loadJobs();
   }, []);
 
-  // Load applications when selected job changes
   useEffect(() => {
     if (!selectedJobId) return;
 
     const loadApps = async () => {
       try {
         setLoadingApps(true);
+        setAppsError(null);
         const data = await fetchJobApplications(selectedJobId);
         setApplications(data);
       } catch (err) {
         console.error('Failed to load applications:', err);
+        setAppsError(getErrorMessage(err, 'Failed to load applications for this job.'));
       } finally {
         setLoadingApps(false);
       }
@@ -126,50 +135,51 @@ function EmployerDashboardContent() {
     loadApps();
   }, [selectedJobId]);
 
-  // Publish job action
   const handlePublishJob = async (id: string) => {
     try {
       setActionLoading(`publish-${id}`);
       await publishJob(id);
       await loadJobs();
+      toast('Job published — it is now visible to candidates.', 'success');
     } catch (err) {
       console.error(err);
+      toast(getErrorMessage(err, 'Failed to publish the job.'), 'error');
     } finally {
       setActionLoading(null);
     }
   };
 
-  // Close job action
   const handleCloseJob = async (id: string) => {
     try {
       setActionLoading(`close-${id}`);
       await closeJob(id);
       await loadJobs();
+      toast('Job closed — it no longer accepts applications.', 'success');
     } catch (err) {
       console.error(err);
+      toast(getErrorMessage(err, 'Failed to close the job.'), 'error');
     } finally {
       setActionLoading(null);
     }
   };
 
-  // Update application status action
   const handleUpdateStatus = async (appId: string, status: string) => {
     try {
       setActionLoading(`app-${appId}`);
       await updateApplicationStatus(appId, status);
-      // Reload applications
       if (selectedJobId) {
         const data = await fetchJobApplications(selectedJobId);
         setApplications(data);
       }
+      toast('Application status updated.', 'success');
     } catch (err) {
       console.error(err);
+      toast(getErrorMessage(err, 'Failed to update the application status.'), 'error');
     } finally {
       setActionLoading(null);
     }
   };
 
-  // Open (or create) the chat thread for an application
   const handleOpenChat = async (appId: string) => {
     try {
       setActionLoading(`chat-${appId}`);
@@ -177,6 +187,7 @@ function EmployerDashboardContent() {
       router.push(`/messages/${conversationId}`);
     } catch (err) {
       console.error('Failed to open conversation:', err);
+      toast(getErrorMessage(err, 'Failed to open the conversation.'), 'error');
       setActionLoading(null);
     }
   };
@@ -225,32 +236,34 @@ function EmployerDashboardContent() {
           </Stack>
 
           {loadingJobs ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-              <CircularProgress color="primary" />
-            </Box>
+            <Stack spacing={2}>
+              <Skeleton variant="rounded" height={88} sx={{ borderRadius: 3 }} />
+              <Skeleton variant="rounded" height={180} sx={{ borderRadius: 3 }} />
+              <Skeleton variant="rounded" height={180} sx={{ borderRadius: 3 }} />
+            </Stack>
+          ) : jobsError ? (
+            <Alert
+              severity="error"
+              sx={{ borderRadius: 3 }}
+              action={
+                <Button color="inherit" size="small" onClick={loadJobs}>
+                  Retry
+                </Button>
+              }
+            >
+              {jobsError}
+            </Alert>
           ) : jobs.length === 0 ? (
-            <Paper variant="outlined" sx={{ p: 8, textAlign: 'center', borderRadius: 4 }}>
-              <WorkOutlineIcon sx={{ fontSize: 52, color: 'text.disabled', mb: 1.5 }} />
-              <Typography variant="h6" fontWeight={750} gutterBottom>
-                You haven&apos;t posted any jobs yet
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                Create your first job posting and start receiving applications.
-              </Typography>
-              <Button
-                component={Link}
-                href="/jobs/new"
-                variant="contained"
-                color="primary"
-                startIcon={<AddIcon />}
-                sx={{ borderRadius: 999, px: 3.5, fontWeight: 700 }}
-              >
-                Post a job
-              </Button>
-            </Paper>
+            <EmptyState
+              icon={<WorkOutlineIcon />}
+              title="You haven't posted any jobs yet"
+              description="Create your first job posting and start receiving applications."
+              actionLabel="Post a job"
+              actionHref="/jobs/new"
+            />
           ) : (
             <>
-              {/* Summary stats */}
+
               <Grid container spacing={2.5} sx={{ mb: 4 }}>
                 <Grid item xs={12} sm={4}>
                   <StatCard
@@ -279,7 +292,7 @@ function EmployerDashboardContent() {
               </Grid>
 
               <Grid container spacing={4}>
-                {/* Left side: Job list */}
+
                 <Grid item xs={12} md={5}>
                   <Typography variant="h6" fontWeight={750} sx={{ mb: 2 }}>
                     Your jobs ({jobs.length})
@@ -421,7 +434,6 @@ function EmployerDashboardContent() {
                   </Stack>
                 </Grid>
 
-                {/* Right side: Applicants details */}
                 <Grid item xs={12} md={7}>
                   {selectedJob ? (
                     <Box>
@@ -443,21 +455,25 @@ function EmployerDashboardContent() {
                       </Stack>
 
                       {loadingApps ? (
-                        <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-                          <CircularProgress color="primary" />
-                        </Box>
+                        <Stack spacing={2}>
+                          <Skeleton variant="rounded" height={200} sx={{ borderRadius: 3 }} />
+                          <Skeleton variant="rounded" height={200} sx={{ borderRadius: 3 }} />
+                        </Stack>
+                      ) : appsError ? (
+                        <Alert severity="error" sx={{ borderRadius: 3 }}>
+                          {appsError}
+                        </Alert>
                       ) : applications.length === 0 ? (
-                        <Paper variant="outlined" sx={{ p: 6, textAlign: 'center', borderRadius: 4 }}>
-                          <PeopleAltOutlinedIcon sx={{ fontSize: 44, color: 'text.disabled', mb: 1 }} />
-                          <Typography variant="subtitle1" fontWeight={700} color="text.secondary">
-                            No applications yet
-                          </Typography>
-                          <Typography variant="body2" color="text.secondary">
-                            {selectedJob.status === 'DRAFT'
+                        <EmptyState
+                          size="compact"
+                          icon={<PeopleAltOutlinedIcon />}
+                          title="No applications yet"
+                          description={
+                            selectedJob.status === 'DRAFT'
                               ? 'Publish this job to start receiving applications.'
-                              : 'Applications will appear here as candidates apply.'}
-                          </Typography>
-                        </Paper>
+                              : 'Applications will appear here as candidates apply.'
+                          }
+                        />
                       ) : (
                         <Stack spacing={3}>
                           {applications.map((app) => {
@@ -474,7 +490,7 @@ function EmployerDashboardContent() {
                                 sx={{ borderRadius: 3, overflow: 'visible' }}
                               >
                                 <CardContent sx={{ p: 3 }}>
-                                  {/* Doctor Header */}
+
                                   <Grid container spacing={2} sx={{ mb: 2 }}>
                                     <Grid item xs={12} sm={8}>
                                       <Stack direction="row" spacing={2} alignItems="center">
@@ -605,7 +621,7 @@ function EmployerDashboardContent() {
                                     alignItems={{ xs: 'flex-start', sm: 'center' }}
                                     gap={2}
                                   >
-                                    {/* Status Update Dropdown */}
+
                                     <Stack
                                       direction="row"
                                       alignItems="center"
@@ -629,19 +645,23 @@ function EmployerDashboardContent() {
                                           onChange={(e) => handleUpdateStatus(app.id, e.target.value)}
                                           sx={{ borderRadius: 2, fontSize: '0.85rem' }}
                                         >
-                                          <MenuItem value="SUBMITTED">Submitted</MenuItem>
+
+                                          <MenuItem value="SUBMITTED" disabled>
+                                            Submitted
+                                          </MenuItem>
                                           <MenuItem value="REVIEWING">Reviewing</MenuItem>
                                           <MenuItem value="INTERVIEW">Interview</MenuItem>
                                           <MenuItem value="OFFER">Offer</MenuItem>
                                           <MenuItem value="REJECTED">Rejected</MenuItem>
                                           {app.status === 'WITHDRAWN' && (
-                                            <MenuItem value="WITHDRAWN">Withdrawn by doctor</MenuItem>
+                                            <MenuItem value="WITHDRAWN" disabled>
+                                              Withdrawn by doctor
+                                            </MenuItem>
                                           )}
                                         </Select>
                                       </FormControl>
                                     </Stack>
 
-                                    {/* Chat button */}
                                     <Button
                                       variant="outlined"
                                       size="small"

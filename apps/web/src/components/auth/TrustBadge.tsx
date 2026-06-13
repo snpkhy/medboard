@@ -12,7 +12,7 @@ export default function TrustBadge() {
         mt: 'auto',
       }}
     >
-      {/* Custom checkmark shield SVG for premium design */}
+
       <svg
         width="16"
         height="18"

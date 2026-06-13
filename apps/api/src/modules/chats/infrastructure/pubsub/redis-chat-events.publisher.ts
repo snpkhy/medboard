@@ -13,7 +13,6 @@ export class RedisChatEventsPublisher implements ChatEventsPublisher {
   constructor(@Inject(CHAT_PUB_SUB) private readonly pubSub: RedisPubSub) {}
 
   async publishMessageAdded(message: Message): Promise<void> {
-    // Payload key must match the Subscription field name (`messageAdded`).
     await this.pubSub.publish(chatMessageChannel(message.conversationId), {
       messageAdded: {
         id: message.id,

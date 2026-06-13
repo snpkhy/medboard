@@ -1,6 +1,3 @@
-/**
- * Base class for all domain Entities. Identity-based equality.
- */
 export abstract class Entity<TId extends string | number> {
   protected readonly _id: TId;
 

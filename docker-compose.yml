@@ -60,10 +60,18 @@ services:
     container_name: medboard-api
     restart: unless-stopped
     environment:
-      NODE_ENV: development
+      NODE_ENV: production
       API_PORT: 3001
+      # Browser runs on the host, so CORS must allow the host-mapped web origin.
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      # Service names (postgres/redis) resolve over the compose network.
       DATABASE_URL: postgresql://${POSTGRES_USER:-medboard}:${POSTGRES_PASSWORD:-medboard}@postgres:5432/${POSTGRES_DB:-medboard}?schema=public
       REDIS_URL: redis://redis:6379
+      # Supabase owns auth; the guard verifies JWTs with these. Sourced from .env.
+      SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      SUPABASE_WEBHOOK_SECRET: ${SUPABASE_WEBHOOK_SECRET}
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
     ports:
       - "${API_PORT:-3001}:3001"
     depends_on:
@@ -71,6 +79,13 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    healthcheck:
+      # No HTTP health route, so check that the port accepts connections.
+      test: ["CMD", "node", "-e", "require('net').connect(3001,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
     networks:
       - medboard
     profiles: ["full"]
@@ -79,15 +94,27 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      # NEXT_PUBLIC_* are inlined into the browser bundle at build time, so they
+      # are passed as build args (not just runtime env). Sourced from .env.
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001/api}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
     container_name: medboard-web
     restart: unless-stopped
     environment:
-      NODE_ENV: development
-      NEXT_PUBLIC_API_URL: http://localhost:3001/api
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      # Server-side rendering runs inside the container, where the browser's
+      # localhost:3001 is the web container itself. Reach the API by its compose
+      # service name instead. Only used server-side (never sent to the browser).
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:3001/api}
     ports:
       - "${WEB_PORT:-3000}:3000"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     networks:
       - medboard
     profiles: ["full"]

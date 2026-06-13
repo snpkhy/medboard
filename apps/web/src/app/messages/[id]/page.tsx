@@ -1,5 +1,11 @@
+import { AppHeader } from '../../../components/layout/AppHeader';
 import { ChatWindow } from '../../../components/chat/ChatWindow';
 
 export default function ConversationPage({ params }: { params: { id: string } }) {
-  return <ChatWindow conversationId={params.id} />;
+  return (
+    <>
+      <AppHeader />
+      <ChatWindow conversationId={params.id} />
+    </>
+  );
 }

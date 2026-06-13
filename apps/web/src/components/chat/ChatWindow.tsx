@@ -14,7 +14,8 @@ interface ChatWindowProps {
 }
 
 export function ChatWindow({ conversationId }: ChatWindowProps) {
-  const { conversation, messages, loading, error, sending, send } = useChat(conversationId);
+  const { conversation, messages, loading, error, sending, send, hasMore, loadingOlder, loadOlder } =
+    useChat(conversationId);
 
   if (loading) {
     return (
@@ -32,7 +33,7 @@ export function ChatWindow({ conversationId }: ChatWindowProps) {
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        height: 'calc(100vh - 70px)', // header is 70px
+        height: 'calc(100vh - 70px)',
         maxWidth: 860,
         mx: 'auto',
         bgcolor: '#fff',
@@ -41,7 +42,7 @@ export function ChatWindow({ conversationId }: ChatWindowProps) {
         borderColor: 'divider',
       }}
     >
-      {/* Header: counterpart + job context */}
+
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2.5, py: 1.75, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Box component={Link} href="/messages" sx={{ display: 'flex', color: 'text.secondary' }}>
           <ArrowBackRoundedIcon sx={{ fontSize: 22 }} />
@@ -63,7 +64,13 @@ export function ChatWindow({ conversationId }: ChatWindowProps) {
         </Box>
       </Box>
 
-      <MessageList messages={messages} counterpartId={conversation.counterpartId} />
+      <MessageList
+        messages={messages}
+        counterpartId={conversation.counterpartId}
+        hasMore={hasMore}
+        loadingOlder={loadingOlder}
+        onLoadOlder={() => void loadOlder()}
+      />
       <MessageInput onSend={send} disabled={sending} />
     </Box>
   );

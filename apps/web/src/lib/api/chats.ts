@@ -107,10 +107,6 @@ export async function sendMessage(conversationId: string, body: string): Promise
   return data.sendMessage;
 }
 
-/**
- * Get-or-create the conversation for an application. Returns the conversation
- * id to navigate to (`/messages/{id}`). Idempotent — safe to call repeatedly.
- */
 export async function startConversation(applicationId: string): Promise<string> {
   const data = await gqlClient.request<{ startConversation: string }>(
     START_CONVERSATION_MUTATION,
@@ -126,10 +122,6 @@ export async function markConversationRead(id: string): Promise<boolean> {
   return data.markConversationRead;
 }
 
-/**
- * Live messages for a conversation. Returns an unsubscribe function —
- * always call it on unmount or the ws subscription leaks.
- */
 export function subscribeToMessages(
   conversationId: string,
   onMessage: (message: ChatMessage) => void,

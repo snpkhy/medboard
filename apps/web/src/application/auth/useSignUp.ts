@@ -17,7 +17,6 @@ interface SignUpState {
   isSubmitting: boolean;
   errorMessage: string | null;
   successMessage: string | null;
-  /** Set when Supabase sent a confirmation link — drives the "check your inbox" screen. */
   pendingEmail: string | null;
 }
 
@@ -71,7 +70,6 @@ export function useSignUp({
         }
 
         if (result.requiresEmailConfirmation) {
-          // No session yet — Supabase sent a confirmation link.
           setState({
             isSubmitting: false,
             errorMessage: null,

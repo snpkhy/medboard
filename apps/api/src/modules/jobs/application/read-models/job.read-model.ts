@@ -4,13 +4,11 @@ import { JobStatus } from '../../domain/value-objects/job-status.vo';
 import { SalaryPeriod } from '../../domain/value-objects/salary-period.vo';
 import { Shift } from '../../domain/value-objects/shift.vo';
 
-/**
- * Read-models — the shape use-cases hand back to the presentation layer
- * (GraphQL resolvers / controllers). Kept separate from domain entities so the
- * transport contract can evolve without leaking the aggregate's internals.
- */
 export interface JobSummaryReadModel {
   id: string;
+  employerId: string;
+  /** Enriched by the use-case from the employer directory; null when unset. */
+  employerName?: string | null;
   title: string;
   summary?: string;
   specialization: string;
@@ -32,7 +30,6 @@ export interface JobDetailReadModel extends JobSummaryReadModel {
   experience?: string;
   requirements: string[];
   benefits: string[];
-  employerId: string;
   status: JobStatus;
   createdAt: Date;
 }
@@ -40,6 +37,7 @@ export interface JobDetailReadModel extends JobSummaryReadModel {
 export function toJobSummary(job: Job): JobSummaryReadModel {
   return {
     id: job.id,
+    employerId: job.employerId,
     title: job.title,
     summary: job.summary,
     specialization: job.specialization,
@@ -64,8 +62,15 @@ export function toJobDetail(job: Job): JobDetailReadModel {
     experience: job.experience,
     requirements: job.requirements,
     benefits: job.benefits,
-    employerId: job.employerId,
     status: job.status,
     createdAt: job.createdAt,
   };
+}
+
+/** Attach employer company names from a batch-loaded directory map. */
+export function withEmployerNames<T extends JobSummaryReadModel>(
+  models: T[],
+  names: Map<string, string>,
+): T[] {
+  return models.map((model) => ({ ...model, employerName: names.get(model.employerId) ?? null }));
 }

@@ -4,9 +4,11 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Box, Button, TextField, Typography, Container, Paper, Alert } from '@mui/material';
+import { Box, Button, TextField, Typography, Paper, Alert } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { updateDoctorProfile, updateEmployerProfile, type User } from '../../lib/api/users';
+import { getErrorMessage } from '../../lib/errors';
+import { PROFILE_FORM_MIN_HEIGHT } from './profile-form.constants';
 
 const doctorSchema = z.object({
   specialization: z.string().min(1, 'Specialization is required'),
@@ -59,18 +61,16 @@ function DoctorProfileForm({ user }: { user: User }) {
       await updateDoctorProfile(data);
       setSuccess(true);
       router.refresh();
-      // Doctors continue to the job board after completing their profile.
       setTimeout(() => router.push('/jobs'), 800);
     } catch (err) {
-      setError('Failed to update profile. Please try again.');
+      setError(getErrorMessage(err, 'Failed to update profile. Please try again.'));
     }
   };
 
   return (
-    <Container maxWidth="md">
-      <Paper sx={{ p: 4 }}>
-        <Typography variant="h5" gutterBottom>
-          Doctor Profile
+    <Paper variant="outlined" sx={{ p: { xs: 3, md: 4 }, borderRadius: 4, minHeight: PROFILE_FORM_MIN_HEIGHT }}>
+        <Typography variant="h6" fontWeight={750} gutterBottom>
+          Doctor profile
         </Typography>
 
         {error && (
@@ -137,11 +137,10 @@ function DoctorProfileForm({ user }: { user: User }) {
             disabled={isSubmitting}
             sx={{ mt: 2 }}
           >
-            {isSubmitting ? 'Saving...' : 'Save Profile'}
+            {isSubmitting ? 'Saving...' : 'Save profile'}
           </Button>
         </Box>
-      </Paper>
-    </Container>
+    </Paper>
   );
 }
 
@@ -173,18 +172,16 @@ function EmployerProfileForm({ user }: { user: User }) {
       await updateEmployerProfile(data);
       setSuccess(true);
       router.refresh();
-      // Employers continue to their dashboard after completing their profile.
       setTimeout(() => router.push('/dashboard'), 800);
     } catch (err) {
-      setError('Failed to update profile. Please try again.');
+      setError(getErrorMessage(err, 'Failed to update profile. Please try again.'));
     }
   };
 
   return (
-    <Container maxWidth="md">
-      <Paper sx={{ p: 4 }}>
-        <Typography variant="h5" gutterBottom>
-          Employer Profile
+    <Paper variant="outlined" sx={{ p: { xs: 3, md: 4 }, borderRadius: 4, minHeight: PROFILE_FORM_MIN_HEIGHT }}>
+        <Typography variant="h6" fontWeight={750} gutterBottom>
+          Employer profile
         </Typography>
 
         {error && (
@@ -250,11 +247,10 @@ function EmployerProfileForm({ user }: { user: User }) {
             disabled={isSubmitting}
             sx={{ mt: 2 }}
           >
-            {isSubmitting ? 'Saving...' : 'Save Profile'}
+            {isSubmitting ? 'Saving...' : 'Save profile'}
           </Button>
         </Box>
-      </Paper>
-    </Container>
+    </Paper>
   );
 }
 

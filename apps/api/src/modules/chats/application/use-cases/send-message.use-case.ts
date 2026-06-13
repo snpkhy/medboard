@@ -42,7 +42,6 @@ export class SendMessageUseCase implements UseCase<SendMessageInput, MessageRead
       throw new ForbiddenException('You are not a participant of this conversation');
     }
 
-    // Body validation (trim, non-empty, length cap) lives in the entity.
     const message = Message.create({
       id: randomUUID(),
       conversationId: conversation.id,
@@ -51,8 +50,6 @@ export class SendMessageUseCase implements UseCase<SendMessageInput, MessageRead
     });
 
     await this.messages.save(message);
-    // Drives the `messageAdded` subscription; after save so subscribers never
-    // see a message that wasn't persisted.
     await this.events.publishMessageAdded(message);
 
     return toMessageReadModel(message);

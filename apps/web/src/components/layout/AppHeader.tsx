@@ -48,7 +48,6 @@ export function AppHeader() {
     await logout();
   };
 
-  // Build nav items dynamically
   const navItems = [
     { label: 'Jobs', href: '/jobs' },
   ];
@@ -63,7 +62,6 @@ export function AppHeader() {
     navItems.push({ label: 'Messages', href: '/messages' });
   }
 
-  // Get initials
   const getInitials = () => {
     if (firstName && lastName) {
       return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
@@ -92,7 +90,6 @@ export function AppHeader() {
         <Toolbar disableGutters sx={{ height: 70, gap: { xs: 2, md: 3.25 } }}>
           <Logo size={26} />
 
-          {/* Desktop Nav */}
           <Box
             component="nav"
             sx={{
@@ -108,6 +105,7 @@ export function AppHeader() {
                   key={n.href}
                   component={Link}
                   href={n.href}
+                  aria-current={active ? 'page' : undefined}
                   sx={{
                     px: 2,
                     py: 1,
@@ -132,7 +130,6 @@ export function AppHeader() {
 
           <Box sx={{ flex: 1 }} />
 
-          {/* Auth State */}
           {!loading && (
             <>
               {isAuthenticated ? (
@@ -145,7 +142,12 @@ export function AppHeader() {
                   >
                     {firstName ? `${firstName} ${lastName}` : user.email}
                   </Typography>
-                  <IconButton onClick={handleOpenMenu} sx={{ p: 0 }}>
+                  <IconButton
+                    onClick={handleOpenMenu}
+                    aria-label="Account menu"
+                    aria-haspopup="true"
+                    sx={{ p: 0 }}
+                  >
                     <Avatar
                       sx={{
                         width: 38,

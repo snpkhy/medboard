@@ -6,6 +6,7 @@ import { SupabaseJwtVerifier } from '../../infrastructure/jwt/supabase-jwt.verif
 import { SyncUserFromSupabaseUseCase } from '../../application/use-cases/sync-user-from-supabase.use-case';
 import { USER_REPOSITORY, UserRepository } from '../../../../modules/users/domain/repositories/user.repository';
 import { UserRole } from '../../../../modules/users/domain/value-objects/user-role.vo';
+import { AuthUserCache, CachedAuthUser } from '../../infrastructure/cache/auth-user-cache.service';
 
 @Injectable()
 export class SupabaseAuthGuard implements CanActivate {
@@ -14,6 +15,7 @@ export class SupabaseAuthGuard implements CanActivate {
     private jwtVerifier: SupabaseJwtVerifier,
     private syncUserUseCase: SyncUserFromSupabaseUseCase,
     @Inject(USER_REPOSITORY) private userRepository: UserRepository,
+    private userCache: AuthUserCache,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -40,12 +42,14 @@ export class SupabaseAuthGuard implements CanActivate {
       const payload = await this.jwtVerifier.verify(token);
       if (!payload.sub) throw new Error('JWT missing sub');
 
-      // TODO: For MVP, we query the DB on every request.
-      // In the future, implement Redis caching here to reduce DB load.
+      const cached = await this.userCache.get(payload.sub);
+      if (cached) {
+        request.user = cached;
+        return true;
+      }
+
       let user = await this.userRepository.findById(payload.sub);
       if (!user) {
-        // The Supabase webhook can't reach local dev (and may lag in prod) —
-        // provision the user just-in-time from the verified JWT claims.
         const meta = (payload.user_metadata ?? {}) as Record<string, unknown>;
         const rawRole = typeof meta.role === 'string' ? meta.role.toUpperCase() : undefined;
         const role = Object.values(UserRole).includes(rawRole as UserRole)
@@ -66,13 +70,15 @@ export class SupabaseAuthGuard implements CanActivate {
         throw new UnauthorizedException('User not found in local database');
       }
 
-      request.user = {
+      const requestUser: CachedAuthUser = {
         id: user.id,
         email: user.email.value,
         role: user.role,
         firstName: user.firstName,
         lastName: user.lastName,
       };
+      await this.userCache.set(requestUser);
+      request.user = requestUser;
 
       return true;
     } catch (err) {

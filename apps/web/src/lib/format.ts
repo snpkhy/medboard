@@ -13,7 +13,6 @@ const compact = (n: number, currency: string): string =>
       )}k`
     : new Intl.NumberFormat('en', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n);
 
-/** Human-readable salary range, mirroring the prototype's fmtSalary. */
 export function formatSalary(
   job: Pick<JobSummary, 'salaryMin' | 'salaryMax' | 'salaryPeriod' | 'currency'>,
 ): string | null {

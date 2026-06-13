@@ -31,7 +31,6 @@ export class PrismaUserRepository implements UserRepository {
         lastName: data.lastName,
       },
     });
-    // NOTE: in real code, also dispatch user.pullEvents() via an outbox or event bus.
   }
 
   async delete(id: string): Promise<void> {
@@ -39,8 +38,6 @@ export class PrismaUserRepository implements UserRepository {
   }
 
   async updateId(currentId: string, newId: string): Promise<void> {
-    // All FKs referencing users.id are ON UPDATE CASCADE, so related rows
-    // (profiles, jobs, applications, messages) follow automatically.
     await this.prisma.user.update({ where: { id: currentId }, data: { id: newId } });
   }
 }

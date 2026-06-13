@@ -21,9 +21,6 @@ export class UsersResolver {
     private readonly updateEmployerProfileUseCase: UpdateEmployerProfileUseCase,
   ) {}
 
-  // Auth is enforced by the global SupabaseAuthGuard/RolesGuard (APP_GUARD in
-  // AuthModule); method-level @UseGuards would require AuthModule providers in
-  // this module's DI context and break bootstrapping.
   @Query(() => UserType, { name: 'me' })
   async me(@CurrentUser() user: { id: string }): Promise<UserType> {
     return this.getUserUseCase.execute(user.id);

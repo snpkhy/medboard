@@ -1,10 +1,6 @@
 import { DomainEvent } from './domain-event.base';
 import { Entity } from './entity.base';
 
-/**
- * Aggregate Root — the only entity through which a bounded context allows mutation
- * of the aggregate. Collects domain events to be dispatched after persistence.
- */
 export abstract class AggregateRoot<TId extends string | number> extends Entity<TId> {
   private readonly _events: DomainEvent[] = [];
 

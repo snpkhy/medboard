@@ -2,7 +2,6 @@ import { Conversation as PrismaConversation } from '@prisma/client';
 
 import { Conversation } from '../../domain/entities/conversation.entity';
 
-/** Row shape the repository must fetch: participants come via the application. */
 export type ConversationRow = PrismaConversation & {
   application: { doctorId: string; job: { employerId: string } };
 };

@@ -3,11 +3,6 @@ import { ConfigService } from '@nestjs/config';
 import { RedisPubSub } from 'graphql-redis-subscriptions';
 import Redis from 'ioredis';
 
-/**
- * Apollo pub/sub engine backed by Redis. Subscriptions need TWO dedicated
- * connections (a subscribed Redis connection can't run regular commands) —
- * do NOT reuse RedisService's client here.
- */
 export const CHAT_PUB_SUB = Symbol('ChatPubSub');
 
 export const redisPubSubProvider: Provider = {

@@ -8,12 +8,14 @@ import { UserPublic } from '@medboard/shared-types';
 import { SyncUserFromSupabaseUseCase } from '../application/use-cases/sync-user-from-supabase.use-case';
 import { USER_REPOSITORY, UserRepository } from '../../../modules/users/domain/repositories/user.repository';
 import { UserRole } from '../../../modules/users/domain/value-objects/user-role.vo';
+import { AuthUserCache } from '../infrastructure/cache/auth-user-cache.service';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly syncUserUseCase: SyncUserFromSupabaseUseCase,
     @Inject(USER_REPOSITORY) private readonly userRepository: UserRepository,
+    private readonly userCache: AuthUserCache,
   ) {}
 
   @Get('me')
@@ -30,17 +32,13 @@ export class AuthController {
     const secret = process.env.SUPABASE_WEBHOOK_SECRET;
     if (!secret) throw new Error('SUPABASE_WEBHOOK_SECRET is not set');
 
-    // Verify HMAC signature
     const hmac = createHmac('sha256', secret);
-    const rawBody = (req as any).rawBody; // Configured in main.ts
-    
+    const rawBody = (req as any).rawBody;
+
     if (!rawBody) throw new UnauthorizedException('No raw body for webhook verification');
 
     const expectedSignatureHex = hmac.update(rawBody).digest('hex');
-    
-    // Supabase Auth sends `v1=...` or `t=...,v1=...`. 
-    // Usually x-supabase-signature is just the hex for Auth webhooks, or `v1=hex` for DB webhooks.
-    // Let's strip `v1=` if it exists.
+
     const actualSignatureHex = signature.replace(/^v1=/, '');
 
     const expectedBuffer = Buffer.from(expectedSignatureHex, 'utf8');
@@ -64,8 +62,15 @@ export class AuthController {
         firstName: record.raw_user_meta_data?.firstName || '',
         lastName: record.raw_user_meta_data?.lastName || '',
       });
+      // Identity (email/role/name) may have changed — drop the stale cache so
+      // the next request re-reads from the database.
+      await this.userCache.invalidate(record.id);
     } else if (payload.type === 'DELETE') {
-      await this.userRepository.delete(payload.old_record.id);
+      const id = payload.old_record.id;
+      await this.userRepository.delete(id);
+      // Without this the cached user would keep passing the guard until its TTL
+      // expires, granting a deleted account a window of authenticated access.
+      await this.userCache.invalidate(id);
     }
 
     return { success: true };

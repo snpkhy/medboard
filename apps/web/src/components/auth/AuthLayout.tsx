@@ -17,7 +17,7 @@ export default function AuthLayout({ mode, children }: AuthLayoutProps) {
         bgcolor: '#ffffff',
       }}
     >
-      {/* Left Column: Brand Panel (Hidden on mobile/tablet, visible on desktop) */}
+
       <Box
         sx={{
           display: { xs: 'none', md: 'flex' },
@@ -28,7 +28,6 @@ export default function AuthLayout({ mode, children }: AuthLayoutProps) {
         <AuthBrandPanel mode={mode} />
       </Box>
 
-      {/* Right Column: form container (takes full width on mobile/tablet) */}
       <Box
         sx={{
           display: 'flex',

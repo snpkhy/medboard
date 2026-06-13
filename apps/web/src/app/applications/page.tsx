@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -11,36 +12,49 @@ import {
   Chip,
   CircularProgress,
   Container,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
   Divider,
-  Paper,
+  Skeleton,
   Stack,
   Typography,
 } from '@mui/material';
 import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
+import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import LaunchIcon from '@mui/icons-material/Launch';
 
 import { AppHeader } from '../../components/layout/AppHeader';
 import { fetchMyApplications, withdrawApplication } from '../../lib/api/applications';
 import { startConversation } from '../../lib/api/chats';
 import { getAppStatusStyle } from '../../lib/format';
+import { getErrorMessage } from '../../lib/errors';
 import { RoleGuard } from '../../components/auth/RoleGuard';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { useToast } from '../../components/feedback/SnackbarProvider';
 
 function DoctorApplicationsContent() {
   const router = useRouter();
+  const { toast } = useToast();
   const [applications, setApplications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [withdrawTarget, setWithdrawTarget] = useState<string | null>(null);
 
-  // Load doctor's applications
   const loadApplications = async () => {
     try {
       setLoading(true);
+      setError(null);
       const data = await fetchMyApplications();
       setApplications(data);
     } catch (err) {
       console.error('Failed to load applications:', err);
+      setError(getErrorMessage(err, 'Failed to load your applications. Please check your connection and try again.'));
     } finally {
       setLoading(false);
     }
@@ -50,7 +64,6 @@ function DoctorApplicationsContent() {
     loadApplications();
   }, []);
 
-  // Open (or create) the chat thread for this application
   const handleOpenChat = async (id: string) => {
     try {
       setActionLoading(`chat-${id}`);
@@ -58,20 +71,21 @@ function DoctorApplicationsContent() {
       router.push(`/messages/${conversationId}`);
     } catch (err) {
       console.error('Failed to open conversation:', err);
+      toast(getErrorMessage(err, 'Failed to open the conversation.'), 'error');
       setActionLoading(null);
     }
   };
 
-  // Withdraw application action
   const handleWithdraw = async (id: string) => {
-    if (!confirm('Are you sure you want to withdraw this application?')) return;
-
+    setWithdrawTarget(null);
     try {
       setActionLoading(id);
       await withdrawApplication(id);
       await loadApplications();
+      toast('Application withdrawn.', 'success');
     } catch (err) {
       console.error('Failed to withdraw application:', err);
+      toast(getErrorMessage(err, 'Failed to withdraw the application.'), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -91,21 +105,30 @@ function DoctorApplicationsContent() {
         </Box>
 
         {loading ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-            <CircularProgress color="primary" />
-          </Box>
+          <Stack spacing={3}>
+            <Skeleton variant="rounded" height={190} sx={{ borderRadius: 3.5 }} />
+            <Skeleton variant="rounded" height={190} sx={{ borderRadius: 3.5 }} />
+          </Stack>
+        ) : error ? (
+          <Alert
+            severity="error"
+            sx={{ borderRadius: 3 }}
+            action={
+              <Button color="inherit" size="small" onClick={loadApplications}>
+                Retry
+              </Button>
+            }
+          >
+            {error}
+          </Alert>
         ) : applications.length === 0 ? (
-          <Paper variant="outlined" sx={{ p: 6, textAlign: 'center', borderRadius: 4 }}>
-            <Typography variant="h6" fontWeight={700} gutterBottom>
-              You haven't applied to any jobs yet
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-              Find the right opportunities for you in our job listings!
-            </Typography>
-            <Button component={Link} href="/jobs" variant="contained" color="primary">
-              Browse jobs
-            </Button>
-          </Paper>
+          <EmptyState
+            icon={<WorkOutlineIcon />}
+            title="You haven't applied to any jobs yet"
+            description="Find the right opportunities for you in our job listings!"
+            actionLabel="Browse jobs"
+            actionHref="/jobs"
+          />
         ) : (
           <Stack spacing={3}>
             {applications.map((app) => {
@@ -139,7 +162,7 @@ function DoctorApplicationsContent() {
                           <LaunchIcon sx={{ fontSize: 16 }} />
                         </Typography>
                         <Typography variant="body2" color="text.secondary" fontWeight={650}>
-                          Medical facility (Clinic)
+                          {job.employerName || 'Medical employer'}
                         </Typography>
                       </Box>
                       <Chip
@@ -170,14 +193,14 @@ function DoctorApplicationsContent() {
                     <Divider sx={{ my: 2 }} />
 
                     <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} gap={2}>
-                      {/* Withdraw action */}
+
                       {!isWithdrawDisabled ? (
                         <Button
                           variant="outlined"
                           color="error"
                           size="small"
                           disabled={isWithdrawing}
-                          onClick={() => handleWithdraw(app.id)}
+                          onClick={() => setWithdrawTarget(app.id)}
                           startIcon={isWithdrawing ? <CircularProgress size={12} color="error" /> : <RemoveCircleOutlineIcon />}
                           sx={{ borderRadius: 999 }}
                         >
@@ -189,7 +212,6 @@ function DoctorApplicationsContent() {
                         </Typography>
                       )}
 
-                      {/* Message the employer */}
                       <Button
                         variant="outlined"
                         size="small"
@@ -213,6 +235,28 @@ function DoctorApplicationsContent() {
             })}
           </Stack>
         )}
+
+        <Dialog open={!!withdrawTarget} onClose={() => setWithdrawTarget(null)} maxWidth="xs" fullWidth>
+          <DialogTitle sx={{ fontWeight: 800 }}>Withdraw application?</DialogTitle>
+          <DialogContent>
+            <DialogContentText>
+              The employer will no longer see your application. You can re-apply to this job later
+              if you change your mind.
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
+            <Button variant="outlined" onClick={() => setWithdrawTarget(null)}>
+              Keep application
+            </Button>
+            <Button
+              variant="contained"
+              color="error"
+              onClick={() => withdrawTarget && handleWithdraw(withdrawTarget)}
+            >
+              Withdraw
+            </Button>
+          </DialogActions>
+        </Dialog>
       </Container>
     </>
   );

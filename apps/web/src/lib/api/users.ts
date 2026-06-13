@@ -85,10 +85,6 @@ export interface MeResponse {
   me: User;
 }
 
-/**
- * Server Components must pass a client from `createServerGqlClient()` —
- * the default browser client cannot forward auth cookies server-side.
- */
 export async function getMe(client: GraphQLClient = gqlClient): Promise<User> {
   const data = await client.request<MeResponse>(ME_QUERY);
   return data.me;

@@ -14,15 +14,6 @@ const customShadows: Shadows = [
   ...Array(20).fill('0 2px 4px rgba(0,0,0,0.1)'),
 ] as Shadows;
 
-/**
- * MedBoard design system — deep-blue medical marketplace.
- *
- * Palette derived from the design prototype oklch scale:
- *   brand-600 ≈ #2B4C7E  (primary)
- *   brand-700 ≈ #1D3461  (primary dark / accent-strong)
- *   brand-50  ≈ #EDF2F9   (accent tint)
- *   brand-100 ≈ #D8E4F0  (accent tint 2)
- */
 export const theme = createTheme({
   palette: {
     mode: 'light',

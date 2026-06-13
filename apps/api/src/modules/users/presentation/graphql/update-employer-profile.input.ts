@@ -8,8 +8,6 @@ export class UpdateEmployerProfileInput {
   @IsString()
   companyName?: string;
 
-  // URL shape is validated client-side; keep it permissive here so clearing
-  // the field (empty string) does not fail server validation.
   @Field({ nullable: true })
   @IsOptional()
   @IsString()

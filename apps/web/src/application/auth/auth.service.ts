@@ -12,7 +12,6 @@ export interface SignInResponse {
 export interface SignUpResponse {
   success: boolean;
   error?: string;
-  /** True when Supabase requires the user to confirm their email before signing in. */
   requiresEmailConfirmation?: boolean;
 }
 

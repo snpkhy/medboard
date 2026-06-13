@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 
 import { UseCase } from '../../../../shared/application/use-case.interface';
@@ -10,8 +10,6 @@ import { SalaryRange } from '../../domain/value-objects/salary-range.vo';
 import { Shift } from '../../domain/value-objects/shift.vo';
 
 export interface CreateJobInput {
-  // TODO(auth): derive employerId from the authenticated employer in the GraphQL
-  // context once the auth module lands, instead of trusting it from the client.
   employerId: string;
   title: string;
   description: string;
@@ -37,6 +35,10 @@ export class CreateJobUseCase implements UseCase<CreateJobInput, { id: string }>
   constructor(@Inject(JOB_REPOSITORY) private readonly jobs: JobRepository) {}
 
   async execute(input: CreateJobInput): Promise<{ id: string }> {
+    if ((input.salaryMin == null) !== (input.salaryMax == null)) {
+      throw new BadRequestException('Provide both salaryMin and salaryMax, or neither');
+    }
+
     const salary =
       input.salaryMin != null && input.salaryMax != null
         ? SalaryRange.create(input.salaryMin, input.salaryMax, input.currency)

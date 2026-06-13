@@ -1,4 +1,4 @@
-import { Box, Container, Stack, Typography } from '@mui/material';
+import { Alert, Box, Container, Stack, Typography } from '@mui/material';
 
 import { JobFilter } from '@medboard/shared-types';
 
@@ -29,13 +29,20 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
     <>
       <AppHeader />
       <Container maxWidth="lg" sx={{ py: 6 }}>
-        <Typography variant="h4" component="h1" fontWeight={700} gutterBottom>
+        <Typography variant="h4" component="h1" fontWeight={800} sx={{ letterSpacing: '-0.03em' }} gutterBottom>
           Open positions
         </Typography>
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={4} alignItems="flex-start">
           <JobFilters />
           <Box sx={{ flex: 1, width: '100%' }}>
-            <JobList jobs={jobs} />
+            {jobs === null ? (
+              <Alert severity="error" sx={{ borderRadius: 3 }}>
+                We couldn&apos;t load job listings right now. Please refresh the page or try again
+                in a moment.
+              </Alert>
+            ) : (
+              <JobList jobs={jobs} />
+            )}
           </Box>
         </Stack>
       </Container>
