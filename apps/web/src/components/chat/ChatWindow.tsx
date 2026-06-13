@@ -1,10 +1,11 @@
 'use client';
 
-import Link from 'next/link';
-import { Alert, Avatar, Box, CircularProgress, Typography } from '@mui/material';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import { Alert, Avatar, Box, CircularProgress, Typography } from '@mui/material';
+import Link from 'next/link';
 
 import { useChat } from '../../application/chats/useChat';
+
 import { initials } from './chat-format';
 import { MessageInput } from './MessageInput';
 import { MessageList } from './MessageList';

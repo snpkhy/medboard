@@ -1,8 +1,8 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { UseCase } from '../../../../shared/application/use-case.interface';
-import { JobStatus } from '../../domain/value-objects/job-status.vo';
 import { JOB_REPOSITORY, JobRepository } from '../../domain/repositories/job.repository';
+import { JobStatus } from '../../domain/value-objects/job-status.vo';
 import {
   EMPLOYER_DIRECTORY_READER,
   EmployerDirectoryReader,

@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import Link from 'next/link';
+import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
+import ExitToAppRoundedIcon from '@mui/icons-material/ExitToAppRounded';
+import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
 import {
   AppBar,
   Avatar,
@@ -16,12 +16,12 @@ import {
   Typography,
   Stack,
 } from '@mui/material';
-import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
-import ExitToAppRoundedIcon from '@mui/icons-material/ExitToAppRounded';
-import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import React, { useState } from 'react';
 
-import { Logo } from '../ui/Logo';
 import { useAuth } from '../../application/auth/useAuth';
+import { Logo } from '../ui/Logo';
 
 export function AppHeader() {
   const pathname = usePathname();
@@ -140,7 +140,7 @@ export function AppHeader() {
                     color="text.secondary"
                     sx={{ display: { xs: 'none', sm: 'block' } }}
                   >
-                    {firstName ? `${firstName} ${lastName}` : user.email}
+                    {firstName ? `${firstName} ${lastName}` : user?.email}
                   </Typography>
                   <IconButton
                     onClick={handleOpenMenu}

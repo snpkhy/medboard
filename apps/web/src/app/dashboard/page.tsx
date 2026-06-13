@@ -1,8 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import AddIcon from '@mui/icons-material/Add';
+import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CloseIcon from '@mui/icons-material/Close';
+import DraftsOutlinedIcon from '@mui/icons-material/DraftsOutlined';
+import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
+import PublicIcon from '@mui/icons-material/Public';
+import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import {
   Alert,
   Box,
@@ -23,24 +28,21 @@ import {
   Avatar,
   FormControl,
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import CloseIcon from '@mui/icons-material/Close';
-import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
-import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
-import PublicIcon from '@mui/icons-material/Public';
-import DraftsOutlinedIcon from '@mui/icons-material/DraftsOutlined';
-import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import React, { useState, useEffect, useMemo } from 'react';
 
-import { AppHeader } from '../../components/layout/AppHeader';
-import { fetchMyJobs, publishJob, closeJob } from '../../lib/api/jobs';
-import { fetchJobApplications, updateApplicationStatus } from '../../lib/api/applications';
-import { startConversation } from '../../lib/api/chats';
-import { getJobStatusStyle, getAppStatusStyle } from '../../lib/format';
-import { getErrorMessage } from '../../lib/errors';
+import { type JobDetail } from '@medboard/shared-types';
+
 import { RoleGuard } from '../../components/auth/RoleGuard';
-import { EmptyState } from '../../components/ui/EmptyState';
 import { useToast } from '../../components/feedback/SnackbarProvider';
+import { AppHeader } from '../../components/layout/AppHeader';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { type JobApplicationRow, fetchJobApplications, updateApplicationStatus } from '../../lib/api/applications';
+import { startConversation } from '../../lib/api/chats';
+import { fetchMyJobs, publishJob, closeJob } from '../../lib/api/jobs';
+import { getErrorMessage } from '../../lib/errors';
+import { getJobStatusStyle, getAppStatusStyle } from '../../lib/format';
 
 interface StatCardProps {
   icon: React.ReactNode;
@@ -85,9 +87,9 @@ function StatCard({ icon, label, value, tint }: StatCardProps) {
 function EmployerDashboardContent() {
   const router = useRouter();
   const { toast } = useToast();
-  const [jobs, setJobs] = useState<any[]>([]);
+  const [jobs, setJobs] = useState<JobDetail[]>([]);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
-  const [applications, setApplications] = useState<any[]>([]);
+  const [applications, setApplications] = useState<JobApplicationRow[]>([]);
   const [loadingJobs, setLoadingJobs] = useState(true);
   const [jobsError, setJobsError] = useState<string | null>(null);
   const [loadingApps, setLoadingApps] = useState(false);
@@ -532,7 +534,7 @@ function EmployerDashboardContent() {
                                     >
                                       <Chip
                                         label={appStyle.label}
-                                        color={appStyle.color as any}
+                                        color={appStyle.color}
                                         size="small"
                                         sx={{ fontWeight: 750 }}
                                       />

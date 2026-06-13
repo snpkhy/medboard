@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
 import { Box, CircularProgress } from '@mui/material';
+import { useRouter, usePathname } from 'next/navigation';
+import React, { useEffect } from 'react';
+
 import { useAuth } from '../../application/auth/useAuth';
 
 interface RoleGuardProps {

@@ -1,17 +1,16 @@
 import { Args, Mutation, Parent, Query, ResolveField, Resolver } from '@nestjs/graphql';
 
-import { Roles } from '../../../auth/presentation/decorators/roles.decorator';
 import { CurrentUser } from '../../../auth/presentation/decorators/current-user.decorator';
-
+import { Roles } from '../../../auth/presentation/decorators/roles.decorator';
 import { GetUserUseCase } from '../../application/use-cases/get-user.use-case';
 import { UpdateDoctorProfileUseCase } from '../../application/use-cases/update-doctor-profile.use-case';
 import { UpdateEmployerProfileUseCase } from '../../application/use-cases/update-employer-profile.use-case';
 
-import { UserType } from './user.type';
 import { DoctorProfileType } from './doctor-profile.type';
 import { EmployerProfileType } from './employer-profile.type';
 import { UpdateDoctorProfileInput } from './update-doctor-profile.input';
 import { UpdateEmployerProfileInput } from './update-employer-profile.input';
+import { UserType } from './user.type';
 
 @Resolver(() => UserType)
 export class UsersResolver {
@@ -27,12 +26,12 @@ export class UsersResolver {
   }
 
   @ResolveField(() => DoctorProfileType, { nullable: true })
-  doctorProfile(@Parent() user: UserType & { doctorProfile?: any }) {
+  doctorProfile(@Parent() user: UserType & { doctorProfile?: DoctorProfileType | null }) {
     return user.doctorProfile || undefined;
   }
 
   @ResolveField(() => EmployerProfileType, { nullable: true })
-  employerProfile(@Parent() user: UserType & { employerProfile?: any }) {
+  employerProfile(@Parent() user: UserType & { employerProfile?: EmployerProfileType | null }) {
     return user.employerProfile || undefined;
   }
 

@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
 
 export interface UpdateDoctorProfileCommand {
@@ -15,10 +17,11 @@ export class UpdateDoctorProfileUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
   async execute(userId: string, command: UpdateDoctorProfileCommand) {
-    const updateData: any = { ...command };
-    Object.keys(updateData).forEach(key => updateData[key] === undefined && delete updateData[key]);
+    const updateData: Prisma.DoctorProfileUpdateInput = Object.fromEntries(
+      Object.entries(command).filter(([, value]) => value !== undefined),
+    );
 
-    const createData: any = {
+    const createData: Prisma.DoctorProfileCreateInput = {
       user: { connect: { id: userId } },
       specialization: command.specialization || '',
       yearsOfExp: command.yearsOfExp || 0,

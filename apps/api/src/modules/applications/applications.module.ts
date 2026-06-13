@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { JobsModule } from '../jobs/jobs.module';
+
 import { ApplyToJobUseCase } from './application/use-cases/apply-to-job.use-case';
 import { GetDoctorApplicationsUseCase } from './application/use-cases/get-doctor-applications.use-case';
 import { GetJobApplicationsUseCase } from './application/use-cases/get-job-applications.use-case';

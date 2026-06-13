@@ -1,11 +1,11 @@
-import Link from 'next/link';
-import { Avatar, Box, Card, CardActionArea, CardContent, Chip, Stack, Typography } from '@mui/material';
-import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
-import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
 import BoltIcon from '@mui/icons-material/Bolt';
+import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
+import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
+import { Avatar, Box, Card, CardActionArea, CardContent, Chip, Stack, Typography } from '@mui/material';
+import Link from 'next/link';
 
-import { JobSummary } from '@medboard/shared-types';
+import { type JobSummary } from '@medboard/shared-types';
 
 import { employmentLabel, formatSalary, shiftLabel } from '../../lib/format';
 

@@ -1,5 +1,55 @@
 import { gql } from 'graphql-request';
+
+import { type JobSummary } from '@medboard/shared-types';
+
 import { gqlClient } from '../graphql/client';
+
+/** A doctor's own application, as returned by the `myApplications` query. */
+export interface ApplicationView {
+  id: string;
+  jobId: string;
+  status: string;
+  createdAt: string;
+  job: Pick<
+    JobSummary,
+    | 'id'
+    | 'title'
+    | 'employerName'
+    | 'city'
+    | 'country'
+    | 'salaryMin'
+    | 'salaryMax'
+    | 'salaryPeriod'
+    | 'currency'
+  > & { employerId: string };
+}
+
+interface ApplicantProfile {
+  specialization?: string;
+  yearsOfExp?: number;
+  bio?: string | null;
+  city?: string | null;
+  country?: string | null;
+}
+
+interface Applicant {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  doctorProfile?: ApplicantProfile | null;
+}
+
+/** An application as seen by an employer for one of their jobs. */
+export interface JobApplicationRow {
+  id: string;
+  jobId: string;
+  doctorId: string;
+  coverLetter?: string | null;
+  status: string;
+  createdAt: string;
+  doctor: Applicant;
+}
 
 const APPLY_TO_JOB_MUTATION = gql`
   mutation ApplyToJob($jobId: ID!, $coverLetter: String) {
@@ -102,15 +152,16 @@ export async function updateApplicationStatus(id: string, status: string): Promi
   return data.updateApplicationStatus;
 }
 
-export async function fetchMyApplications(): Promise<any[]> {
-  const data = await gqlClient.request<{ myApplications: any[] }>(MY_APPLICATIONS_QUERY);
+export async function fetchMyApplications(): Promise<ApplicationView[]> {
+  const data = await gqlClient.request<{ myApplications: ApplicationView[] }>(MY_APPLICATIONS_QUERY);
   return data.myApplications;
 }
 
-export async function fetchJobApplications(jobId: string): Promise<any[]> {
-  const data = await gqlClient.request<{ jobApplications: any[] }>(JOB_APPLICATIONS_QUERY, {
-    jobId,
-  });
+export async function fetchJobApplications(jobId: string): Promise<JobApplicationRow[]> {
+  const data = await gqlClient.request<{ jobApplications: JobApplicationRow[] }>(
+    JOB_APPLICATIONS_QUERY,
+    { jobId },
+  );
   return data.jobApplications;
 }
 

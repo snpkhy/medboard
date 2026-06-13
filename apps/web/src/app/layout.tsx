@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { inter } from '../theme/font';
+
 import Providers from './providers';
 
 export const metadata: Metadata = {

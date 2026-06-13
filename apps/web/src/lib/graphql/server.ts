@@ -2,6 +2,7 @@ import 'server-only';
 import { GraphQLClient } from 'graphql-request';
 
 import { createClient } from '../supabase/server';
+
 import { GRAPHQL_URL } from './client';
 
 export async function createServerGqlClient(): Promise<GraphQLClient> {

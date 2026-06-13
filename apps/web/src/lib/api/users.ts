@@ -1,4 +1,5 @@
 import { gql, type GraphQLClient } from 'graphql-request';
+
 import { gqlClient } from '../graphql/client';
 
 const ME_QUERY = gql`

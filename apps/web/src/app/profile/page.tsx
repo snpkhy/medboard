@@ -1,9 +1,10 @@
 import { Alert, Box, Container, Typography } from '@mui/material';
 import { redirect } from 'next/navigation';
 
+import { AppHeader } from '../../components/layout/AppHeader';
 import { getMe } from '../../lib/api/users';
 import { createServerGqlClient } from '../../lib/graphql/server';
-import { AppHeader } from '../../components/layout/AppHeader';
+
 import ProfileForm from './ProfileForm';
 
 export default async function ProfilePage() {

@@ -1,6 +1,6 @@
 import { gql } from 'graphql-request';
 
-import { ChatMessage, ConversationDetail, ConversationSummary } from '@medboard/shared-types';
+import { type ChatMessage, type ConversationDetail, type ConversationSummary } from '@medboard/shared-types';
 
 import { gqlClient } from '../graphql/client';
 import { getWsClient } from '../graphql/ws-client';

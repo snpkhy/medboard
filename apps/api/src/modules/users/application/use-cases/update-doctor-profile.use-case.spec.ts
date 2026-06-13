@@ -1,0 +1,29 @@
+import { UpdateDoctorProfileUseCase } from './update-doctor-profile.use-case';
+
+describe('UpdateDoctorProfileUseCase', () => {
+  let prisma: { doctorProfile: { upsert: jest.Mock } };
+  let useCase: UpdateDoctorProfileUseCase;
+
+  beforeEach(() => {
+    prisma = { doctorProfile: { upsert: jest.fn().mockResolvedValue({}) } };
+    useCase = new UpdateDoctorProfileUseCase(prisma as any);
+  });
+
+  it('upserts keyed by userId and strips undefined values from the update', async () => {
+    await useCase.execute('u1', { specialization: 'ICU', yearsOfExp: undefined, bio: 'hi' });
+
+    const arg = prisma.doctorProfile.upsert.mock.calls[0][0];
+    expect(arg.where).toEqual({ userId: 'u1' });
+    expect(arg.update).toEqual({ specialization: 'ICU', bio: 'hi' });
+    expect('yearsOfExp' in arg.update).toBe(false);
+  });
+
+  it('builds create data with defaults and connects the user', async () => {
+    await useCase.execute('u1', {});
+
+    const arg = prisma.doctorProfile.upsert.mock.calls[0][0];
+    expect(arg.create.user).toEqual({ connect: { id: 'u1' } });
+    expect(arg.create.specialization).toBe('');
+    expect(arg.create.yearsOfExp).toBe(0);
+  });
+});

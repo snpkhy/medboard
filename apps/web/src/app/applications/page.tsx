@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
+import LaunchIcon from '@mui/icons-material/Launch';
+import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
+import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import {
   Alert,
   Box,
@@ -22,25 +24,23 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
-import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
-import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
-import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
-import LaunchIcon from '@mui/icons-material/Launch';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from 'react';
 
-import { AppHeader } from '../../components/layout/AppHeader';
-import { fetchMyApplications, withdrawApplication } from '../../lib/api/applications';
-import { startConversation } from '../../lib/api/chats';
-import { getAppStatusStyle } from '../../lib/format';
-import { getErrorMessage } from '../../lib/errors';
 import { RoleGuard } from '../../components/auth/RoleGuard';
-import { EmptyState } from '../../components/ui/EmptyState';
 import { useToast } from '../../components/feedback/SnackbarProvider';
+import { AppHeader } from '../../components/layout/AppHeader';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { type ApplicationView, fetchMyApplications, withdrawApplication } from '../../lib/api/applications';
+import { startConversation } from '../../lib/api/chats';
+import { getErrorMessage } from '../../lib/errors';
+import { getAppStatusStyle } from '../../lib/format';
 
 function DoctorApplicationsContent() {
   const router = useRouter();
   const { toast } = useToast();
-  const [applications, setApplications] = useState<any[]>([]);
+  const [applications, setApplications] = useState<ApplicationView[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -100,7 +100,7 @@ function DoctorApplicationsContent() {
             My applications
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Here you can track the status of every application you've submitted.
+            Here you can track the status of every application you&apos;ve submitted.
           </Typography>
         </Box>
 
@@ -167,7 +167,7 @@ function DoctorApplicationsContent() {
                       </Box>
                       <Chip
                         label={stat.label}
-                        color={stat.color as any}
+                        color={stat.color}
                         sx={{ fontWeight: 750 }}
                       />
                     </Stack>

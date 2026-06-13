@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
 
 export interface UpdateEmployerProfileCommand {
@@ -14,15 +16,14 @@ export class UpdateEmployerProfileUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
   async execute(userId: string, command: UpdateEmployerProfileCommand) {
-    const updateData: any = { ...command };
     const normalizedCompanyName = command.companyName?.trim();
-    if (normalizedCompanyName !== undefined) {
-      updateData.companyName = normalizedCompanyName;
-    }
+    const updateData: Prisma.EmployerProfileUpdateInput = Object.fromEntries(
+      Object.entries({ ...command, companyName: normalizedCompanyName }).filter(
+        ([, value]) => value !== undefined,
+      ),
+    );
 
-    Object.keys(updateData).forEach(key => updateData[key] === undefined && delete updateData[key]);
-
-    const createData: any = {
+    const createData: Prisma.EmployerProfileCreateInput = {
       user: { connect: { id: userId } },
       companyName: normalizedCompanyName || '',
       website: command.website,

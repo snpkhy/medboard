@@ -1,17 +1,18 @@
 import { Args, ID, Mutation, Query, Resolver, Int } from '@nestjs/graphql';
 
+import { CurrentUser } from '../../../auth/presentation/decorators/current-user.decorator';
 import { Public } from '../../../auth/presentation/decorators/public.decorator';
 import { Roles } from '../../../auth/presentation/decorators/roles.decorator';
-import { CurrentUser } from '../../../auth/presentation/decorators/current-user.decorator';
+import { CloseJobUseCase } from '../../application/use-cases/close-job.use-case';
 import { CreateJobUseCase } from '../../application/use-cases/create-job.use-case';
 import { GetJobDetailUseCase } from '../../application/use-cases/get-job-detail.use-case';
 import { GetMyJobsUseCase } from '../../application/use-cases/get-my-jobs.use-case';
-import { SearchJobsUseCase } from '../../application/use-cases/search-jobs.use-case';
 import { PublishJobUseCase } from '../../application/use-cases/publish-job.use-case';
-import { CloseJobUseCase } from '../../application/use-cases/close-job.use-case';
+import { SearchJobsUseCase } from '../../application/use-cases/search-jobs.use-case';
+
 import { CreateJobInputType } from './create-job.input';
-import { JobDetailType, JobType } from './job.type';
 import { JobFilterInput } from './job-filter.input';
+import { JobDetailType, JobType } from './job.type';
 
 @Resolver(() => JobType)
 export class JobsResolver {

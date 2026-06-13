@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Box, CircularProgress, Typography } from '@mui/material';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
-import { ChatMessage } from '@medboard/shared-types';
+import { type ChatMessage } from '@medboard/shared-types';
 
 import { formatTime } from './chat-format';
 

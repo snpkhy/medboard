@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import {
   Badge,
   Box,
@@ -10,8 +10,8 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
-import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 
 const SPECIALTIES = [
   'Registered Nurse',

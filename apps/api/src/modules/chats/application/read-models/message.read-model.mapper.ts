@@ -1,4 +1,5 @@
 import { Message } from '../../domain/entities/message.entity';
+
 import { MessageReadModel } from './conversation.read-model';
 
 export function toMessageReadModel(message: Message): MessageReadModel {

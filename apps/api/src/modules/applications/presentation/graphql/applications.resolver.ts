@@ -1,20 +1,28 @@
-import { Args, ID, Mutation, Query, ResolveField, Resolver, Parent } from '@nestjs/graphql';
 import { Inject, NotFoundException } from '@nestjs/common';
+import { Args, ID, Mutation, Query, ResolveField, Resolver, Parent } from '@nestjs/graphql';
 
-import { Roles } from '../../../auth/presentation/decorators/roles.decorator';
-import { CurrentUser } from '../../../auth/presentation/decorators/current-user.decorator';
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
-
+import { CurrentUser } from '../../../auth/presentation/decorators/current-user.decorator';
+import { Roles } from '../../../auth/presentation/decorators/roles.decorator';
+import { toJobDetail } from '../../../jobs/application/read-models/job.read-model';
+import { Job } from '../../../jobs/domain/entities/job.entity';
+import { JOB_REPOSITORY, JobRepository } from '../../../jobs/domain/repositories/job.repository';
 import { ApplyToJobUseCase } from '../../application/use-cases/apply-to-job.use-case';
-import { WithdrawApplicationUseCase } from '../../application/use-cases/withdraw-application.use-case';
-import { UpdateApplicationStatusUseCase } from '../../application/use-cases/update-application-status.use-case';
 import { GetDoctorApplicationsUseCase } from '../../application/use-cases/get-doctor-applications.use-case';
 import { GetJobApplicationsUseCase } from '../../application/use-cases/get-job-applications.use-case';
-
-import { JOB_REPOSITORY, JobRepository } from '../../../jobs/domain/repositories/job.repository';
-import { toJobDetail } from '../../../jobs/application/read-models/job.read-model';
-import { JobApplicationType } from './job-application.type';
+import { UpdateApplicationStatusUseCase } from '../../application/use-cases/update-application-status.use-case';
+import { WithdrawApplicationUseCase } from '../../application/use-cases/withdraw-application.use-case';
 import { ApplicationStatus } from '../../domain/value-objects/application-status.vo';
+
+import { JobApplicationType } from './job-application.type';
+
+/** The fields the ResolveField handlers read off the resolved parent application. */
+interface ApplicationParent {
+  jobId: string;
+  doctorId: string;
+  job?: JobApplicationType['job'];
+  doctor?: JobApplicationType['doctor'];
+}
 
 @Resolver(() => JobApplicationType)
 export class ApplicationsResolver {
@@ -35,7 +43,7 @@ export class ApplicationsResolver {
     const apps = await this.getDoctorApplicationsUseCase.execute(user.id);
     const jobIds = [...new Set(apps.map(a => a.jobId))];
     const jobs = await Promise.all(jobIds.map(id => this.jobRepository.findById(id)));
-    const jobsMap = new Map(jobs.filter((j): j is any => !!j).map(j => [j.id, toJobDetail(j)]));
+    const jobsMap = new Map(jobs.filter((j): j is Job => !!j).map(j => [j.id, toJobDetail(j)]));
 
     const doctor = await this.prisma.user.findUnique({
       where: { id: user.id },
@@ -126,7 +134,7 @@ export class ApplicationsResolver {
   }
 
   @ResolveField()
-  async job(@Parent() application: any) {
+  async job(@Parent() application: ApplicationParent) {
     if (application.job) return application.job;
     const job = await this.jobRepository.findById(application.jobId);
     if (!job) throw new NotFoundException('Job not found');
@@ -134,7 +142,7 @@ export class ApplicationsResolver {
   }
 
   @ResolveField()
-  async doctor(@Parent() application: any) {
+  async doctor(@Parent() application: ApplicationParent) {
     if (application.doctor) return application.doctor;
     const user = await this.prisma.user.findUnique({
       where: { id: application.doctorId },

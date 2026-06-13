@@ -4,7 +4,12 @@
   "sourceRoot": "libs/shared/types/src",
   "projectType": "library",
   "targets": {
-    "lint": { "executor": "@nx/eslint:lint" }
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/types/**/*.ts"]
+      }
+    }
   },
   "tags": ["scope:shared", "type:lib"]
 }

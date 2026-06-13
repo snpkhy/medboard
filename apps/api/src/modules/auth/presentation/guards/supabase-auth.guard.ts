@@ -1,12 +1,13 @@
 import { CanActivate, ExecutionContext, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { GqlExecutionContext } from '@nestjs/graphql';
-import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
-import { SupabaseJwtVerifier } from '../../infrastructure/jwt/supabase-jwt.verifier';
-import { SyncUserFromSupabaseUseCase } from '../../application/use-cases/sync-user-from-supabase.use-case';
+
 import { USER_REPOSITORY, UserRepository } from '../../../../modules/users/domain/repositories/user.repository';
 import { UserRole } from '../../../../modules/users/domain/value-objects/user-role.vo';
+import { SyncUserFromSupabaseUseCase } from '../../application/use-cases/sync-user-from-supabase.use-case';
 import { AuthUserCache, CachedAuthUser } from '../../infrastructure/cache/auth-user-cache.service';
+import { SupabaseJwtVerifier } from '../../infrastructure/jwt/supabase-jwt.verifier';
+import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 
 @Injectable()
 export class SupabaseAuthGuard implements CanActivate {

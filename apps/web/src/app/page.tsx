@@ -1,4 +1,11 @@
-import Link from 'next/link';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import BusinessRoundedIcon from '@mui/icons-material/BusinessRounded';
+import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
+import LocalHospitalRoundedIcon from '@mui/icons-material/LocalHospitalRounded';
+import PeopleOutlineRoundedIcon from '@mui/icons-material/PeopleOutlineRounded';
+import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import VerifiedUserRoundedIcon from '@mui/icons-material/VerifiedUserRounded';
 import {
   Box,
   Button,
@@ -6,19 +13,12 @@ import {
   Divider,
   Typography,
 } from '@mui/material';
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
-import PeopleOutlineRoundedIcon from '@mui/icons-material/PeopleOutlineRounded';
-import VerifiedUserRoundedIcon from '@mui/icons-material/VerifiedUserRounded';
-import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
-import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
-import LocalHospitalRoundedIcon from '@mui/icons-material/LocalHospitalRounded';
-import BusinessRoundedIcon from '@mui/icons-material/BusinessRounded';
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import Link from 'next/link';
 
-import { Logo } from '../components/ui/Logo';
-import { Monogram } from '../components/ui/Monogram';
 import { Footer } from '../components/layout/Footer';
 import { LandingHeaderActions } from '../components/layout/LandingHeaderActions';
+import { Logo } from '../components/ui/Logo';
+import { Monogram } from '../components/ui/Monogram';
 
 const SPECIALTIES = [
   'Registered Nurse',

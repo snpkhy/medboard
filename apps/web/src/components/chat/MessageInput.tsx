@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { Box, IconButton, TextField } from '@mui/material';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
+import { Box, IconButton, TextField } from '@mui/material';
+import { useState } from 'react';
 
 interface MessageInputProps {
   onSend: (body: string) => Promise<void>;

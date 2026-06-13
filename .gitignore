@@ -42,3 +42,8 @@ apps/api/src/schema.gql
 
 # Prisma
 apps/api/prisma/migrations/dev.db*
+# Playwright e2e artifacts
+apps/web/test-results
+apps/web/playwright-report
+apps/web/.playwright
+test-results

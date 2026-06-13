@@ -1,10 +1,9 @@
 'use client';
 
-import { Box, Button, Container, Typography } from '@mui/material';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
+import { Box, Button, Container, Typography } from '@mui/material';
 
 export default function GlobalError({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };

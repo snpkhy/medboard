@@ -2,12 +2,14 @@ import 'server-only'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
+import { requireEnv } from '../env'
+
 export function createClient() {
   const cookieStore = cookies()
 
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    requireEnv('NEXT_PUBLIC_SUPABASE_URL', process.env.NEXT_PUBLIC_SUPABASE_URL),
+    requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
     {
       cookies: {
         getAll() {
@@ -19,6 +21,8 @@ export function createClient() {
               cookieStore.set(name, value, options)
             )
           } catch {
+            // Called from a Server Component where cookies are read-only; the
+            // middleware refreshes the session, so this can be safely ignored.
           }
         },
       },

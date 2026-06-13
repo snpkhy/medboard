@@ -1,5 +1,5 @@
-import { Entity } from '../../../../shared/domain/entity.base';
 import { DomainException } from '../../../../shared/domain/domain.exception';
+import { Entity } from '../../../../shared/domain/entity.base';
 
 export const MESSAGE_BODY_MAX_LENGTH = 4000;
 

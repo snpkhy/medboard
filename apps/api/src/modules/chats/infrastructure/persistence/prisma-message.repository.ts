@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
 import { Message } from '../../domain/entities/message.entity';
 import { MessagePage, MessageRepository } from '../../domain/repositories/message.repository';
+
 import { MessageMapper } from './message.mapper';
 
 const DEFAULT_PAGE_SIZE = 50;
