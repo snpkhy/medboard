@@ -2,7 +2,7 @@
 
 # ─────────────── base ───────────────
 # libc6-compat + openssl: required by Prisma's query engine on Alpine (musl).
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 WORKDIR /workspace
 RUN apk add --no-cache libc6-compat openssl
 RUN corepack enable
@@ -28,7 +28,7 @@ RUN pnpm exec nx build api --configuration=production
 # Webpack externalizes node_modules (target: node), so the runtime image ships
 # the installed dependencies alongside the bundle. The prisma CLI (in
 # node_modules) is what the entrypoint uses to apply migrations on startup.
-FROM node:20-alpine AS runtime
+FROM node:22-alpine AS runtime
 WORKDIR /app
 RUN apk add --no-cache openssl
 ENV NODE_ENV=production

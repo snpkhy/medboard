@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ─────────────── base ───────────────
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 WORKDIR /workspace
 RUN apk add --no-cache libc6-compat
 RUN corepack enable
@@ -28,13 +28,17 @@ COPY . .
 RUN pnpm exec nx build web --configuration=production
 
 # ─────────────── runtime ───────────────
-# Next.js standalone output: server.js + a pruned node_modules are bundled into
-# dist/apps/web by apps/web/build.js, so the runtime image stays slim.
-FROM node:20-alpine AS runtime
+# Copy Next.js standalone output directly (NOT the build.js-mangled dist): it is
+# self-contained — server.js + a node_modules tree whose internal pnpm symlinks
+# are relative and resolve correctly once copied verbatim. The monorepo trace
+# root is /workspace, so the server lands at apps/web/server.js.
+FROM node:22-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
-COPY --from=build /workspace/dist/apps/web ./
+COPY --from=build /workspace/apps/web/.next/standalone ./
+COPY --from=build /workspace/apps/web/.next/static ./apps/web/.next/static
+COPY --from=build /workspace/apps/web/public ./apps/web/public
 EXPOSE 3000
-CMD ["node", "server.js"]
+CMD ["node", "apps/web/server.js"]
