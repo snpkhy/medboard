@@ -106,6 +106,10 @@ services:
       NODE_ENV: production
       PORT: 3000
       HOSTNAME: 0.0.0.0
+      # Server-side rendering runs inside the container, where the browser's
+      # localhost:3001 is the web container itself. Reach the API by its compose
+      # service name instead. Only used server-side (never sent to the browser).
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:3001/api}
     ports:
       - "${WEB_PORT:-3000}:3000"
     depends_on:

@@ -18,6 +18,7 @@ import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { Logo } from '../components/ui/Logo';
 import { Monogram } from '../components/ui/Monogram';
 import { Footer } from '../components/layout/Footer';
+import { LandingHeaderActions } from '../components/layout/LandingHeaderActions';
 
 const SPECIALTIES = [
   'Registered Nurse',
@@ -155,28 +156,7 @@ export default function HomePage() {
             ))}
           </Box>
           <Box sx={{ flex: 1 }} />
-          <Button
-            component={Link}
-            href="/login"
-            variant="outlined"
-            size="small"
-            sx={{
-              borderColor: '#E2E8F0',
-              color: 'text.primary',
-              '&:hover': { borderColor: '#A0AEC0', bgcolor: '#F6F8FB' },
-            }}
-          >
-            Sign in
-          </Button>
-          <Button
-            component={Link}
-            href="/jobs"
-            variant="contained"
-            size="small"
-            sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
-          >
-            Get started
-          </Button>
+          <LandingHeaderActions />
         </Container>
       </Box>
 
