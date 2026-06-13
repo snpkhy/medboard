@@ -15,8 +15,12 @@ async function bootstrap() {
     throw new Error('WEB_ORIGIN must be set outside development');
   }
 
+  // Accept a comma-separated list so a single deployment can serve the docker
+  // web origin and a local dev origin at once.
+  const allowedOrigins = webOrigin.split(',').map((o) => o.trim()).filter(Boolean);
+
   app.enableCors({
-    origin: webOrigin,
+    origin: allowedOrigins,
     credentials: true,
   });
 
