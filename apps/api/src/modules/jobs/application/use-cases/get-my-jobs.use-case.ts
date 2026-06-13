@@ -28,7 +28,7 @@ export class GetMyJobsUseCase implements UseCase<GetMyJobsInput, JobDetailReadMo
       employerId,
       publishedOnly: false,
       limit: Math.min(Math.max(limit ?? MAX_LIMIT, 1), MAX_LIMIT),
-      offset,
+      offset: Math.max(offset ?? 0, 0),
     });
     const names = await this.employers.getCompanyNames(list.map((job) => job.employerId));
     return withEmployerNames(list.map(toJobDetail), names);

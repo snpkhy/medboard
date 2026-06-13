@@ -37,8 +37,14 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
-COPY --from=build /workspace/apps/web/.next/standalone ./
-COPY --from=build /workspace/apps/web/.next/static ./apps/web/.next/static
-COPY --from=build /workspace/apps/web/public ./apps/web/public
+# Own /app and its contents as the unprivileged `node` user so the container
+# runs non-root and Next can still write its runtime cache dir if needed.
+RUN chown node:node /app
+COPY --from=build --chown=node:node /workspace/apps/web/.next/standalone ./
+COPY --from=build --chown=node:node /workspace/apps/web/.next/static ./apps/web/.next/static
+COPY --from=build --chown=node:node /workspace/apps/web/public ./apps/web/public
+USER node
 EXPOSE 3000
+HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=10 \
+  CMD node -e "fetch('http://127.0.0.1:3000/').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "apps/web/server.js"]

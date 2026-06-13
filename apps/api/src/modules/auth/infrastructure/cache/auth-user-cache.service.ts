@@ -34,11 +34,12 @@ export class AuthUserCache {
     }
   }
 
+  /**
+   * Unlike get/set, this MUST NOT swallow errors: a failed delete would leave a
+   * deleted or role-changed user authenticating from the stale cache until its
+   * TTL expires. Let it throw so the caller (webhook) fails and Supabase retries.
+   */
   async invalidate(id: string): Promise<void> {
-    try {
-      await this.redis.client.del(cacheKey(id));
-    } catch {
-      return;
-    }
+    await this.redis.client.del(cacheKey(id));
   }
 }

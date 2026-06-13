@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Avatar, Box, Button } from '@mui/material';
 
 import { useAuth } from '../../application/auth/useAuth';
+import { homePathForRole } from '../../application/auth/navigation';
 
 export function LandingHeaderActions() {
   const { isAuthenticated, loading, role, firstName, lastName, user } = useAuth();
@@ -14,7 +15,7 @@ export function LandingHeaderActions() {
   }
 
   if (isAuthenticated) {
-    const appHome = role === 'EMPLOYER' ? '/dashboard' : '/jobs';
+    const appHome = homePathForRole(role);
     const initials =
       firstName && lastName
         ? `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase()

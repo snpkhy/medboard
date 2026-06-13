@@ -1,5 +1,4 @@
 import { Args, ID, Mutation, Query, Resolver, Int } from '@nestjs/graphql';
-import { Inject, NotFoundException } from '@nestjs/common';
 
 import { Public } from '../../../auth/presentation/decorators/public.decorator';
 import { Roles } from '../../../auth/presentation/decorators/roles.decorator';
@@ -8,11 +7,11 @@ import { CreateJobUseCase } from '../../application/use-cases/create-job.use-cas
 import { GetJobDetailUseCase } from '../../application/use-cases/get-job-detail.use-case';
 import { GetMyJobsUseCase } from '../../application/use-cases/get-my-jobs.use-case';
 import { SearchJobsUseCase } from '../../application/use-cases/search-jobs.use-case';
-import { JOB_REPOSITORY, JobRepository } from '../../domain/repositories/job.repository';
+import { PublishJobUseCase } from '../../application/use-cases/publish-job.use-case';
+import { CloseJobUseCase } from '../../application/use-cases/close-job.use-case';
 import { CreateJobInputType } from './create-job.input';
 import { JobDetailType, JobType } from './job.type';
 import { JobFilterInput } from './job-filter.input';
-import { assertJobOwner } from '../../application/guards/assert-job-owner';
 
 @Resolver(() => JobType)
 export class JobsResolver {
@@ -21,8 +20,8 @@ export class JobsResolver {
     private readonly getJobDetail: GetJobDetailUseCase,
     private readonly getMyJobs: GetMyJobsUseCase,
     private readonly createJobUseCase: CreateJobUseCase,
-    @Inject(JOB_REPOSITORY)
-    private readonly jobRepository: JobRepository,
+    private readonly publishJobUseCase: PublishJobUseCase,
+    private readonly closeJobUseCase: CloseJobUseCase,
   ) {}
 
   @Public()
@@ -56,10 +55,7 @@ export class JobsResolver {
     @CurrentUser() user: { id: string },
     @Args('input') input: CreateJobInputType,
   ): Promise<string> {
-    const { id } = await this.createJobUseCase.execute({
-      ...input,
-      employerId: user.id,
-    });
+    const { id } = await this.createJobUseCase.execute({ ...input, employerId: user.id });
     return id;
   }
 
@@ -69,12 +65,8 @@ export class JobsResolver {
     @CurrentUser() user: { id: string },
     @Args('id', { type: () => ID }) id: string,
   ): Promise<string> {
-    const job = await this.jobRepository.findById(id);
-    if (!job) throw new NotFoundException('Job not found');
-    assertJobOwner(job, user.id);
-    job.publish();
-    await this.jobRepository.save(job);
-    return job.id;
+    const result = await this.publishJobUseCase.execute({ id, employerId: user.id });
+    return result.id;
   }
 
   @Mutation(() => ID, { name: 'closeJob' })
@@ -83,11 +75,7 @@ export class JobsResolver {
     @CurrentUser() user: { id: string },
     @Args('id', { type: () => ID }) id: string,
   ): Promise<string> {
-    const job = await this.jobRepository.findById(id);
-    if (!job) throw new NotFoundException('Job not found');
-    assertJobOwner(job, user.id);
-    job.close();
-    await this.jobRepository.save(job);
-    return job.id;
+    const result = await this.closeJobUseCase.execute({ id, employerId: user.id });
+    return result.id;
   }
 }
