@@ -1,9 +1,10 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 
-import { WithdrawApplicationUseCase } from './withdraw-application.use-case';
+import { JobApplication } from '../../domain/entities/job-application.entity';
 import { JobApplicationRepository } from '../../domain/repositories/job-application.repository';
 import { ApplicationStatus } from '../../domain/value-objects/application-status.vo';
-import { JobApplication } from '../../domain/entities/job-application.entity';
+
+import { WithdrawApplicationUseCase } from './withdraw-application.use-case';
 
 function makeApp(doctorId: string): JobApplication {
   return JobApplication.restore('app-1', {

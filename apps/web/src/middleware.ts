@@ -1,5 +1,5 @@
-import { NextResponse, type NextRequest } from 'next/server'
 import type { CookieOptions } from '@supabase/ssr'
+import { NextResponse, type NextRequest } from 'next/server'
 
 const protectedRoutes = ['/jobs/new', '/dashboard', '/applications', '/profile', '/messages']
 
@@ -12,17 +12,19 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+  const supabaseUrl: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseAnonKey: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!supabaseUrl || !supabaseAnonKey) {
     throw new Error('NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are required for protected routes')
   }
 
   const { createServerClient } = await import('@supabase/ssr')
 
-  const pendingCookies: Array<{ name: string; value: string; options: CookieOptions }> = []
+  const pendingCookies: { name: string; value: string; options: CookieOptions }[] = []
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    supabaseUrl,
+    supabaseAnonKey,
     {
       cookies: {
         getAll() {

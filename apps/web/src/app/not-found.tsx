@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { Box, Button, Container, Typography } from '@mui/material';
+import Link from 'next/link';
 
 import { AppHeader } from '../components/layout/AppHeader';
 

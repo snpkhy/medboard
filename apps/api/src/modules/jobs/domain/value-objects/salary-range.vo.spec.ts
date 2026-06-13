@@ -1,5 +1,6 @@
-import { SalaryRange } from './salary-range.vo';
 import { DomainException } from '../../../../shared/domain/domain.exception';
+
+import { SalaryRange } from './salary-range.vo';
 
 describe('SalaryRange value object', () => {
   it('creates a valid range and defaults currency to USD', () => {

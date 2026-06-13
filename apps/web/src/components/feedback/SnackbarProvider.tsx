@@ -1,7 +1,7 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { Alert, Snackbar } from '@mui/material';
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 
 type ToastSeverity = 'success' | 'error' | 'info' | 'warning';
 
@@ -15,7 +15,11 @@ interface ToastContextValue {
   toast: (message: string, severity?: ToastSeverity) => void;
 }
 
-const ToastContext = createContext<ToastContextValue>({ toast: () => {} });
+const ToastContext = createContext<ToastContextValue>({
+  toast: () => {
+    /* no-op default; replaced by SnackbarProvider */
+  },
+});
 
 export function useToast(): ToastContextValue {
   return useContext(ToastContext);

@@ -1,18 +1,18 @@
-import { join } from 'path';
 import { tmpdir } from 'os';
+import { join } from 'path';
 
+import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { CanActivate, ExecutionContext, INestApplication, ValidationPipe } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
-import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { GraphQLModule } from '@nestjs/graphql';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 
-import { JobsModule } from '../src/modules/jobs/jobs.module';
-import { JOB_REPOSITORY, JobRepository, JobSearchCriteria } from '../src/modules/jobs/domain/repositories/job.repository';
 import { EMPLOYER_DIRECTORY_READER, EmployerDirectoryReader } from '../src/modules/jobs/application/ports/employer-directory.reader';
 import { Job } from '../src/modules/jobs/domain/entities/job.entity';
+import { JOB_REPOSITORY, JobRepository, JobSearchCriteria } from '../src/modules/jobs/domain/repositories/job.repository';
 import { JobStatus } from '../src/modules/jobs/domain/value-objects/job-status.vo';
+import { JobsModule } from '../src/modules/jobs/jobs.module';
 
 // In-memory JobRepository implementing the same contract as the real one.
 class InMemoryJobRepository implements JobRepository {

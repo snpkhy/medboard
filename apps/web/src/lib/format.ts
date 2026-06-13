@@ -1,4 +1,4 @@
-import { JobSummary, SalaryPeriod } from '@medboard/shared-types';
+import { type JobSummary, type SalaryPeriod } from '@medboard/shared-types';
 
 const PERIOD_SUFFIX: Record<SalaryPeriod, string> = {
   YEAR: '/yr',

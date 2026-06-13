@@ -1,5 +1,6 @@
-import { JobApplicationMapper } from './job-application.mapper';
 import { ApplicationStatus } from '../../domain/value-objects/application-status.vo';
+
+import { JobApplicationMapper } from './job-application.mapper';
 
 function row(overrides: Record<string, unknown> = {}): any {
   return {

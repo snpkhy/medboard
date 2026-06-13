@@ -1,8 +1,28 @@
 import { gql } from 'graphql-request';
 
-import { JobDetail, JobFilter, JobSummary } from '@medboard/shared-types';
+import { type JobDetail, type JobFilter, type JobSummary } from '@medboard/shared-types';
 
 import { gqlClient } from '../graphql/client';
+
+export interface CreateJobInput {
+  title: string;
+  specialization: string;
+  summary?: string;
+  description: string;
+  employmentType: string;
+  shift?: string;
+  experience?: string;
+  salaryMin?: number;
+  salaryMax?: number;
+  salaryPeriod: string;
+  currency: string;
+  city?: string;
+  country?: string;
+  remote: boolean;
+  urgent: boolean;
+  requirements: string[];
+  benefits: string[];
+}
 
 const JOBS_QUERY = gql`
   query Jobs($filter: JobFilterInput) {
@@ -122,7 +142,7 @@ const MY_JOBS_QUERY = gql`
   }
 `;
 
-export async function createJob(input: any): Promise<string> {
+export async function createJob(input: CreateJobInput): Promise<string> {
   const data = await gqlClient.request<{ createJob: string }>(CREATE_JOB_MUTATION, {
     input,
   });

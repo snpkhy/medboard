@@ -1,7 +1,7 @@
-import React from 'react';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import { Box, Typography } from '@mui/material';
 import Link from 'next/link';
+import React from 'react';
 
 interface AuthFormContainerProps {
   title: string;

@@ -4,9 +4,9 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 
-import { AuthController } from '../src/modules/auth/presentation/auth.controller';
 import { SyncUserFromSupabaseUseCase } from '../src/modules/auth/application/use-cases/sync-user-from-supabase.use-case';
 import { AuthUserCache } from '../src/modules/auth/infrastructure/cache/auth-user-cache.service';
+import { AuthController } from '../src/modules/auth/presentation/auth.controller';
 import { USER_REPOSITORY } from '../src/modules/users/domain/repositories/user.repository';
 
 const SECRET = 'test-webhook-secret';

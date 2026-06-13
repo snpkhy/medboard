@@ -4,16 +4,17 @@ import { RedisPubSub } from 'graphql-redis-subscriptions';
 
 import { CurrentUser } from '../../../auth/presentation/decorators/current-user.decorator';
 import { chatMessageChannel } from '../../application/ports/chat-events.publisher';
-import {
-  CONVERSATION_REPOSITORY,
-  ConversationRepository,
-} from '../../domain/repositories/conversation.repository';
 import { GetConversationUseCase } from '../../application/use-cases/get-conversation.use-case';
 import { GetMyConversationsUseCase } from '../../application/use-cases/get-my-conversations.use-case';
 import { MarkConversationReadUseCase } from '../../application/use-cases/mark-conversation-read.use-case';
 import { SendMessageUseCase } from '../../application/use-cases/send-message.use-case';
 import { StartConversationUseCase } from '../../application/use-cases/start-conversation.use-case';
+import {
+  CONVERSATION_REPOSITORY,
+  ConversationRepository,
+} from '../../domain/repositories/conversation.repository';
 import { CHAT_PUB_SUB } from '../../infrastructure/pubsub/redis-pubsub.provider';
+
 import { ConversationDetailType, ConversationSummaryType, MessageType } from './chat.type';
 import { SendMessageInputType } from './send-message.input';
 

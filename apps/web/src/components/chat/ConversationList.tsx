@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import ForumRoundedIcon from '@mui/icons-material/ForumRounded';
 import {
   Alert,
   Avatar,
@@ -11,11 +10,13 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import ForumRoundedIcon from '@mui/icons-material/ForumRounded';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
-import { ConversationSummary } from '@medboard/shared-types';
+import { type ConversationSummary } from '@medboard/shared-types';
 
 import { fetchMyConversations } from '../../lib/api/chats';
+
 import { formatLastActivity, initials } from './chat-format';
 
 export function ConversationList() {

@@ -1,9 +1,10 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 
-import { GetJobApplicationsUseCase } from './get-job-applications.use-case';
-import { JobApplicationRepository } from '../../domain/repositories/job-application.repository';
-import { JobRepository } from '../../../jobs/domain/repositories/job.repository';
 import { makeJob } from '../../../../../test/helpers/job.factory';
+import { JobRepository } from '../../../jobs/domain/repositories/job.repository';
+import { JobApplicationRepository } from '../../domain/repositories/job-application.repository';
+
+import { GetJobApplicationsUseCase } from './get-job-applications.use-case';
 
 describe('GetJobApplicationsUseCase', () => {
   let applications: jest.Mocked<JobApplicationRepository>;

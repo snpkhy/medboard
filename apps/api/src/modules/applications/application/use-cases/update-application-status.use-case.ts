@@ -1,10 +1,10 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { UseCase } from '../../../../shared/application/use-case.interface';
-import { JOB_APPLICATION_REPOSITORY, JobApplicationRepository } from '../../domain/repositories/job-application.repository';
-import { JOB_REPOSITORY, JobRepository } from '../../../jobs/domain/repositories/job.repository';
-import { ApplicationStatus } from '../../domain/value-objects/application-status.vo';
 import { assertJobOwner } from '../../../jobs/application/guards/assert-job-owner';
+import { JOB_REPOSITORY, JobRepository } from '../../../jobs/domain/repositories/job.repository';
+import { JOB_APPLICATION_REPOSITORY, JobApplicationRepository } from '../../domain/repositories/job-application.repository';
+import { ApplicationStatus } from '../../domain/value-objects/application-status.vo';
 
 export interface UpdateApplicationStatusInput {
   id: string;

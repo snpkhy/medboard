@@ -1,9 +1,10 @@
-import { SyncUserFromSupabaseUseCase } from './sync-user-from-supabase.use-case';
 import { RegisterUserUseCase } from '../../../../modules/users/application/use-cases/register-user.use-case';
-import { UserRepository } from '../../../../modules/users/domain/repositories/user.repository';
-import { UserRole } from '../../../../modules/users/domain/value-objects/user-role.vo';
 import { User } from '../../../../modules/users/domain/entities/user.entity';
+import { UserRepository } from '../../../../modules/users/domain/repositories/user.repository';
 import { Email } from '../../../../modules/users/domain/value-objects/email.vo';
+import { UserRole } from '../../../../modules/users/domain/value-objects/user-role.vo';
+
+import { SyncUserFromSupabaseUseCase } from './sync-user-from-supabase.use-case';
 
 function makeUser(id: string, email = 'u@example.com'): User {
   return User.restore(id, {

@@ -1,5 +1,6 @@
-import { toMessageReadModel } from './message.read-model.mapper';
 import { Message } from '../../domain/entities/message.entity';
+
+import { toMessageReadModel } from './message.read-model.mapper';
 
 describe('toMessageReadModel', () => {
   it('maps every field from the domain message', () => {

@@ -1,8 +1,8 @@
 import { Field, GraphQLISODateTime, ID, ObjectType, registerEnumType } from '@nestjs/graphql';
 
-import { ApplicationStatus } from '../../domain/value-objects/application-status.vo';
 import { JobDetailType } from '../../../jobs/presentation/graphql/job.type';
 import { UserType } from '../../../users/presentation/graphql/user.type';
+import { ApplicationStatus } from '../../domain/value-objects/application-status.vo';
 
 registerEnumType(ApplicationStatus, { name: 'ApplicationStatus' });
 

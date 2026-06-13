@@ -1,10 +1,12 @@
 import { NotFoundException } from '@nestjs/common';
 
-import { GetJobDetailUseCase } from './get-job-detail.use-case';
-import { JobRepository } from '../../domain/repositories/job.repository';
-import { EmployerDirectoryReader } from '../ports/employer-directory.reader';
-import { JobStatus } from '../../domain/value-objects/job-status.vo';
 import { makeJob } from '../../../../../test/helpers/job.factory';
+import { JobRepository } from '../../domain/repositories/job.repository';
+import { JobStatus } from '../../domain/value-objects/job-status.vo';
+import { EmployerDirectoryReader } from '../ports/employer-directory.reader';
+
+import { GetJobDetailUseCase } from './get-job-detail.use-case';
+
 
 describe('GetJobDetailUseCase', () => {
   let jobs: jest.Mocked<JobRepository>;

@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { UseCase } from '../../../../shared/application/use-case.interface';
 import { RegisterUserUseCase } from '../../../../modules/users/application/use-cases/register-user.use-case';
-import { UserRole } from '../../../../modules/users/domain/value-objects/user-role.vo';
 import { USER_REPOSITORY, UserRepository } from '../../../../modules/users/domain/repositories/user.repository';
+import { UserRole } from '../../../../modules/users/domain/value-objects/user-role.vo';
+import { UseCase } from '../../../../shared/application/use-case.interface';
 
 export interface SyncUserFromSupabaseInput {
   id: string;

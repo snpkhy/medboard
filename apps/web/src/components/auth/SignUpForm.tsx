@@ -1,16 +1,17 @@
 "use client";
 
-import React from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import BusinessRoundedIcon from '@mui/icons-material/BusinessRounded';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import MedicalServicesOutlinedIcon from '@mui/icons-material/MedicalServicesOutlined';
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
 import { Alert, Box, Checkbox, FormHelperText, Typography } from '@mui/material';
-import { zodResolver } from '@hookform/resolvers/zod';
+import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { useSignUp } from '../../application/auth/useSignUp';
 import { signUpCredentialsSchema, type SignUpCredentials } from '../../domain/auth/credentials.schema';
+
 import CheckEmailNotice from './CheckEmailNotice';
 import { AuthPasswordField, AuthSubmitButton, AuthTextField } from './fields';
 import { RoleCards } from './RoleCards';

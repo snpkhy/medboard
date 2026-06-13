@@ -1,19 +1,19 @@
 "use client";
 
-import React from 'react';
 import BusinessRoundedIcon from '@mui/icons-material/BusinessRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import MedicalServicesOutlinedIcon from '@mui/icons-material/MedicalServicesOutlined';
 import { Box, ButtonBase, Typography } from '@mui/material';
+import React from 'react';
 
 import type { SignUpRole } from '../../domain/auth/credentials.schema';
 
-const ROLE_OPTIONS: Array<{
+const ROLE_OPTIONS: {
   role: SignUpRole;
   title: string;
   description: string;
   icon: React.ReactNode;
-}> = [
+}[] = [
   {
     role: 'DOCTOR',
     title: "I'm a professional",

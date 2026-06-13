@@ -10,6 +10,7 @@ import {
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
 import { Job } from '../../domain/entities/job.entity';
 import { JobRepository, JobSearchCriteria } from '../../domain/repositories/job.repository';
+
 import { JobMapper } from './job.mapper';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

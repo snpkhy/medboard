@@ -1,6 +1,7 @@
 import { Container, Skeleton } from '@mui/material';
 
 import { AppHeader } from '../../components/layout/AppHeader';
+
 import { PROFILE_FORM_MIN_HEIGHT } from './profile-form.constants';
 
 export default function ProfileLoading() {

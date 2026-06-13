@@ -1,7 +1,8 @@
-import { Job } from './job.entity';
-import { JobStatus } from '../value-objects/job-status.vo';
-import { EmploymentType } from '../value-objects/employment-type.vo';
 import { DomainException } from '../../../../shared/domain/domain.exception';
+import { EmploymentType } from '../value-objects/employment-type.vo';
+import { JobStatus } from '../value-objects/job-status.vo';
+
+import { Job } from './job.entity';
 
 function makeDraft() {
   return Job.draft({

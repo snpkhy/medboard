@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
 import {
   Box,
   Button,
@@ -13,10 +12,12 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
 
 import { useAuth } from '../../application/auth/useAuth';
 import { applyToJob, checkMyApplicationStatus } from '../../lib/api/applications';
+import { getErrorMessage } from '../../lib/errors';
 
 interface ApplySectionProps {
   jobId: string;
@@ -84,9 +85,9 @@ export function ApplySection({ jobId }: ApplySectionProps) {
       await applyToJob(jobId, coverLetter || undefined);
       setHasApplied(true);
       setDialogOpen(false);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setError(err?.response?.errors?.[0]?.message || 'Something went wrong. Please try again.');
+      setError(getErrorMessage(err, 'Something went wrong. Please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -147,7 +148,7 @@ export function ApplySection({ jobId }: ApplySectionProps) {
         <form onSubmit={handleSubmit}>
           <DialogContent sx={{ pt: 1 }}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
-              Tell the employer why you're a great fit for this role. Adding a cover letter significantly increases your chances of getting a response.
+              Tell the employer why you&apos;re a great fit for this role. Adding a cover letter significantly increases your chances of getting a response.
             </Typography>
             <TextField
               autoFocus

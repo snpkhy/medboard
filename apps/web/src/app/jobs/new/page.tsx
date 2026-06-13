@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import {
   Alert,
   Box,
@@ -22,12 +21,14 @@ import {
   Divider,
   CircularProgress,
 } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
 
-import { AppHeader } from '../../../components/layout/AppHeader';
-import { createJob, publishJob } from '../../../lib/api/jobs';
 import { RoleGuard } from '../../../components/auth/RoleGuard';
+import { AppHeader } from '../../../components/layout/AppHeader';
 import { DynamicListInput } from '../../../components/ui/DynamicListInput';
+import { createJob, publishJob } from '../../../lib/api/jobs';
+import { getErrorMessage } from '../../../lib/errors';
 
 function NewJobPageContent() {
   const router = useRouter();
@@ -115,9 +116,9 @@ function NewJobPageContent() {
         await publishJob(jobId);
       }
       router.push('/dashboard');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setError(err?.response?.errors?.[0]?.message || 'Something went wrong while creating the job.');
+      setError(getErrorMessage(err, 'Something went wrong while creating the job.'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
       setSubmitting(false);
     }

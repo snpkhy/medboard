@@ -1,11 +1,11 @@
 import { Alert, Box, Container, Stack, Typography } from '@mui/material';
 
-import { JobFilter } from '@medboard/shared-types';
+import { type JobFilter } from '@medboard/shared-types';
 
 import { JobFilters } from '../../components/jobs/JobFilters';
 import { JobList } from '../../components/jobs/JobList';
-import { fetchJobs } from '../../lib/api/jobs';
 import { AppHeader } from '../../components/layout/AppHeader';
+import { fetchJobs } from '../../lib/api/jobs';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 

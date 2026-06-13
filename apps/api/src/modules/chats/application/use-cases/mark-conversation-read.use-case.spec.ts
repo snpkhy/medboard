@@ -1,9 +1,10 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 
-import { MarkConversationReadUseCase } from './mark-conversation-read.use-case';
+import { Conversation } from '../../domain/entities/conversation.entity';
 import { ConversationRepository } from '../../domain/repositories/conversation.repository';
 import { MessageRepository } from '../../domain/repositories/message.repository';
-import { Conversation } from '../../domain/entities/conversation.entity';
+
+import { MarkConversationReadUseCase } from './mark-conversation-read.use-case';
 
 describe('MarkConversationReadUseCase', () => {
   let conversations: jest.Mocked<ConversationRepository>;

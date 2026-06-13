@@ -1,11 +1,12 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
-import { UpdateApplicationStatusUseCase } from './update-application-status.use-case';
-import { JobApplicationRepository } from '../../domain/repositories/job-application.repository';
-import { JobRepository } from '../../../jobs/domain/repositories/job.repository';
-import { ApplicationStatus } from '../../domain/value-objects/application-status.vo';
-import { JobApplication } from '../../domain/entities/job-application.entity';
 import { makeJob } from '../../../../../test/helpers/job.factory';
+import { JobRepository } from '../../../jobs/domain/repositories/job.repository';
+import { JobApplication } from '../../domain/entities/job-application.entity';
+import { JobApplicationRepository } from '../../domain/repositories/job-application.repository';
+import { ApplicationStatus } from '../../domain/value-objects/application-status.vo';
+
+import { UpdateApplicationStatusUseCase } from './update-application-status.use-case';
 
 function makeApp(status = ApplicationStatus.SUBMITTED): JobApplication {
   return JobApplication.restore('app-1', {

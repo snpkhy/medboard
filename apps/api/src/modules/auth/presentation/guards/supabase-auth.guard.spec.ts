@@ -1,14 +1,15 @@
 import { UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { SupabaseAuthGuard } from './supabase-auth.guard';
-import { SupabaseJwtVerifier } from '../../infrastructure/jwt/supabase-jwt.verifier';
-import { SyncUserFromSupabaseUseCase } from '../../application/use-cases/sync-user-from-supabase.use-case';
-import { UserRepository } from '../../../../modules/users/domain/repositories/user.repository';
-import { AuthUserCache, CachedAuthUser } from '../../infrastructure/cache/auth-user-cache.service';
 import { User } from '../../../../modules/users/domain/entities/user.entity';
+import { UserRepository } from '../../../../modules/users/domain/repositories/user.repository';
 import { Email } from '../../../../modules/users/domain/value-objects/email.vo';
 import { UserRole } from '../../../../modules/users/domain/value-objects/user-role.vo';
+import { SyncUserFromSupabaseUseCase } from '../../application/use-cases/sync-user-from-supabase.use-case';
+import { AuthUserCache, CachedAuthUser } from '../../infrastructure/cache/auth-user-cache.service';
+import { SupabaseJwtVerifier } from '../../infrastructure/jwt/supabase-jwt.verifier';
+
+import { SupabaseAuthGuard } from './supabase-auth.guard';
 
 function httpContext(request: any): any {
   return {

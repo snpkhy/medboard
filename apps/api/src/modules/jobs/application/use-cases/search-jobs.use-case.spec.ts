@@ -1,7 +1,8 @@
-import { SearchJobsUseCase } from './search-jobs.use-case';
+import { makeJob } from '../../../../../test/helpers/job.factory';
 import { JobRepository } from '../../domain/repositories/job.repository';
 import { EmployerDirectoryReader } from '../ports/employer-directory.reader';
-import { makeJob } from '../../../../../test/helpers/job.factory';
+
+import { SearchJobsUseCase } from './search-jobs.use-case';
 
 describe('SearchJobsUseCase', () => {
   let jobs: jest.Mocked<JobRepository>;

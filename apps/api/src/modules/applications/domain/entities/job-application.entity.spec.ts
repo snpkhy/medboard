@@ -1,6 +1,7 @@
-import { JobApplication } from './job-application.entity';
-import { ApplicationStatus } from '../value-objects/application-status.vo';
 import { DomainException } from '../../../../shared/domain/domain.exception';
+import { ApplicationStatus } from '../value-objects/application-status.vo';
+
+import { JobApplication } from './job-application.entity';
 
 function makeApp(status: ApplicationStatus = ApplicationStatus.SUBMITTED): JobApplication {
   return JobApplication.restore('app-1', {

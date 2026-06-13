@@ -6,6 +6,7 @@ import {
   chatMessageChannel,
 } from '../../application/ports/chat-events.publisher';
 import { Message } from '../../domain/entities/message.entity';
+
 import { CHAT_PUB_SUB } from './redis-pubsub.provider';
 
 @Injectable()

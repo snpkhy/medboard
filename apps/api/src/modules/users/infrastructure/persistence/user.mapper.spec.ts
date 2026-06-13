@@ -1,7 +1,8 @@
-import { UserMapper } from './user.mapper';
 import { User } from '../../domain/entities/user.entity';
 import { Email } from '../../domain/value-objects/email.vo';
 import { UserRole } from '../../domain/value-objects/user-role.vo';
+
+import { UserMapper } from './user.mapper';
 
 function row(overrides: Record<string, unknown> = {}): any {
   return {

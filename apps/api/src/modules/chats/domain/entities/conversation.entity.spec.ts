@@ -1,5 +1,6 @@
-import { Conversation } from './conversation.entity';
 import { DomainException } from '../../../../shared/domain/domain.exception';
+
+import { Conversation } from './conversation.entity';
 
 function makeConversation(): Conversation {
   return Conversation.create({

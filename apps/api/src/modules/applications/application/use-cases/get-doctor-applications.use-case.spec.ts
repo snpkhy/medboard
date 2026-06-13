@@ -1,7 +1,8 @@
-import { GetDoctorApplicationsUseCase } from './get-doctor-applications.use-case';
+import { JobApplication } from '../../domain/entities/job-application.entity';
 import { JobApplicationRepository } from '../../domain/repositories/job-application.repository';
 import { ApplicationStatus } from '../../domain/value-objects/application-status.vo';
-import { JobApplication } from '../../domain/entities/job-application.entity';
+
+import { GetDoctorApplicationsUseCase } from './get-doctor-applications.use-case';
 
 describe('GetDoctorApplicationsUseCase', () => {
   it('delegates to findByDoctorId and returns its result', async () => {

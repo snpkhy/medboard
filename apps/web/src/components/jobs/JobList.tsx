@@ -1,10 +1,11 @@
-import { Stack } from '@mui/material';
 import SearchOffRoundedIcon from '@mui/icons-material/SearchOffRounded';
+import { Stack } from '@mui/material';
 
-import { JobSummary } from '@medboard/shared-types';
+import { type JobSummary } from '@medboard/shared-types';
+
+import { EmptyState } from '../ui/EmptyState';
 
 import { JobCard } from './JobCard';
-import { EmptyState } from '../ui/EmptyState';
 
 interface Props {
   jobs: JobSummary[];

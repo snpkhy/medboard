@@ -1,5 +1,6 @@
-import { Message, MESSAGE_BODY_MAX_LENGTH } from './message.entity';
 import { DomainException } from '../../../../shared/domain/domain.exception';
+
+import { Message, MESSAGE_BODY_MAX_LENGTH } from './message.entity';
 
 function create(body: string): Message {
   return Message.create({ id: 'm-1', conversationId: 'c-1', senderId: 's-1', body });

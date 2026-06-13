@@ -1,11 +1,12 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 
-import { SendMessageUseCase } from './send-message.use-case';
+import { Conversation } from '../../domain/entities/conversation.entity';
+import { Message } from '../../domain/entities/message.entity';
 import { ConversationRepository } from '../../domain/repositories/conversation.repository';
 import { MessageRepository } from '../../domain/repositories/message.repository';
 import { ChatEventsPublisher } from '../ports/chat-events.publisher';
-import { Conversation } from '../../domain/entities/conversation.entity';
-import { Message } from '../../domain/entities/message.entity';
+
+import { SendMessageUseCase } from './send-message.use-case';
 
 describe('SendMessageUseCase', () => {
   let conversations: jest.Mocked<ConversationRepository>;

@@ -1,13 +1,15 @@
 'use client';
 
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Box, Button, TextField, Typography, Paper, Alert } from '@mui/material';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+
 import { updateDoctorProfile, updateEmployerProfile, type User } from '../../lib/api/users';
 import { getErrorMessage } from '../../lib/errors';
+
 import { PROFILE_FORM_MIN_HEIGHT } from './profile-form.constants';
 
 const doctorSchema = z.object({

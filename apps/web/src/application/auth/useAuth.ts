@@ -1,4 +1,6 @@
+import { type User } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
+
 import { createClient } from '../../lib/supabase/client';
 
 export interface UserProfile {
@@ -10,7 +12,7 @@ export interface UserProfile {
 }
 
 export function useAuth() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<'DOCTOR' | 'EMPLOYER' | null>(null);
   const [firstName, setFirstName] = useState<string>('');
   const [lastName, setLastName] = useState<string>('');

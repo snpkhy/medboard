@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { Avatar, Box, Button } from '@mui/material';
+import Link from 'next/link';
 
-import { useAuth } from '../../application/auth/useAuth';
 import { homePathForRole } from '../../application/auth/navigation';
+import { useAuth } from '../../application/auth/useAuth';
 
 export function LandingHeaderActions() {
   const { isAuthenticated, loading, role, firstName, lastName, user } = useAuth();

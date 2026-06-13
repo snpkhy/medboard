@@ -1,7 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 
-import { PrismaService } from './persistence/prisma.service';
 import { RedisService } from './cache/redis.service';
+import { PrismaService } from './persistence/prisma.service';
 
 @Global()
 @Module({

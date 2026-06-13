@@ -1,5 +1,5 @@
-import React from 'react';
 import type { Metadata } from 'next';
+import React from 'react';
 
 import AuthFormContainer from '../../../components/auth/AuthFormContainer';
 import AuthLayout from '../../../components/auth/AuthLayout';

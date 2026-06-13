@@ -1,7 +1,7 @@
 import { Container, Typography } from '@mui/material';
 
-import { AppHeader } from '../../components/layout/AppHeader';
 import { ConversationList } from '../../components/chat/ConversationList';
+import { AppHeader } from '../../components/layout/AppHeader';
 
 export default function MessagesPage() {
   return (

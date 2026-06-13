@@ -4,6 +4,7 @@ import { ApplicationStatus as PrismaApplicationStatus } from '@prisma/client';
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
 import { JobApplication } from '../../domain/entities/job-application.entity';
 import { JobApplicationRepository } from '../../domain/repositories/job-application.repository';
+
 import { JobApplicationMapper } from './job-application.mapper';
 
 @Injectable()

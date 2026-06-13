@@ -1,10 +1,11 @@
 import { ConflictException } from '@nestjs/common';
 
-import { RegisterUserUseCase } from './register-user.use-case';
-import { UserRepository } from '../../domain/repositories/user.repository';
-import { UserRole } from '../../domain/value-objects/user-role.vo';
 import { User } from '../../domain/entities/user.entity';
+import { UserRepository } from '../../domain/repositories/user.repository';
 import { Email } from '../../domain/value-objects/email.vo';
+import { UserRole } from '../../domain/value-objects/user-role.vo';
+
+import { RegisterUserUseCase } from './register-user.use-case';
 
 describe('RegisterUserUseCase', () => {
   let users: jest.Mocked<UserRepository>;

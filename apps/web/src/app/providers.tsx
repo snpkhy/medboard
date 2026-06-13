@@ -1,11 +1,11 @@
 "use client";
 
-import React from 'react';
-import { AppRouterCacheProvider } from '@mui/material-nextjs/v14-appRouter';
 import { CssBaseline, ThemeProvider } from '@mui/material';
+import { AppRouterCacheProvider } from '@mui/material-nextjs/v14-appRouter';
+import React from 'react';
 
-import { theme } from '../theme/theme';
 import { SnackbarProvider } from '../components/feedback/SnackbarProvider';
+import { theme } from '../theme/theme';
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (

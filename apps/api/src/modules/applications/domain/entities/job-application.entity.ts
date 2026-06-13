@@ -1,5 +1,5 @@
-import { DomainException } from '../../../../shared/domain/domain.exception';
 import { AggregateRoot } from '../../../../shared/domain/aggregate-root.base';
+import { DomainException } from '../../../../shared/domain/domain.exception';
 import { ApplicationStatus } from '../value-objects/application-status.vo';
 
 export interface JobApplicationProps {

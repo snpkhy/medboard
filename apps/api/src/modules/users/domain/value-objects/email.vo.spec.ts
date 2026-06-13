@@ -1,5 +1,6 @@
-import { Email } from './email.vo';
 import { DomainException } from '../../../../shared/domain/domain.exception';
+
+import { Email } from './email.vo';
 
 describe('Email value object', () => {
   it('normalizes to lowercase and trims whitespace', () => {

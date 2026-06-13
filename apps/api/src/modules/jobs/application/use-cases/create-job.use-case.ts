@@ -1,5 +1,6 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
+
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 
 import { UseCase } from '../../../../shared/application/use-case.interface';
 import { Job } from '../../domain/entities/job.entity';

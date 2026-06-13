@@ -1,9 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 
-import { CreateJobUseCase } from './create-job.use-case';
-import { JobRepository } from '../../domain/repositories/job.repository';
 import { Job } from '../../domain/entities/job.entity';
+import { JobRepository } from '../../domain/repositories/job.repository';
 import { EmploymentType } from '../../domain/value-objects/employment-type.vo';
+
+import { CreateJobUseCase } from './create-job.use-case';
 
 function makeRepo(): jest.Mocked<JobRepository> {
   return {

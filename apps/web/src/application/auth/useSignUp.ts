@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { SignUpCredentials } from '../../domain/auth/credentials.schema';
 import { authApi } from '../../lib/api/auth';
+
 import type { AuthService } from './auth.service';
 
 interface UseSignUpOptions {

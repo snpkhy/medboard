@@ -1,7 +1,8 @@
-import { toJobSummary, toJobDetail, withEmployerNames } from './job.read-model';
+import { makeJob } from '../../../../../test/helpers/job.factory';
 import { JobStatus } from '../../domain/value-objects/job-status.vo';
 import { SalaryRange } from '../../domain/value-objects/salary-range.vo';
-import { makeJob } from '../../../../../test/helpers/job.factory';
+
+import { toJobSummary, toJobDetail, withEmployerNames } from './job.read-model';
 
 describe('job read-model mappers', () => {
   describe('toJobSummary', () => {

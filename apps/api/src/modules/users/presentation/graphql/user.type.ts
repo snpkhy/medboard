@@ -1,5 +1,6 @@
-import { Field, ID, ObjectType } from '@nestjs/graphql';
 import { UserRole } from '@medboard/shared-types';
+import { Field, ID, ObjectType } from '@nestjs/graphql';
+
 import { DoctorProfileType } from './doctor-profile.type';
 import { EmployerProfileType } from './employer-profile.type';
 

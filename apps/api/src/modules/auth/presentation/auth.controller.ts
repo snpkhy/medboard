@@ -1,14 +1,16 @@
-import { Controller, Get, Post, Req, UnauthorizedException, Headers, Inject } from '@nestjs/common';
-import type { Request } from 'express';
 import { createHmac, timingSafeEqual } from 'crypto';
 
-import { Public } from './decorators/public.decorator';
-import { CurrentUser } from './decorators/current-user.decorator';
 import { UserPublic } from '@medboard/shared-types';
-import { SyncUserFromSupabaseUseCase } from '../application/use-cases/sync-user-from-supabase.use-case';
+import { Controller, Get, Post, Req, UnauthorizedException, Headers, Inject } from '@nestjs/common';
+import type { Request } from 'express';
+
 import { USER_REPOSITORY, UserRepository } from '../../../modules/users/domain/repositories/user.repository';
 import { UserRole } from '../../../modules/users/domain/value-objects/user-role.vo';
+import { SyncUserFromSupabaseUseCase } from '../application/use-cases/sync-user-from-supabase.use-case';
 import { AuthUserCache } from '../infrastructure/cache/auth-user-cache.service';
+
+import { CurrentUser } from './decorators/current-user.decorator';
+import { Public } from './decorators/public.decorator';
 
 @Controller('auth')
 export class AuthController {
@@ -33,7 +35,7 @@ export class AuthController {
     if (!secret) throw new Error('SUPABASE_WEBHOOK_SECRET is not set');
 
     const hmac = createHmac('sha256', secret);
-    const rawBody = (req as any).rawBody;
+    const rawBody = (req as Request & { rawBody?: Buffer }).rawBody;
 
     if (!rawBody) throw new UnauthorizedException('No raw body for webhook verification');
 

@@ -1,4 +1,5 @@
 import { JobApplication as PrismaJobApplication } from '@prisma/client';
+
 import { JobApplication } from '../../domain/entities/job-application.entity';
 import { ApplicationStatus } from '../../domain/value-objects/application-status.vo';
 

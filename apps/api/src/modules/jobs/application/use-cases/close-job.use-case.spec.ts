@@ -1,9 +1,10 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 
-import { CloseJobUseCase } from './close-job.use-case';
+import { makeJob } from '../../../../../test/helpers/job.factory';
 import { JobRepository } from '../../domain/repositories/job.repository';
 import { JobStatus } from '../../domain/value-objects/job-status.vo';
-import { makeJob } from '../../../../../test/helpers/job.factory';
+
+import { CloseJobUseCase } from './close-job.use-case';
 
 describe('CloseJobUseCase', () => {
   let jobs: jest.Mocked<JobRepository>;

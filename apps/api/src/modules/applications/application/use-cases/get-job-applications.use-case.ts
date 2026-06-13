@@ -1,10 +1,10 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { UseCase } from '../../../../shared/application/use-case.interface';
+import { assertJobOwner } from '../../../jobs/application/guards/assert-job-owner';
+import { JOB_REPOSITORY, JobRepository } from '../../../jobs/domain/repositories/job.repository';
 import { JobApplication } from '../../domain/entities/job-application.entity';
 import { JOB_APPLICATION_REPOSITORY, JobApplicationRepository } from '../../domain/repositories/job-application.repository';
-import { JOB_REPOSITORY, JobRepository } from '../../../jobs/domain/repositories/job.repository';
-import { assertJobOwner } from '../../../jobs/application/guards/assert-job-owner';
 
 export interface GetJobApplicationsInput {
   jobId: string;

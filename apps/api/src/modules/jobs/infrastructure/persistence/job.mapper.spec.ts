@@ -1,7 +1,8 @@
-import { JobMapper } from './job.mapper';
-import { JobStatus } from '../../domain/value-objects/job-status.vo';
 import { EmploymentType } from '../../domain/value-objects/employment-type.vo';
+import { JobStatus } from '../../domain/value-objects/job-status.vo';
 import { SalaryPeriod } from '../../domain/value-objects/salary-period.vo';
+
+import { JobMapper } from './job.mapper';
 
 function row(overrides: Record<string, unknown> = {}): any {
   return {

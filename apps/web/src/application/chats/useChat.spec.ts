@@ -9,6 +9,7 @@ import {
   subscribeToMessages,
 } from '../../lib/api/chats';
 import { getWsClient } from '../../lib/graphql/ws-client';
+
 import { useChat } from './useChat';
 
 jest.mock('../../lib/api/chats');

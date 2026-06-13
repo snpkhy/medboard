@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 
 import { useAuth } from '../../application/auth/useAuth';
+
 import { LandingHeaderActions } from './LandingHeaderActions';
 
 jest.mock('../../application/auth/useAuth');

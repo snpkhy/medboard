@@ -1,5 +1,13 @@
-import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import AttachMoneyOutlinedIcon from '@mui/icons-material/AttachMoneyOutlined';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import BoltIcon from '@mui/icons-material/Bolt';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
+import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
+import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined';
 import {
   Avatar,
   Box,
@@ -8,31 +16,21 @@ import {
   CardContent,
   Chip,
   Container,
-  Divider,
   Grid,
   List,
   ListItem,
   ListItemIcon,
   ListItemText,
-  Paper,
   Stack,
   Typography,
 } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import BoltIcon from '@mui/icons-material/Bolt';
-import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
-import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
-import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
-import AttachMoneyOutlinedIcon from '@mui/icons-material/AttachMoneyOutlined';
-import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
 
+import { ApplySection } from '../../../components/jobs/ApplySection';
+import { AppHeader } from '../../../components/layout/AppHeader';
 import { fetchJob } from '../../../lib/api/jobs';
 import { employmentLabel, formatSalary, shiftLabel } from '../../../lib/format';
-import { AppHeader } from '../../../components/layout/AppHeader';
-import { ApplySection } from '../../../components/jobs/ApplySection';
 
 function Fact({ icon, label, value, accent = false }: { icon: React.ReactNode; label: string; value: string; accent?: boolean }) {
   return (
