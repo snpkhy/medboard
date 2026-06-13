@@ -1,0 +1,46 @@
+import { getErrorMessage } from './errors';
+
+describe('getErrorMessage', () => {
+  it('extracts the first GraphQL error message from response.errors', () => {
+    const err = { response: { errors: [{ message: 'Email already in use' }, { message: 'second' }] } };
+    expect(getErrorMessage(err)).toBe('Email already in use');
+  });
+
+  it('prefers the GraphQL message even when err is also an Error', () => {
+    const err = Object.assign(new Error('low-level transport error'), {
+      response: { errors: [{ message: 'Validation failed' }] },
+    });
+    expect(getErrorMessage(err)).toBe('Validation failed');
+  });
+
+  it('falls back to Error.message when there is no GraphQL message', () => {
+    expect(getErrorMessage(new Error('Boom happened'))).toBe('Boom happened');
+  });
+
+  it('ignores fetch-failed style messages and uses the default', () => {
+    expect(getErrorMessage(new Error('fetch failed'))).toBe(
+      'Something went wrong. Please try again.',
+    );
+    expect(getErrorMessage(new Error('TypeError: fetch is not defined'))).toBe(
+      'Something went wrong. Please try again.',
+    );
+  });
+
+  it('uses the default fallback for unknown shapes', () => {
+    expect(getErrorMessage(undefined)).toBe('Something went wrong. Please try again.');
+    expect(getErrorMessage(null)).toBe('Something went wrong. Please try again.');
+    expect(getErrorMessage('a plain string')).toBe('Something went wrong. Please try again.');
+    expect(getErrorMessage({})).toBe('Something went wrong. Please try again.');
+  });
+
+  it('honors a custom fallback string', () => {
+    expect(getErrorMessage(undefined, 'Custom fallback')).toBe('Custom fallback');
+    expect(getErrorMessage(new Error('fetch failed'), 'Custom fallback')).toBe('Custom fallback');
+  });
+
+  it('falls back when response.errors is empty', () => {
+    expect(getErrorMessage({ response: { errors: [] } })).toBe(
+      'Something went wrong. Please try again.',
+    );
+  });
+});
