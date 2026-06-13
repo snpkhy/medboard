@@ -66,6 +66,11 @@ function NewJobPageContent() {
 
     const min = salaryMin ? parseInt(salaryMin, 10) : undefined;
     const max = salaryMax ? parseInt(salaryMax, 10) : undefined;
+    if ((min != null && min < 0) || (max != null && max < 0)) {
+      setError('Salary values cannot be negative.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     if ((min == null) !== (max == null)) {
       setError('Please provide both minimum and maximum salary, or leave both empty.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -312,6 +317,7 @@ function NewJobPageContent() {
                   variant="outlined"
                   value={salaryMin}
                   onChange={(e) => setSalaryMin(e.target.value)}
+                  inputProps={{ min: 0 }}
                 />
               </Grid>
 
@@ -323,6 +329,7 @@ function NewJobPageContent() {
                   variant="outlined"
                   value={salaryMax}
                   onChange={(e) => setSalaryMax(e.target.value)}
+                  inputProps={{ min: 0 }}
                 />
               </Grid>
 

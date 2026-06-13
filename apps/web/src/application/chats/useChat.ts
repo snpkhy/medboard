@@ -36,6 +36,9 @@ export function useChat(conversationId: string): UseChatResult {
   const [loadingOlder, setLoadingOlder] = useState(false);
   const seenIds = useRef(new Set<string>());
   const loadingOlderRef = useRef(false);
+  // Tracks the conversation the hook is currently bound to, so async results
+  // that resolve after the user switched chats can be discarded.
+  const activeConversationRef = useRef(conversationId);
 
   const append = useCallback((message: ChatMessage) => {
     if (seenIds.current.has(message.id)) return;
@@ -45,6 +48,7 @@ export function useChat(conversationId: string): UseChatResult {
 
   useEffect(() => {
     let cancelled = false;
+    activeConversationRef.current = conversationId;
     seenIds.current = new Set();
     setLoading(true);
     setError(null);
@@ -108,6 +112,9 @@ export function useChat(conversationId: string): UseChatResult {
         before: oldest.id,
         limit: PAGE_SIZE,
       });
+      // The user may have switched to another conversation while this was in
+      // flight — discard the page so it isn't spliced into the wrong thread.
+      if (activeConversationRef.current !== conversationId) return;
       setHasMore(detail.messages.length >= PAGE_SIZE);
       const olderFirst = [...detail.messages]
         .reverse()

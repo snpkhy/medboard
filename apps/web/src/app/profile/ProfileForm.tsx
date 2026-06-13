@@ -8,6 +8,7 @@ import { Box, Button, TextField, Typography, Paper, Alert } from '@mui/material'
 import { useRouter } from 'next/navigation';
 import { updateDoctorProfile, updateEmployerProfile, type User } from '../../lib/api/users';
 import { getErrorMessage } from '../../lib/errors';
+import { PROFILE_FORM_MIN_HEIGHT } from './profile-form.constants';
 
 const doctorSchema = z.object({
   specialization: z.string().min(1, 'Specialization is required'),
@@ -67,7 +68,7 @@ function DoctorProfileForm({ user }: { user: User }) {
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 3, md: 4 }, borderRadius: 4 }}>
+    <Paper variant="outlined" sx={{ p: { xs: 3, md: 4 }, borderRadius: 4, minHeight: PROFILE_FORM_MIN_HEIGHT }}>
         <Typography variant="h6" fontWeight={750} gutterBottom>
           Doctor profile
         </Typography>
@@ -178,7 +179,7 @@ function EmployerProfileForm({ user }: { user: User }) {
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 3, md: 4 }, borderRadius: 4 }}>
+    <Paper variant="outlined" sx={{ p: { xs: 3, md: 4 }, borderRadius: 4, minHeight: PROFILE_FORM_MIN_HEIGHT }}>
         <Typography variant="h6" fontWeight={750} gutterBottom>
           Employer profile
         </Typography>

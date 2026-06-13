@@ -6,18 +6,7 @@ import { SupabaseJwtVerifier } from '../../infrastructure/jwt/supabase-jwt.verif
 import { SyncUserFromSupabaseUseCase } from '../../application/use-cases/sync-user-from-supabase.use-case';
 import { USER_REPOSITORY, UserRepository } from '../../../../modules/users/domain/repositories/user.repository';
 import { UserRole } from '../../../../modules/users/domain/value-objects/user-role.vo';
-import { RedisService } from '../../../../shared/infrastructure/cache/redis.service';
-
-interface RequestUser {
-  id: string;
-  email: string;
-  role: string;
-  firstName: string;
-  lastName: string;
-}
-
-const USER_CACHE_TTL_SECONDS = 60;
-const userCacheKey = (id: string) => `auth:user:${id}`;
+import { AuthUserCache, CachedAuthUser } from '../../infrastructure/cache/auth-user-cache.service';
 
 @Injectable()
 export class SupabaseAuthGuard implements CanActivate {
@@ -26,30 +15,8 @@ export class SupabaseAuthGuard implements CanActivate {
     private jwtVerifier: SupabaseJwtVerifier,
     private syncUserUseCase: SyncUserFromSupabaseUseCase,
     @Inject(USER_REPOSITORY) private userRepository: UserRepository,
-    private redis: RedisService,
+    private userCache: AuthUserCache,
   ) {}
-
-  private async getCachedUser(id: string): Promise<RequestUser | null> {
-    try {
-      const raw = await this.redis.client.get(userCacheKey(id));
-      return raw ? (JSON.parse(raw) as RequestUser) : null;
-    } catch {
-      return null;
-    }
-  }
-
-  private async cacheUser(user: RequestUser): Promise<void> {
-    try {
-      await this.redis.client.set(
-        userCacheKey(user.id),
-        JSON.stringify(user),
-        'EX',
-        USER_CACHE_TTL_SECONDS,
-      );
-    } catch {
-      return;
-    }
-  }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
@@ -75,7 +42,7 @@ export class SupabaseAuthGuard implements CanActivate {
       const payload = await this.jwtVerifier.verify(token);
       if (!payload.sub) throw new Error('JWT missing sub');
 
-      const cached = await this.getCachedUser(payload.sub);
+      const cached = await this.userCache.get(payload.sub);
       if (cached) {
         request.user = cached;
         return true;
@@ -103,14 +70,14 @@ export class SupabaseAuthGuard implements CanActivate {
         throw new UnauthorizedException('User not found in local database');
       }
 
-      const requestUser: RequestUser = {
+      const requestUser: CachedAuthUser = {
         id: user.id,
         email: user.email.value,
         role: user.role,
         firstName: user.firstName,
         lastName: user.lastName,
       };
-      await this.cacheUser(requestUser);
+      await this.userCache.set(requestUser);
       request.user = requestUser;
 
       return true;

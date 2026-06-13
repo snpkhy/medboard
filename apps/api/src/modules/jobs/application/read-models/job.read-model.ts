@@ -7,6 +7,8 @@ import { Shift } from '../../domain/value-objects/shift.vo';
 export interface JobSummaryReadModel {
   id: string;
   employerId: string;
+  /** Enriched by the use-case from the employer directory; null when unset. */
+  employerName?: string | null;
   title: string;
   summary?: string;
   specialization: string;
@@ -63,4 +65,12 @@ export function toJobDetail(job: Job): JobDetailReadModel {
     status: job.status,
     createdAt: job.createdAt,
   };
+}
+
+/** Attach employer company names from a batch-loaded directory map. */
+export function withEmployerNames<T extends JobSummaryReadModel>(
+  models: T[],
+  names: Map<string, string>,
+): T[] {
+  return models.map((model) => ({ ...model, employerName: names.get(model.employerId) ?? null }));
 }

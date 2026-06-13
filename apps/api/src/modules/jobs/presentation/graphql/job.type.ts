@@ -12,6 +12,7 @@ registerEnumType(SalaryPeriod, { name: 'SalaryPeriod' });
 export class JobType {
   @Field(() => ID) id!: string;
   @Field() title!: string;
+  @Field(() => String, { nullable: true }) employerName?: string | null;
   @Field({ nullable: true }) summary?: string;
   @Field() specialization!: string;
   @Field(() => EmploymentType) employmentType!: EmploymentType;
