@@ -11,20 +11,9 @@ import {
   Typography,
 } from '@mui/material';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-const SPECIALTIES = [
-  'Registered Nurse',
-  'Emergency Medicine',
-  'Anesthesiology',
-  'Pediatrics',
-  'Family Medicine',
-  'Surgical Tech',
-  'ICU / Critical Care',
-  'Physical Therapy',
-  'Psychiatry',
-  'Cardiology',
-];
+import { SPECIALIZATIONS } from '@medboard/shared-types';
 
 const EMPLOYMENT_TYPES: [string, string][] = [
   ['FULL_TIME', 'Full-time'],
@@ -41,14 +30,74 @@ const SHIFTS: [string, string][] = [
   ['WEEKEND', 'Weekend'],
 ];
 
+const SEARCH_DEBOUNCE_MS = 400;
+
+interface CheckRowProps {
+  label: string;
+  checked: boolean;
+  onToggle: () => void;
+}
+
+function CheckRow({ label, checked, onToggle }: CheckRowProps) {
+  return (
+    <Box
+      role="checkbox"
+      aria-checked={checked}
+      tabIndex={0}
+      onClick={onToggle}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onToggle();
+        }
+      }}
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1.25,
+        cursor: 'pointer',
+        px: 1,
+        py: 0.9,
+        borderRadius: '8px',
+        fontSize: '0.9063rem',
+        color: checked ? 'text.primary' : 'text.secondary',
+        fontWeight: checked ? 600 : 400,
+        transition: 'background 0.12s',
+        '&:hover': { bgcolor: '#F6F8FB' },
+        '&:focus-visible': { outline: '2px solid #2B4C7E', outlineOffset: -2 },
+      }}
+    >
+      <Box
+        sx={{
+          width: 19,
+          height: 19,
+          borderRadius: '6px',
+          border: '1.6px solid',
+          borderColor: checked ? '#2B4C7E' : '#E2E8F0',
+          bgcolor: checked ? '#2B4C7E' : 'transparent',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: '#fff',
+          transition: 'all 0.12s',
+          flexShrink: 0,
+        }}
+      >
+        {checked && <CheckRoundedIcon sx={{ fontSize: 13 }} />}
+      </Box>
+      <span>{label}</span>
+    </Box>
+  );
+}
+
 interface CheckGroupProps {
   title: string;
   options: { value: string; label: string }[];
-  selected: string | null;
-  onSelect: (value: string) => void;
+  selected: string[];
+  onToggle: (value: string) => void;
 }
 
-function CheckGroup({ title, options, selected, onSelect }: CheckGroupProps) {
+function CheckGroup({ title, options, selected, onToggle }: CheckGroupProps) {
   return (
     <Box sx={{ py: 2, px: 2.25, borderBottom: '1px solid', borderColor: '#EDF2F9' }}>
       <Typography
@@ -63,50 +112,15 @@ function CheckGroup({ title, options, selected, onSelect }: CheckGroupProps) {
       >
         {title}
       </Typography>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-        {options.map((o) => {
-          const on = selected === o.value;
-          return (
-            <Box
-              key={o.value}
-              onClick={() => onSelect(o.value)}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1.25,
-                cursor: 'pointer',
-                px: 1,
-                py: 0.9,
-                borderRadius: '8px',
-                fontSize: '0.9063rem',
-                color: on ? 'text.primary' : 'text.secondary',
-                fontWeight: on ? 600 : 400,
-                transition: 'background 0.12s',
-                '&:hover': { bgcolor: '#F6F8FB' },
-              }}
-            >
-              <Box
-                sx={{
-                  width: 19,
-                  height: 19,
-                  borderRadius: '6px',
-                  border: '1.6px solid',
-                  borderColor: on ? '#2B4C7E' : '#E2E8F0',
-                  bgcolor: on ? '#2B4C7E' : 'transparent',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#fff',
-                  transition: 'all 0.12s',
-                  flexShrink: 0,
-                }}
-              >
-                {on && <CheckRoundedIcon sx={{ fontSize: 13 }} />}
-              </Box>
-              <span>{o.label}</span>
-            </Box>
-          );
-        })}
+      <Box role="group" aria-label={title} sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+        {options.map((o) => (
+          <CheckRow
+            key={o.value}
+            label={o.label}
+            checked={selected.includes(o.value)}
+            onToggle={() => onToggle(o.value)}
+          />
+        ))}
       </Box>
     </Box>
   );
@@ -117,26 +131,67 @@ export function JobFilters() {
   const params = useSearchParams();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const urlQuery = params.get('query') ?? '';
+  const [search, setSearch] = useState(urlQuery);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Keep the search box in sync when the URL changes externally (e.g. "Clear").
+  useEffect(() => {
+    setSearch(urlQuery);
+  }, [urlQuery]);
+
+  useEffect(
+    () => () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    },
+    [],
+  );
+
+  const push = (next: URLSearchParams) => {
+    // Any filter change resets pagination back to the first page.
+    next.delete('page');
+    router.push(`/jobs?${next.toString()}`);
+  };
+
   const setParam = (key: string, value: string | boolean) => {
     const next = new URLSearchParams(params.toString());
     if (value === '' || value === false) next.delete(key);
     else next.set(key, String(value));
-    router.push(`/jobs?${next.toString()}`);
+    push(next);
   };
 
-  const toggleParam = (key: string, value: string) => {
-    const current = params.get(key);
-    if (current === value) {
-      setParam(key, '');
-    } else {
-      setParam(key, value);
-    }
+  const getMulti = (key: string): string[] =>
+    (params.get(key) ?? '').split(',').filter(Boolean);
+
+  const toggleMulti = (key: string, value: string) => {
+    const current = getMulti(key);
+    const nextValues = current.includes(value)
+      ? current.filter((v) => v !== value)
+      : [...current, value];
+    const next = new URLSearchParams(params.toString());
+    if (nextValues.length === 0) next.delete(key);
+    else next.set(key, nextValues.join(','));
+    push(next);
+  };
+
+  const applySearch = (value: string) => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (value === urlQuery) return;
+    setParam('query', value);
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      if (value !== (params.get('query') ?? '')) setParam('query', value);
+    }, SEARCH_DEBOUNCE_MS);
   };
 
   const activeCount =
-    (params.get('specialization') ? 1 : 0) +
-    (params.get('employmentType') ? 1 : 0) +
-    (params.get('shift') ? 1 : 0) +
+    getMulti('specializations').length +
+    getMulti('employmentTypes').length +
+    getMulti('shifts').length +
     (params.get('remote') === 'true' ? 1 : 0) +
     (params.get('urgent') === 'true' ? 1 : 0);
 
@@ -189,9 +244,12 @@ export function JobFilters() {
           <TextField
             label="Search"
             size="small"
-            key={params.get('query') ?? ''}
-            defaultValue={params.get('query') ?? ''}
-            onBlur={(e) => setParam('query', e.target.value)}
+            value={search}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') applySearch(search);
+            }}
+            onBlur={() => applySearch(search)}
             fullWidth
             InputProps={{
               sx: { borderRadius: '12px' }
@@ -201,98 +259,36 @@ export function JobFilters() {
 
         <CheckGroup
           title="Specialty"
-          options={SPECIALTIES.map((s) => ({ value: s, label: s }))}
-          selected={params.get('specialization')}
-          onSelect={(v) => toggleParam('specialization', v)}
+          options={SPECIALIZATIONS.map((s) => ({ value: s, label: s }))}
+          selected={getMulti('specializations')}
+          onToggle={(v) => toggleMulti('specializations', v)}
         />
 
         <CheckGroup
           title="Job type"
           options={EMPLOYMENT_TYPES.map(([v, l]) => ({ value: v, label: l }))}
-          selected={params.get('employmentType')}
-          onSelect={(v) => toggleParam('employmentType', v)}
+          selected={getMulti('employmentTypes')}
+          onToggle={(v) => toggleMulti('employmentTypes', v)}
         />
 
         <CheckGroup
           title="Shift"
           options={SHIFTS.map(([v, l]) => ({ value: v, label: l }))}
-          selected={params.get('shift')}
-          onSelect={(v) => toggleParam('shift', v)}
+          selected={getMulti('shifts')}
+          onToggle={(v) => toggleMulti('shifts', v)}
         />
 
         <Box sx={{ py: 2, px: 2.25 }}>
-          <Box
-            onClick={() => setParam('remote', params.get('remote') !== 'true')}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.25,
-              cursor: 'pointer',
-              px: 1,
-              py: 0.9,
-              borderRadius: '8px',
-              fontSize: '0.9063rem',
-              color: params.get('remote') === 'true' ? 'text.primary' : 'text.secondary',
-              fontWeight: params.get('remote') === 'true' ? 600 : 400,
-              '&:hover': { bgcolor: '#F6F8FB' },
-            }}
-          >
-            <Box
-              sx={{
-                width: 19,
-                height: 19,
-                borderRadius: '6px',
-                border: '1.6px solid',
-                borderColor: params.get('remote') === 'true' ? '#2B4C7E' : '#E2E8F0',
-                bgcolor: params.get('remote') === 'true' ? '#2B4C7E' : 'transparent',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#fff',
-                transition: 'all 0.12s',
-                flexShrink: 0,
-              }}
-            >
-              {params.get('remote') === 'true' && <CheckRoundedIcon sx={{ fontSize: 13 }} />}
-            </Box>
-            Remote only
-          </Box>
-          <Box
-            onClick={() => setParam('urgent', params.get('urgent') !== 'true')}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.25,
-              cursor: 'pointer',
-              px: 1,
-              py: 0.9,
-              borderRadius: '8px',
-              fontSize: '0.9063rem',
-              color: params.get('urgent') === 'true' ? 'text.primary' : 'text.secondary',
-              fontWeight: params.get('urgent') === 'true' ? 600 : 400,
-              '&:hover': { bgcolor: '#F6F8FB' },
-            }}
-          >
-            <Box
-              sx={{
-                width: 19,
-                height: 19,
-                borderRadius: '6px',
-                border: '1.6px solid',
-                borderColor: params.get('urgent') === 'true' ? '#2B4C7E' : '#E2E8F0',
-                bgcolor: params.get('urgent') === 'true' ? '#2B4C7E' : 'transparent',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#fff',
-                transition: 'all 0.12s',
-                flexShrink: 0,
-              }}
-            >
-              {params.get('urgent') === 'true' && <CheckRoundedIcon sx={{ fontSize: 13 }} />}
-            </Box>
-            Urgent only
-          </Box>
+          <CheckRow
+            label="Remote only"
+            checked={params.get('remote') === 'true'}
+            onToggle={() => setParam('remote', params.get('remote') !== 'true')}
+          />
+          <CheckRow
+            label="Urgent only"
+            checked={params.get('urgent') === 'true'}
+            onToggle={() => setParam('urgent', params.get('urgent') !== 'true')}
+          />
         </Box>
       </Box>
   );

@@ -1,12 +1,15 @@
 import type { CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const protectedRoutes = ['/jobs/new', '/dashboard', '/applications', '/profile', '/messages']
+const protectedRoutes = ['/jobs/new', '/dashboard', '/applications', '/profile', '/messages', '/saved', '/doctors']
+const protectedRoutePatterns = [/^\/jobs\/[^/]+\/edit$/]
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route))
+  const isProtectedRoute =
+    protectedRoutes.some(route => pathname.startsWith(route)) ||
+    protectedRoutePatterns.some(pattern => pattern.test(pathname))
 
   if (!isProtectedRoute) {
     return NextResponse.next()

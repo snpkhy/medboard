@@ -4,6 +4,9 @@ import { JobSummary } from '@medboard/shared-types';
 
 import { JobList } from './JobList';
 
+// SaveJobButton (rendered by JobCard) pulls in the auth stack (Supabase env).
+jest.mock('./SaveJobButton', () => ({ SaveJobButton: () => null }));
+
 function makeJob(id: string, title: string): JobSummary {
   return {
     id,

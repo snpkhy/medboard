@@ -9,6 +9,8 @@ import { type JobSummary } from '@medboard/shared-types';
 
 import { employmentLabel, formatSalary, shiftLabel } from '../../lib/format';
 
+import { SaveJobButton } from './SaveJobButton';
+
 interface Props {
   job: JobSummary;
 }
@@ -23,6 +25,7 @@ export function JobCard({ job }: Props) {
     <Card
       variant="outlined"
       sx={{
+        position: 'relative',
         transition: 'all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)',
         borderRadius: 4,
         '&:hover': {
@@ -32,6 +35,10 @@ export function JobCard({ job }: Props) {
         }
       }}
     >
+      {/* Sibling of CardActionArea (not a child) — a button nested in the card's <a> would be invalid HTML. */}
+      <Box sx={{ position: 'absolute', top: 14, right: 14, zIndex: 1 }}>
+        <SaveJobButton jobId={job.id} />
+      </Box>
       <CardActionArea component={Link} href={`/jobs/${job.id}`} sx={{ height: '100%' }}>
         <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
           <Stack direction="row" spacing={2.5} alignItems="flex-start">
@@ -50,7 +57,8 @@ export function JobCard({ job }: Props) {
               {avatarLetter}
             </Avatar>
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Box>
+              {/* pr reserves room for the absolute bookmark button */}
+              <Box sx={{ pr: 4.5 }}>
                 <Typography variant="h6" fontWeight={800} sx={{ lineHeight: 1.2, mb: 0.5, letterSpacing: '-0.01em' }}>
                   {job.title}
                 </Typography>

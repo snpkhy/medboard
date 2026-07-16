@@ -5,6 +5,7 @@ import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CloseIcon from '@mui/icons-material/Close';
 import DraftsOutlinedIcon from '@mui/icons-material/DraftsOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import PublicIcon from '@mui/icons-material/Public';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
@@ -383,6 +384,17 @@ function EmployerDashboardContent() {
                               </Typography>
 
                               <Stack direction="row" spacing={1}>
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  component={Link}
+                                  href={`/jobs/${job.id}/edit`}
+                                  onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                                  startIcon={<EditOutlinedIcon />}
+                                  sx={{ py: 0.5, px: 2, borderRadius: 999, fontSize: '0.75rem' }}
+                                >
+                                  Edit
+                                </Button>
                                 {job.status === 'DRAFT' && (
                                   <Button
                                     size="small"
@@ -508,7 +520,21 @@ function EmployerDashboardContent() {
                                           {doctor.firstName?.charAt(0) || 'D'}
                                         </Avatar>
                                         <Box>
-                                          <Typography variant="subtitle1" fontWeight={800}>
+                                          <Typography
+                                            variant="subtitle1"
+                                            fontWeight={800}
+                                            component={Link}
+                                            href={`/doctors/${doctor.id || app.doctorId}`}
+                                            sx={{
+                                              display: 'block',
+                                              color: 'text.primary',
+                                              textDecoration: 'none',
+                                              '&:hover': {
+                                                color: 'primary.main',
+                                                textDecoration: 'underline',
+                                              },
+                                            }}
+                                          >
                                             {doctor.firstName} {doctor.lastName}
                                           </Typography>
                                           <Typography

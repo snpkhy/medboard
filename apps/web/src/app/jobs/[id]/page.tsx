@@ -28,6 +28,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { ApplySection } from '../../../components/jobs/ApplySection';
+import { SaveJobButton } from '../../../components/jobs/SaveJobButton';
 import { AppHeader } from '../../../components/layout/AppHeader';
 import { fetchJob } from '../../../lib/api/jobs';
 import { employmentLabel, formatSalary, shiftLabel } from '../../../lib/format';
@@ -130,12 +131,14 @@ export default async function JobDetailPage({ params }: { params: { id: string }
           </Box>
 
           <Stack spacing={5}>
-            {job.summary && (
+            {(job.summary || job.description) && (
               <Box>
                 <Typography variant="h5" fontWeight={800} gutterBottom sx={{ letterSpacing: '-0.01em', mb: 2 }}>About the role</Typography>
-                <Typography variant="body1" sx={{ color: 'text.primary', lineHeight: 1.6, fontSize: '1.05rem' }}>{job.summary}</Typography>
+                {job.summary && (
+                  <Typography variant="body1" sx={{ color: 'text.primary', lineHeight: 1.6, fontSize: '1.05rem' }}>{job.summary}</Typography>
+                )}
                 {job.description && (
-                  <Typography variant="body1" sx={{ color: 'text.primary', lineHeight: 1.6, mt: 2, whiteSpace: 'pre-line', fontSize: '1.05rem' }}>{job.description}</Typography>
+                  <Typography variant="body1" sx={{ color: 'text.primary', lineHeight: 1.6, mt: job.summary ? 2 : 0, whiteSpace: 'pre-line', fontSize: '1.05rem' }}>{job.description}</Typography>
                 )}
               </Box>
             )}
@@ -190,12 +193,13 @@ export default async function JobDetailPage({ params }: { params: { id: string }
                   <ApplySection jobId={job.id} />
                 </Stack>
 
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 3, pt: 3, borderTop: '1px solid', borderColor: 'divider' }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 3, pt: 3, borderTop: '1px solid', borderColor: 'divider' }}>
                   <Typography variant="body2" color="text.secondary" fontWeight={600}>
                     {job.publishedAt
                       ? `Posted ${new Date(job.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
                       : 'Posted recently'}
                   </Typography>
+                  <SaveJobButton jobId={job.id} size="medium" />
                 </Box>
               </CardContent>
             </Card>
