@@ -29,6 +29,12 @@ export class JobType {
 }
 
 @ObjectType()
+export class JobsPageType {
+  @Field(() => [JobType]) items!: JobType[];
+  @Field(() => Int) total!: number;
+}
+
+@ObjectType()
 export class JobDetailType extends JobType {
   @Field() description!: string;
   @Field({ nullable: true }) experience?: string;

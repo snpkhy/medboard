@@ -1,0 +1,14 @@
+import { Field, InputType } from '@nestjs/graphql';
+import { Type } from 'class-transformer';
+import { IsBase64, IsDate, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+
+@InputType()
+export class AddCertificateInput {
+  @Field() @IsString() @IsNotEmpty() @MaxLength(200) title!: string;
+  @Field({ nullable: true }) @IsOptional() @IsString() @MaxLength(200) issuer?: string;
+  @Field(() => Date, { nullable: true }) @IsOptional() @Type(() => Date) @IsDate() issuedAt?: Date;
+  @Field(() => Date, { nullable: true }) @IsOptional() @Type(() => Date) @IsDate() expiresAt?: Date;
+  @Field() @IsString() @IsNotEmpty() @MaxLength(255) fileName!: string;
+  @Field() @IsString() @IsNotEmpty() @MaxLength(100) mimeType!: string;
+  @Field() @IsBase64() @IsNotEmpty() fileBase64!: string;
+}

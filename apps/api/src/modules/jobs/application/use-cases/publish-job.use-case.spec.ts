@@ -14,6 +14,7 @@ describe('PublishJobUseCase', () => {
     jobs = {
       findById: jest.fn(),
       search: jest.fn(),
+      count: jest.fn(),
       save: jest.fn().mockResolvedValue(undefined),
       delete: jest.fn(),
     };

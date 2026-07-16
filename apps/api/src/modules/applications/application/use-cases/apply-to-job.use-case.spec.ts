@@ -33,7 +33,7 @@ describe('ApplyToJobUseCase', () => {
       findByJobId: jest.fn(),
       save: jest.fn().mockResolvedValue(undefined),
     };
-    jobs = { findById: jest.fn(), search: jest.fn(), save: jest.fn(), delete: jest.fn() };
+    jobs = { findById: jest.fn(), search: jest.fn(), count: jest.fn(), save: jest.fn(), delete: jest.fn() };
     useCase = new ApplyToJobUseCase(applications, jobs);
   });
 

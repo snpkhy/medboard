@@ -71,6 +71,44 @@ export class Job extends AggregateRoot<string> {
     return new Job(id, props);
   }
 
+  updateDetails(args: {
+    title: string;
+    description: string;
+    summary?: string;
+    specialization: string;
+    employmentType: EmploymentType;
+    shift?: Shift;
+    experience?: string;
+    salary?: SalaryRange;
+    salaryPeriod?: SalaryPeriod;
+    requirements?: string[];
+    benefits?: string[];
+    city?: string;
+    country?: string;
+    remote?: boolean;
+    urgent?: boolean;
+  }): void {
+    if (this.props.status === JobStatus.ARCHIVED || this.props.status === JobStatus.CLOSED) {
+      throw new DomainException(`Cannot edit a job in status ${this.props.status}`);
+    }
+    this.props.title = args.title;
+    this.props.description = args.description;
+    this.props.summary = args.summary;
+    this.props.specialization = args.specialization;
+    this.props.employmentType = args.employmentType;
+    this.props.shift = args.shift;
+    this.props.experience = args.experience;
+    this.props.salary = args.salary;
+    this.props.salaryPeriod = args.salaryPeriod ?? this.props.salaryPeriod;
+    this.props.requirements = args.requirements ?? [];
+    this.props.benefits = args.benefits ?? [];
+    this.props.city = args.city;
+    this.props.country = args.country;
+    this.props.remote = args.remote ?? false;
+    this.props.urgent = args.urgent ?? false;
+    this.props.updatedAt = new Date();
+  }
+
   publish(): void {
     if (this.props.status === JobStatus.PUBLISHED) return;
     if (this.props.status === JobStatus.ARCHIVED) {

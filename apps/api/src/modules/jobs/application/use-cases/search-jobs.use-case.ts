@@ -12,16 +12,25 @@ import {
 } from '../ports/employer-directory.reader';
 import { JobSummaryReadModel, toJobSummary, withEmployerNames } from '../read-models/job.read-model';
 
+export interface JobSearchResult {
+  items: JobSummaryReadModel[];
+  total: number;
+}
+
 @Injectable()
-export class SearchJobsUseCase implements UseCase<JobSearchCriteria, JobSummaryReadModel[]> {
+export class SearchJobsUseCase implements UseCase<JobSearchCriteria, JobSearchResult> {
   constructor(
     @Inject(JOB_REPOSITORY) private readonly jobs: JobRepository,
     @Inject(EMPLOYER_DIRECTORY_READER) private readonly employers: EmployerDirectoryReader,
   ) {}
 
-  async execute(criteria: JobSearchCriteria): Promise<JobSummaryReadModel[]> {
-    const list = await this.jobs.search({ ...criteria, publishedOnly: true });
+  async execute(criteria: JobSearchCriteria): Promise<JobSearchResult> {
+    const published = { ...criteria, publishedOnly: true };
+    const [list, total] = await Promise.all([
+      this.jobs.search(published),
+      this.jobs.count(published),
+    ]);
     const names = await this.employers.getCompanyNames(list.map((job) => job.employerId));
-    return withEmployerNames(list.map(toJobSummary), names);
+    return { items: withEmployerNames(list.map(toJobSummary), names), total };
   }
 }
