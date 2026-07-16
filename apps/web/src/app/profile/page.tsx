@@ -2,6 +2,7 @@ import { Alert, Box, Container, Typography } from '@mui/material';
 import { redirect } from 'next/navigation';
 
 import { AppHeader } from '../../components/layout/AppHeader';
+import { CertificatesSection } from '../../components/profile/CertificatesSection';
 import { getMe } from '../../lib/api/users';
 import { createServerGqlClient } from '../../lib/graphql/server';
 
@@ -38,6 +39,10 @@ export default async function ProfilePage() {
           )}
 
           <ProfileForm user={user} />
+
+          {user.role === 'DOCTOR' && user.doctorProfile && (
+            <CertificatesSection certificates={user.doctorProfile.certificates ?? []} />
+          )}
         </Container>
       </>
     );
