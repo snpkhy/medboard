@@ -6,7 +6,8 @@ import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import MedicalServicesOutlinedIcon from '@mui/icons-material/MedicalServicesOutlined';
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
 import { Alert, Box, Checkbox, FormHelperText, Typography } from '@mui/material';
-import React from 'react';
+import Link from 'next/link';
+import React, { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { useSignUp } from '../../application/auth/useSignUp';
@@ -16,11 +17,15 @@ import CheckEmailNotice from './CheckEmailNotice';
 import { AuthPasswordField, AuthSubmitButton, AuthTextField } from './fields';
 import { RoleCards } from './RoleCards';
 
+// Draft of the non-sensitive fields survives navigation/reload (password never stored).
+const DRAFT_KEY = 'medboard-signup-draft';
+
 export default function SignUpForm() {
   const {
     control,
     handleSubmit,
     watch,
+    reset,
     formState: { errors },
   } = useForm<SignUpCredentials>({
     resolver: zodResolver(signUpCredentialsSchema),
@@ -33,6 +38,35 @@ export default function SignUpForm() {
       agree: false,
     },
   });
+
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw) as Partial<SignUpCredentials>;
+      reset({
+        role: draft.role === 'EMPLOYER' ? 'EMPLOYER' : 'DOCTOR',
+        fullName: draft.fullName ?? '',
+        detail: draft.detail ?? '',
+        email: draft.email ?? '',
+        password: '',
+        agree: false,
+      });
+    } catch {
+      // Corrupt draft — start clean.
+    }
+  }, [reset]);
+
+  useEffect(() => {
+    const subscription = watch(({ role, fullName, detail, email }) => {
+      try {
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ role, fullName, detail, email }));
+      } catch {
+        // Storage unavailable (private mode quota etc.) — draft just won't persist.
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [watch]);
   const {
     submit,
     isSubmitting,
@@ -47,6 +81,16 @@ export default function SignUpForm() {
 
   const role = watch('role');
   const isClinic = role === 'EMPLOYER';
+
+  useEffect(() => {
+    if (pendingEmail) {
+      try {
+        sessionStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // Nothing to clean if storage is unavailable.
+      }
+    }
+  }, [pendingEmail]);
 
   if (pendingEmail) {
     return (
@@ -165,11 +209,35 @@ export default function SignUpForm() {
               />
               <Typography sx={{ fontSize: '13px', fontWeight: 600, color: 'text.secondary' }}>
                 I agree to the{' '}
-                <Box component="b" sx={{ color: 'primary.dark' }}>
+                <Box
+                  component={Link}
+                  href="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                  sx={{
+                    color: 'primary.dark',
+                    fontWeight: 700,
+                    textDecoration: 'none',
+                    '&:hover': { textDecoration: 'underline' },
+                  }}
+                >
                   Terms
                 </Box>{' '}
                 and{' '}
-                <Box component="b" sx={{ color: 'primary.dark' }}>
+                <Box
+                  component={Link}
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                  sx={{
+                    color: 'primary.dark',
+                    fontWeight: 700,
+                    textDecoration: 'none',
+                    '&:hover': { textDecoration: 'underline' },
+                  }}
+                >
                   Privacy Policy
                 </Box>
                 .

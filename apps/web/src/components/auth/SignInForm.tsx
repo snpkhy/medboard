@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import { Alert, Box, Checkbox, FormControlLabel, Typography } from '@mui/material';
+import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
@@ -31,6 +32,8 @@ export default function SignInForm() {
     const notice = new URLSearchParams(window.location.search).get('notice');
     if (notice === 'confirm-signin') {
       setInfoMessage('Your email is confirmed — sign in to continue.');
+    } else if (notice === 'password-updated') {
+      setInfoMessage('Your password has been updated — sign in with your new password.');
     }
   }, []);
 
@@ -113,6 +116,21 @@ export default function SignInForm() {
           )}
         />
 
+        <Typography
+          component={Link}
+          href="/forgot-password"
+          sx={{
+            fontSize: '13px',
+            fontWeight: 700,
+            color: 'primary.main',
+            textDecoration: 'none',
+            '&:hover': {
+              textDecoration: 'underline',
+            },
+          }}
+        >
+          Forgot password?
+        </Typography>
       </Box>
 
       <AuthSubmitButton label="Sign in" busyLabel="Signing in..." isSubmitting={isSubmitting} />

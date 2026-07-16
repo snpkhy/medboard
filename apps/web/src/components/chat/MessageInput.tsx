@@ -43,6 +43,7 @@ export function MessageInput({ onSend, disabled }: MessageInputProps) {
       />
       <IconButton
         color="primary"
+        aria-label="Send message"
         onClick={() => void submit()}
         disabled={disabled || !value.trim()}
         sx={{ width: 42, height: 42 }}

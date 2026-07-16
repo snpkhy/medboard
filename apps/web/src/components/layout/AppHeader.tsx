@@ -2,14 +2,20 @@
 
 import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
 import ExitToAppRoundedIcon from '@mui/icons-material/ExitToAppRounded';
+import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
 import {
   AppBar,
   Avatar,
+  Badge,
   Box,
   Button,
   Container,
+  Drawer,
   IconButton,
+  List,
+  ListItemButton,
+  ListItemText,
   Menu,
   MenuItem,
   Toolbar,
@@ -21,6 +27,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 
 import { useAuth } from '../../application/auth/useAuth';
+import { useUnreadCount } from '../../application/chats/useUnreadCount';
 import { Logo } from '../ui/Logo';
 
 export function AppHeader() {
@@ -28,6 +35,22 @@ export function AppHeader() {
   const router = useRouter();
   const { user, role, firstName, lastName, isAuthenticated, loading, logout } = useAuth();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const unreadCount = useUnreadCount(isAuthenticated && !loading);
+
+  const navLabel = (item: { label: string; href: string }) =>
+    item.href === '/messages' && unreadCount > 0 ? (
+      <Badge
+        badgeContent={unreadCount}
+        max={99}
+        color="primary"
+        sx={{ '& .MuiBadge-badge': { right: -14, top: '50%' } }}
+      >
+        {item.label}
+      </Badge>
+    ) : (
+      item.label
+    );
 
   const isActive = (href: string) => {
     if (href === '/jobs') return pathname.startsWith('/jobs') && pathname !== '/jobs/new';
@@ -54,6 +77,7 @@ export function AppHeader() {
 
   if (isAuthenticated && !loading) {
     if (role === 'DOCTOR') {
+      navItems.push({ label: 'Saved', href: '/saved' });
       navItems.push({ label: 'My applications', href: '/applications' });
     } else if (role === 'EMPLOYER') {
       navItems.push({ label: 'Dashboard', href: '/dashboard' });
@@ -87,7 +111,14 @@ export function AppHeader() {
       }}
     >
       <Container maxWidth="xl" disableGutters sx={{ px: { xs: 2, md: 3.5 } }}>
-        <Toolbar disableGutters sx={{ height: 70, gap: { xs: 2, md: 3.25 } }}>
+        <Toolbar disableGutters sx={{ height: 70, gap: { xs: 1.25, md: 3.25 } }}>
+          <IconButton
+            aria-label="Open navigation menu"
+            onClick={() => setDrawerOpen(true)}
+            sx={{ display: { xs: 'inline-flex', md: 'none' }, mr: -0.5 }}
+          >
+            <MenuRoundedIcon />
+          </IconButton>
           <Logo size={26} />
 
           <Box
@@ -122,7 +153,7 @@ export function AppHeader() {
                     },
                   }}
                 >
-                  {n.label}
+                  {navLabel(n)}
                 </Box>
               );
             })}
@@ -216,17 +247,20 @@ export function AppHeader() {
                   </Menu>
                 </Box>
               ) : (
-                <Stack direction="row" spacing={1.5} alignItems="center">
+                <Stack direction="row" spacing={{ xs: 1, sm: 1.5 }} alignItems="center">
+                  {/* On phones the drawer carries "Sign in" — one CTA is all that fits. */}
                   <Button
                     component={Link}
                     href="/login"
                     variant="outlined"
                     sx={{
+                      display: { xs: 'none', sm: 'inline-flex' },
                       borderRadius: 999,
-                      px: 3,
+                      px: { xs: 2, md: 3 },
                       py: 0.75,
                       fontWeight: 650,
                       fontSize: '0.875rem',
+                      whiteSpace: 'nowrap',
                     }}
                   >
                     Sign in
@@ -237,10 +271,11 @@ export function AppHeader() {
                     variant="contained"
                     sx={{
                       borderRadius: 999,
-                      px: 3,
+                      px: { xs: 2, md: 3 },
                       py: 0.75,
                       fontWeight: 650,
                       fontSize: '0.875rem',
+                      whiteSpace: 'nowrap',
                       boxShadow: 'none',
                     }}
                   >
@@ -252,6 +287,63 @@ export function AppHeader() {
           )}
         </Toolbar>
       </Container>
+
+      <Drawer
+        anchor="left"
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        PaperProps={{ sx: { width: 260, pt: 1 } }}
+      >
+        <Box sx={{ px: 2.5, py: 1.5 }}>
+          <Logo size={24} />
+        </Box>
+        <List component="nav">
+          {navItems.map((n) => (
+            <ListItemButton
+              key={n.href}
+              component={Link}
+              href={n.href}
+              selected={isActive(n.href)}
+              onClick={() => setDrawerOpen(false)}
+            >
+              <ListItemText
+                primary={navLabel(n)}
+                primaryTypographyProps={{ fontWeight: 650 }}
+              />
+            </ListItemButton>
+          ))}
+          {isAuthenticated && !loading && (
+            <ListItemButton
+              component={Link}
+              href="/profile"
+              selected={pathname === '/profile'}
+              onClick={() => setDrawerOpen(false)}
+            >
+              <ListItemText primary="Profile" primaryTypographyProps={{ fontWeight: 650 }} />
+            </ListItemButton>
+          )}
+          {!isAuthenticated && !loading && (
+            <>
+              <ListItemButton
+                component={Link}
+                href="/login"
+                selected={pathname === '/login'}
+                onClick={() => setDrawerOpen(false)}
+              >
+                <ListItemText primary="Sign in" primaryTypographyProps={{ fontWeight: 650 }} />
+              </ListItemButton>
+              <ListItemButton
+                component={Link}
+                href="/register"
+                selected={pathname === '/register'}
+                onClick={() => setDrawerOpen(false)}
+              >
+                <ListItemText primary="Sign up" primaryTypographyProps={{ fontWeight: 650 }} />
+              </ListItemButton>
+            </>
+          )}
+        </List>
+      </Drawer>
     </AppBar>
   );
 }

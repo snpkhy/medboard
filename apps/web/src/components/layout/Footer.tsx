@@ -1,6 +1,13 @@
 import { Box, Container, Typography } from '@mui/material';
+import Link from 'next/link';
 
 import { Logo } from '../ui/Logo';
+
+const footerLinks = [
+  { label: 'Privacy', href: '/privacy' },
+  { label: 'Terms', href: '/terms' },
+  { label: 'Trust & safety', href: '/terms#trust' },
+] as const;
 
 export function Footer() {
   return (
@@ -40,15 +47,22 @@ export function Footer() {
             fontWeight: 600,
           }}
         >
-          <Typography component="span" sx={{ fontSize: 'inherit', fontWeight: 'inherit', cursor: 'pointer' }}>
-            Privacy
-          </Typography>
-          <Typography component="span" sx={{ fontSize: 'inherit', fontWeight: 'inherit', cursor: 'pointer' }}>
-            Terms
-          </Typography>
-          <Typography component="span" sx={{ fontSize: 'inherit', fontWeight: 'inherit', cursor: 'pointer' }}>
-            Trust &amp; safety
-          </Typography>
+          {footerLinks.map(({ label, href }) => (
+            <Typography
+              key={href}
+              component={Link}
+              href={href}
+              sx={{
+                fontSize: 'inherit',
+                fontWeight: 'inherit',
+                color: 'inherit',
+                textDecoration: 'none',
+                '&:hover': { color: 'text.primary' },
+              }}
+            >
+              {label}
+            </Typography>
+          ))}
         </Box>
       </Container>
     </Box>

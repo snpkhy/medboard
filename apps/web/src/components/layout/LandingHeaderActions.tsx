@@ -28,7 +28,7 @@ export function LandingHeaderActions() {
           href={appHome}
           variant="contained"
           size="small"
-          sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+          sx={{ display: { xs: 'none', sm: 'inline-flex' }, whiteSpace: 'nowrap' }}
         >
           Go to app
         </Button>
@@ -62,6 +62,7 @@ export function LandingHeaderActions() {
         sx={{
           borderColor: '#E2E8F0',
           color: 'text.primary',
+          whiteSpace: 'nowrap',
           '&:hover': { borderColor: '#A0AEC0', bgcolor: '#F6F8FB' },
         }}
       >

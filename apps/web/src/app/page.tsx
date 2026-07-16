@@ -15,21 +15,14 @@ import {
 } from '@mui/material';
 import Link from 'next/link';
 
+import { SPECIALIZATIONS } from '@medboard/shared-types';
+
 import { Footer } from '../components/layout/Footer';
 import { LandingHeaderActions } from '../components/layout/LandingHeaderActions';
 import { Logo } from '../components/ui/Logo';
 import { Monogram } from '../components/ui/Monogram';
 
-const SPECIALTIES = [
-  'Registered Nurse',
-  'Emergency Medicine',
-  'Anesthesiology',
-  'Pediatrics',
-  'Family Medicine',
-  'Radiology',
-  'Surgical Tech',
-  'ICU / Critical Care',
-];
+const SPECIALTIES = SPECIALIZATIONS.slice(0, 8);
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
@@ -592,7 +585,11 @@ export default function HomePage() {
         </Box>
 
         <Box
+          component={Link}
+          href="/register"
           sx={{
+            textDecoration: 'none',
+            color: 'inherit',
             borderRadius: '26px',
             p: 4,
             border: '1px solid #E2E8F0',
@@ -700,7 +697,7 @@ export default function HomePage() {
             <Box
               key={s}
               component={Link}
-              href={`/jobs?specialization=${encodeURIComponent(s)}`}
+              href={`/jobs?specializations=${encodeURIComponent(s)}`}
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -756,10 +753,12 @@ export default function HomePage() {
               height: 280,
               borderRadius: '50%',
               background: 'rgba(255,255,255,0.06)',
+              // Decorative only — must never swallow clicks on the CTA buttons under it.
+              pointerEvents: 'none',
             },
           }}
         >
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, position: 'relative', zIndex: 1 }}>
             <Typography
               variant="h2"
               sx={{ fontSize: 28, color: '#fff' }}
@@ -770,7 +769,7 @@ export default function HomePage() {
               Join thousands of clinicians and clinics already hiring on Medboard.
             </Typography>
           </Box>
-          <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+          <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', position: 'relative', zIndex: 1 }}>
             <Button
               component={Link}
               href="/jobs"
@@ -788,12 +787,16 @@ export default function HomePage() {
               component={Link}
               href="/register"
               size="large"
+              endIcon={<ArrowForwardRoundedIcon />}
               sx={{
-                bgcolor: 'rgba(255,255,255,0.14)',
+                bgcolor: 'rgba(255,255,255,0.18)',
                 color: '#fff',
-                border: '1px solid rgba(255,255,255,0.25)',
+                border: '1.5px solid rgba(255,255,255,0.7)',
                 fontWeight: 700,
-                '&:hover': { bgcolor: 'rgba(255,255,255,0.22)' },
+                '&:hover': {
+                  bgcolor: 'rgba(255,255,255,0.28)',
+                  borderColor: '#fff',
+                },
               }}
             >
               Hire staff
