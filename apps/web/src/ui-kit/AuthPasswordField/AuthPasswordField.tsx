@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import type { Control, FieldValues, Path } from 'react-hook-form';
 import { Controller } from 'react-hook-form';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { Field, FieldError, FieldLabel, FieldStack, StartAdornment } from '../AuthTextField/styled';
 
 import { LockIcon, VisibilityToggle } from './styled';
@@ -23,17 +24,19 @@ interface AuthPasswordFieldProps<T extends FieldValues> {
 export function AuthPasswordField<T extends FieldValues>({
   control,
   name,
-  label = 'Password',
+  label,
   placeholder = '********',
   autoComplete,
   errorMessage,
 }: AuthPasswordFieldProps<T>) {
+  const { t } = useI18n();
   const [showPassword, setShowPassword] = useState(false);
+  const fieldLabel = label ?? t('auth.passwordLabel');
 
   return (
     <FieldStack>
       <FieldLabel component="label" htmlFor={name}>
-        {label}
+        {fieldLabel}
       </FieldLabel>
       <Controller
         name={name}
@@ -58,7 +61,7 @@ export function AuthPasswordField<T extends FieldValues>({
                   <VisibilityToggle
                     onClick={() => setShowPassword((value) => !value)}
                     edge="end"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                   >
                     {showPassword ? (
                       <VisibilityOffOutlinedIcon fontSize="small" />

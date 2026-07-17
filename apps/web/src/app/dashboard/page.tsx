@@ -25,6 +25,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 
 import { type JobDetail } from '@medboard/shared-types';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { type JobApplicationRow, fetchJobApplications, updateApplicationStatus } from '../../lib/api/applications';
 import { startConversation } from '../../lib/api/chats';
 import { fetchMyJobs, publishJob, closeJob } from '../../lib/api/jobs';
@@ -106,6 +107,7 @@ function StatCard({ icon, label, value, tint }: StatCardProps) {
 }
 
 function EmployerDashboardContent() {
+  const { t } = useI18n();
   const router = useRouter();
   const { toast } = useToast();
   const [jobs, setJobs] = useState<JobDetail[]>([]);
@@ -128,7 +130,7 @@ function EmployerDashboardContent() {
       }
     } catch (err) {
       console.error('Failed to load my jobs:', err);
-      setJobsError(getErrorMessage(err, 'Failed to load your jobs. Please check your connection and try again.'));
+      setJobsError(getErrorMessage(err, t('dashboard.loadJobsFailed')));
     } finally {
       setLoadingJobs(false);
     }
@@ -149,24 +151,24 @@ function EmployerDashboardContent() {
         setApplications(data);
       } catch (err) {
         console.error('Failed to load applications:', err);
-        setAppsError(getErrorMessage(err, 'Failed to load applications for this job.'));
+        setAppsError(getErrorMessage(err, t('dashboard.loadAppsFailed')));
       } finally {
         setLoadingApps(false);
       }
     };
 
     loadApps();
-  }, [selectedJobId]);
+  }, [selectedJobId, t]);
 
   const handlePublishJob = async (id: string) => {
     try {
       setActionLoading(`publish-${id}`);
       await publishJob(id);
       await loadJobs();
-      toast('Job published — it is now visible to candidates.', 'success');
+      toast(t('dashboard.jobPublished'), 'success');
     } catch (err) {
       console.error(err);
-      toast(getErrorMessage(err, 'Failed to publish the job.'), 'error');
+      toast(getErrorMessage(err, t('dashboard.publishFailed')), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -177,10 +179,10 @@ function EmployerDashboardContent() {
       setActionLoading(`close-${id}`);
       await closeJob(id);
       await loadJobs();
-      toast('Job closed — it no longer accepts applications.', 'success');
+      toast(t('dashboard.jobClosed'), 'success');
     } catch (err) {
       console.error(err);
-      toast(getErrorMessage(err, 'Failed to close the job.'), 'error');
+      toast(getErrorMessage(err, t('dashboard.closeFailed')), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -194,10 +196,10 @@ function EmployerDashboardContent() {
         const data = await fetchJobApplications(selectedJobId);
         setApplications(data);
       }
-      toast('Application status updated.', 'success');
+      toast(t('dashboard.statusUpdated'), 'success');
     } catch (err) {
       console.error(err);
-      toast(getErrorMessage(err, 'Failed to update the application status.'), 'error');
+      toast(getErrorMessage(err, t('dashboard.statusUpdateFailed')), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -210,7 +212,7 @@ function EmployerDashboardContent() {
       router.push(`/messages/${conversationId}`);
     } catch (err) {
       console.error('Failed to open conversation:', err);
-      toast(getErrorMessage(err, 'Failed to open the conversation.'), 'error');
+      toast(getErrorMessage(err, t('dashboard.openChatFailed')), 'error');
       setActionLoading(null);
     }
   };
@@ -239,10 +241,10 @@ function EmployerDashboardContent() {
           >
             <Box>
               <PageTitle variant="h4" fontWeight={850}>
-                Employer dashboard
+                {t('dashboard.title')}
               </PageTitle>
               <Typography variant="body1" color="text.secondary">
-                Manage your job postings and review candidate applications.
+                {t('dashboard.intro')}
               </Typography>
             </Box>
             <PostJobButton
@@ -252,7 +254,7 @@ function EmployerDashboardContent() {
               color="primary"
               startIcon={<AddIcon />}
             >
-              Post a job
+              {t('nav.postJob')}
             </PostJobButton>
           </PageHeaderStack>
 
@@ -267,7 +269,7 @@ function EmployerDashboardContent() {
               severity="error"
               action={
                 <Button color="inherit" size="small" onClick={loadJobs}>
-                  Retry
+                  {t('common.retry')}
                 </Button>
               }
             >
@@ -276,9 +278,9 @@ function EmployerDashboardContent() {
           ) : jobs.length === 0 ? (
             <EmptyState
               icon={<WorkOutlineIcon />}
-              title="You haven't posted any jobs yet"
-              description="Create your first job posting and start receiving applications."
-              actionLabel="Post a job"
+              title={t('dashboard.emptyTitle')}
+              description={t('dashboard.emptyDesc')}
+              actionLabel={t('nav.postJob')}
               actionHref="/jobs/new"
             />
           ) : (
@@ -288,7 +290,7 @@ function EmployerDashboardContent() {
                 <Grid item xs={12} sm={4}>
                   <StatCard
                     icon={<WorkOutlineIcon />}
-                    label="Total jobs"
+                    label={t('dashboard.totalJobs')}
                     value={stats.total}
                     tint="#2B4C7E"
                   />
@@ -296,7 +298,7 @@ function EmployerDashboardContent() {
                 <Grid item xs={12} sm={4}>
                   <StatCard
                     icon={<PublicIcon />}
-                    label="Published"
+                    label={t('dashboard.published')}
                     value={stats.published}
                     tint="#2E7D5B"
                   />
@@ -304,7 +306,7 @@ function EmployerDashboardContent() {
                 <Grid item xs={12} sm={4}>
                   <StatCard
                     icon={<DraftsOutlinedIcon />}
-                    label="Drafts"
+                    label={t('dashboard.drafts')}
                     value={stats.drafts}
                     tint="#B58105"
                   />
@@ -315,7 +317,7 @@ function EmployerDashboardContent() {
 
                 <Grid item xs={12} md={5}>
                   <ColumnTitle variant="h6" fontWeight={750}>
-                    Your jobs ({jobs.length})
+                    {t('dashboard.yourJobs', { count: jobs.length })}
                   </ColumnTitle>
                   <Stack spacing={2}>
                     {jobs.map((job) => {
@@ -360,14 +362,16 @@ function EmployerDashboardContent() {
                               variant="body2"
                               color="text.secondary"
                             >
-                              {job.summary || 'No summary provided.'}
+                              {job.summary || t('dashboard.noSummary')}
                             </JobSummaryText>
 
                             <JobCardDivider />
 
                             <Stack direction="row" justifyContent="space-between" alignItems="center">
                               <Typography variant="caption" color="text.secondary" fontWeight={650}>
-                                Created {new Date(job.createdAt).toLocaleDateString('en-US')}
+                                {t('dashboard.created', {
+                                  date: new Date(job.createdAt).toLocaleDateString('en-US'),
+                                })}
                               </Typography>
 
                               <Stack direction="row" spacing={1}>
@@ -379,7 +383,7 @@ function EmployerDashboardContent() {
                                   onClick={(e: React.MouseEvent) => e.stopPropagation()}
                                   startIcon={<EditOutlinedIcon />}
                                 >
-                                  Edit
+                                  {t('common.edit')}
                                 </PillActionButton>
                                 {job.status === 'DRAFT' && (
                                   <PillActionButton
@@ -399,7 +403,7 @@ function EmployerDashboardContent() {
                                       )
                                     }
                                   >
-                                    Publish
+                                    {t('dashboard.publish')}
                                   </PillActionButton>
                                 )}
                                 {job.status === 'PUBLISHED' && (
@@ -420,7 +424,7 @@ function EmployerDashboardContent() {
                                       )
                                     }
                                   >
-                                    Close
+                                    {t('dashboard.close')}
                                   </PillActionButton>
                                 )}
                               </Stack>
@@ -441,7 +445,7 @@ function EmployerDashboardContent() {
                         justifyContent="space-between"
                       >
                         <SelectedJobTitle variant="h6" fontWeight={750}>
-                          Applicants for &ldquo;{selectedJob.title}&rdquo;
+                          {t('dashboard.applicantsFor', { title: selectedJob.title })}
                         </SelectedJobTitle>
                         <CountChip
                           icon={<CountChipIcon />}
@@ -463,11 +467,11 @@ function EmployerDashboardContent() {
                         <EmptyState
                           size="compact"
                           icon={<PeopleAltOutlinedIcon />}
-                          title="No applications yet"
+                          title={t('dashboard.noApplicationsTitle')}
                           description={
                             selectedJob.status === 'DRAFT'
-                              ? 'Publish this job to start receiving applications.'
-                              : 'Applications will appear here as candidates apply.'
+                              ? t('dashboard.publishToReceive')
+                              : t('dashboard.willAppear')
                           }
                         />
                       ) : (
@@ -506,8 +510,8 @@ function EmployerDashboardContent() {
                                             color="text.secondary"
                                             fontWeight={600}
                                           >
-                                            {profile.specialization || 'Doctor'} •{' '}
-                                            {profile.yearsOfExp || 0} yrs experience
+                                            {profile.specialization || t('common.doctor')} •{' '}
+                                            {t('dashboard.yrsExperience', { count: profile.yearsOfExp || 0 })}
                                           </Typography>
                                         </Box>
                                       </Stack>
@@ -533,7 +537,7 @@ function EmployerDashboardContent() {
                                         fontWeight={700}
                                         display="block"
                                       >
-                                        About
+                                        {t('dashboard.about')}
                                       </SectionCaption>
                                       <Typography variant="body2" color="text.primary">
                                         {profile.bio}
@@ -549,7 +553,7 @@ function EmployerDashboardContent() {
                                         fontWeight={700}
                                         display="block"
                                       >
-                                        Cover letter
+                                        {t('dashboard.coverLetter')}
                                       </SectionCaption>
                                       <ItalicText
                                         variant="body2"
@@ -567,7 +571,7 @@ function EmployerDashboardContent() {
                                         color="text.secondary"
                                         fontWeight={600}
                                       >
-                                        Location: {profile.city}
+                                        {t('dashboard.locationLabel')}: {profile.city}
                                         {profile.country ? `, ${profile.country}` : ''}
                                       </Typography>
                                     )}
@@ -576,7 +580,9 @@ function EmployerDashboardContent() {
                                       color="text.secondary"
                                       fontWeight={600}
                                     >
-                                      Applied {new Date(app.createdAt).toLocaleDateString('en-US')}
+                                      {t('dashboard.applied', {
+                                        date: new Date(app.createdAt).toLocaleDateString('en-US'),
+                                      })}
                                     </Typography>
                                   </MetaRow>
 
@@ -599,7 +605,7 @@ function EmployerDashboardContent() {
                                         fontWeight={700}
                                         color="text.secondary"
                                       >
-                                        Status:
+                                        {t('dashboard.status')}
                                       </Typography>
                                       <FormControl
                                         size="small"
@@ -612,15 +618,15 @@ function EmployerDashboardContent() {
                                         >
 
                                           <MenuItem value="SUBMITTED" disabled>
-                                            Submitted
+                                            {t('dashboard.statusSubmitted')}
                                           </MenuItem>
-                                          <MenuItem value="REVIEWING">Reviewing</MenuItem>
-                                          <MenuItem value="INTERVIEW">Interview</MenuItem>
-                                          <MenuItem value="OFFER">Offer</MenuItem>
-                                          <MenuItem value="REJECTED">Rejected</MenuItem>
+                                          <MenuItem value="REVIEWING">{t('dashboard.statusReviewing')}</MenuItem>
+                                          <MenuItem value="INTERVIEW">{t('dashboard.statusInterview')}</MenuItem>
+                                          <MenuItem value="OFFER">{t('dashboard.statusOffer')}</MenuItem>
+                                          <MenuItem value="REJECTED">{t('dashboard.statusRejected')}</MenuItem>
                                           {app.status === 'WITHDRAWN' && (
                                             <MenuItem value="WITHDRAWN" disabled>
-                                              Withdrawn by doctor
+                                              {t('dashboard.statusWithdrawn')}
                                             </MenuItem>
                                           )}
                                         </StatusSelect>
@@ -640,7 +646,7 @@ function EmployerDashboardContent() {
                                         )
                                       }
                                     >
-                                      Message
+                                      {t('dashboard.message')}
                                     </MessageButton>
                                   </Stack>
                                 </ApplicantCardContent>
@@ -653,7 +659,7 @@ function EmployerDashboardContent() {
                   ) : (
                     <PlaceholderPaper variant="outlined">
                       <Typography variant="body1" color="text.secondary">
-                        Select a job on the left to see its applicants.
+                        {t('dashboard.selectJob')}
                       </Typography>
                     </PlaceholderPaper>
                   )}

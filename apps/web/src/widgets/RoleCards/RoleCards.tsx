@@ -3,6 +3,7 @@
 import React from 'react';
 
 import type { SignUpRole } from '../../domain/auth/credentials.schema';
+import { useI18n } from '../../i18n/I18nProvider';
 
 import {
   DoctorIcon,
@@ -15,35 +16,37 @@ import {
   SelectedCheckIcon,
 } from './styled';
 
-const ROLE_OPTIONS: {
-  role: SignUpRole;
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-}[] = [
-  {
-    role: 'DOCTOR',
-    title: "I'm a professional",
-    description: 'Find shifts & roles',
-    icon: <DoctorIcon />,
-  },
-  {
-    role: 'EMPLOYER',
-    title: "I'm hiring",
-    description: 'Clinic or hospital',
-    icon: <EmployerIcon />,
-  },
-];
-
 interface RoleCardsProps {
   value: SignUpRole;
   onChange: (role: SignUpRole) => void;
 }
 
 export function RoleCards({ value, onChange }: RoleCardsProps) {
+  const { t } = useI18n();
+
+  const roleOptions: {
+    role: SignUpRole;
+    title: string;
+    description: string;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      role: 'DOCTOR',
+      title: t('auth.roleDoctorTitle'),
+      description: t('auth.roleDoctorDesc'),
+      icon: <DoctorIcon />,
+    },
+    {
+      role: 'EMPLOYER',
+      title: t('auth.roleEmployerTitle'),
+      description: t('auth.roleEmployerDesc'),
+      icon: <EmployerIcon />,
+    },
+  ];
+
   return (
     <Root>
-      {ROLE_OPTIONS.map((option) => {
+      {roleOptions.map((option) => {
         const selected = option.role === value;
         return (
           <RoleCardButton

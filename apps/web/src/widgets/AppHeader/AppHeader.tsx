@@ -11,7 +11,10 @@ import React, { useState } from 'react';
 
 import { useAuth } from '../../application/auth/useAuth';
 import { useUnreadCount } from '../../application/chats/useUnreadCount';
+import { useI18n } from '../../i18n/I18nProvider';
+import { LanguageSwitcher } from '../../ui-kit/LanguageSwitcher';
 import { Logo } from '../../ui-kit/Logo';
+import { ThemeToggle } from '../../ui-kit/ThemeToggle';
 
 import {
   AccountAvatar,
@@ -38,6 +41,7 @@ export function AppHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, role, firstName, lastName, isAuthenticated, loading, logout } = useAuth();
+  const { t } = useI18n();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const unreadCount = useUnreadCount(isAuthenticated && !loading);
@@ -71,18 +75,18 @@ export function AppHeader() {
   };
 
   const navItems = [
-    { label: 'Jobs', href: '/jobs' },
+    { label: t('nav.jobs'), href: '/jobs' },
   ];
 
   if (isAuthenticated && !loading) {
     if (role === 'DOCTOR') {
-      navItems.push({ label: 'Saved', href: '/saved' });
-      navItems.push({ label: 'My applications', href: '/applications' });
+      navItems.push({ label: t('nav.saved'), href: '/saved' });
+      navItems.push({ label: t('nav.myApplications'), href: '/applications' });
     } else if (role === 'EMPLOYER') {
-      navItems.push({ label: 'Dashboard', href: '/dashboard' });
-      navItems.push({ label: 'Post a job', href: '/jobs/new' });
+      navItems.push({ label: t('nav.dashboard'), href: '/dashboard' });
+      navItems.push({ label: t('nav.postJob'), href: '/jobs/new' });
     }
-    navItems.push({ label: 'Messages', href: '/messages' });
+    navItems.push({ label: t('nav.messages'), href: '/messages' });
   }
 
   const getInitials = () => {
@@ -99,7 +103,7 @@ export function AppHeader() {
     <HeaderBar position="sticky" elevation={0}>
       <HeaderContainer maxWidth="xl" disableGutters>
         <HeaderToolbar disableGutters>
-          <BurgerButton aria-label="Open navigation menu" onClick={() => setDrawerOpen(true)}>
+          <BurgerButton aria-label={t('nav.openNav')} onClick={() => setDrawerOpen(true)}>
             <MenuRoundedIcon />
           </BurgerButton>
           <Logo size={26} />
@@ -122,6 +126,15 @@ export function AppHeader() {
 
           <Spacer />
 
+          <Stack
+            direction="row"
+            alignItems="center"
+            sx={{ display: { xs: 'none', sm: 'flex' }, mr: { sm: 0.5 } }}
+          >
+            <LanguageSwitcher size="small" />
+            <ThemeToggle size="small" />
+          </Stack>
+
           {!loading && (
             <>
               {isAuthenticated ? (
@@ -131,7 +144,7 @@ export function AppHeader() {
                   </AccountName>
                   <AvatarButton
                     onClick={handleOpenMenu}
-                    aria-label="Account menu"
+                    aria-label={t('nav.account')}
                     aria-haspopup="true"
                   >
                     <AccountAvatar>{getInitials()}</AccountAvatar>
@@ -150,32 +163,32 @@ export function AppHeader() {
                         {firstName ? `${firstName} ${lastName}` : 'User'}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        {role === 'DOCTOR' ? 'Doctor' : 'Employer'}
+                        {role === 'DOCTOR' ? t('common.doctor') : t('common.employer')}
                       </Typography>
                     </MenuHeader>
 
                     <AccountMenuItem onClick={() => router.push('/profile')}>
                       <PersonOutlineRoundedIcon />
-                      Profile
+                      {t('common.profile')}
                     </AccountMenuItem>
 
                     {role === 'EMPLOYER' && (
                       <AccountMenuItem onClick={() => router.push('/dashboard')}>
                         <DashboardRoundedIcon />
-                        Dashboard
+                        {t('nav.dashboard')}
                       </AccountMenuItem>
                     )}
 
                     {role === 'DOCTOR' && (
                       <AccountMenuItem onClick={() => router.push('/applications')}>
                         <DashboardRoundedIcon />
-                        My applications
+                        {t('nav.myApplications')}
                       </AccountMenuItem>
                     )}
 
                     <AccountMenuItem danger onClick={handleLogout}>
                       <ExitToAppRoundedIcon />
-                      Log out
+                      {t('common.logOut')}
                     </AccountMenuItem>
                   </AccountMenu>
                 </AccountBlock>
@@ -183,10 +196,10 @@ export function AppHeader() {
                 <Stack direction="row" spacing={{ xs: 1, sm: 1.5 }} alignItems="center">
                   {/* On phones the drawer carries "Sign in" — one CTA is all that fits. */}
                   <AuthButton hideOnXs component={Link} href="/login" variant="outlined">
-                    Sign in
+                    {t('common.signIn')}
                   </AuthButton>
                   <AuthButton component={Link} href="/register" variant="contained">
-                    Sign up
+                    {t('common.signUp')}
                   </AuthButton>
                 </Stack>
               )}
@@ -221,7 +234,7 @@ export function AppHeader() {
               selected={pathname === '/profile'}
               onClick={() => setDrawerOpen(false)}
             >
-              <ListItemText primary="Profile" primaryTypographyProps={{ fontWeight: 650 }} />
+              <ListItemText primary={t('common.profile')} primaryTypographyProps={{ fontWeight: 650 }} />
             </ListItemButton>
           )}
           {!isAuthenticated && !loading && (
@@ -232,7 +245,7 @@ export function AppHeader() {
                 selected={pathname === '/login'}
                 onClick={() => setDrawerOpen(false)}
               >
-                <ListItemText primary="Sign in" primaryTypographyProps={{ fontWeight: 650 }} />
+                <ListItemText primary={t('common.signIn')} primaryTypographyProps={{ fontWeight: 650 }} />
               </ListItemButton>
               <ListItemButton
                 component={Link}
@@ -240,11 +253,16 @@ export function AppHeader() {
                 selected={pathname === '/register'}
                 onClick={() => setDrawerOpen(false)}
               >
-                <ListItemText primary="Sign up" primaryTypographyProps={{ fontWeight: 650 }} />
+                <ListItemText primary={t('common.signUp')} primaryTypographyProps={{ fontWeight: 650 }} />
               </ListItemButton>
             </>
           )}
         </List>
+
+        <Stack direction="row" alignItems="center" justifyContent="center" spacing={1} sx={{ mt: 'auto', py: 1.5 }}>
+          <LanguageSwitcher />
+          <ThemeToggle />
+        </Stack>
       </NavDrawer>
     </HeaderBar>
   );

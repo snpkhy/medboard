@@ -18,6 +18,7 @@ import React, { useState } from 'react';
 
 import { SPECIALIZATIONS, type JobDetail } from '@medboard/shared-types';
 
+import { useI18n } from '../../i18n/I18nProvider';
 // TODO(fsd-migration): repoint to ../../ui-kit/DynamicListInput once it moves into ui-kit/.
 import { createJob, publishJob, updateJob } from '../../lib/api/jobs';
 import { getErrorMessage } from '../../lib/errors';
@@ -43,6 +44,7 @@ interface JobFormProps {
 }
 
 export function JobForm({ mode, initial }: JobFormProps) {
+  const { t } = useI18n();
   const router = useRouter();
 
   const [title, setTitle] = useState(initial?.title ?? '');
@@ -72,7 +74,7 @@ export function JobForm({ mode, initial }: JobFormProps) {
     if (submitting) return;
 
     if (!title.trim() || !specialization.trim() || !description.trim()) {
-      setError('Please fill in the required fields (Title, Specialization, Description).');
+      setError(t('jobForm.errRequired'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -80,17 +82,17 @@ export function JobForm({ mode, initial }: JobFormProps) {
     const min = salaryMin ? parseInt(salaryMin, 10) : undefined;
     const max = salaryMax ? parseInt(salaryMax, 10) : undefined;
     if ((min != null && min < 0) || (max != null && max < 0)) {
-      setError('Salary values cannot be negative.');
+      setError(t('jobForm.errNegative'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if ((min == null) !== (max == null)) {
-      setError('Please provide both minimum and maximum salary, or leave both empty.');
+      setError(t('jobForm.errBothSalary'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (min != null && max != null && min > max) {
-      setError('Minimum salary cannot exceed maximum salary.');
+      setError(t('jobForm.errMinMax'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -136,12 +138,7 @@ export function JobForm({ mode, initial }: JobFormProps) {
     } catch (err: unknown) {
       console.error(err);
       setError(
-        getErrorMessage(
-          err,
-          mode === 'edit'
-            ? 'Something went wrong while updating the job.'
-            : 'Something went wrong while creating the job.',
-        ),
+        getErrorMessage(err, mode === 'edit' ? t('jobForm.errUpdate') : t('jobForm.errCreate')),
       );
       window.scrollTo({ top: 0, behavior: 'smooth' });
       setSubmitting(false);
@@ -153,17 +150,15 @@ export function JobForm({ mode, initial }: JobFormProps) {
   return (
     <FormContainer maxWidth="lg">
       <BackButton onClick={() => router.push('/dashboard')} startIcon={<ArrowBackIcon />}>
-        Back to dashboard
+        {t('jobForm.backToDashboard')}
       </BackButton>
 
       <HeaderBox>
         <PageTitle variant="h4" fontWeight={850}>
-          {isEdit ? 'Edit job' : 'Create a job'}
+          {isEdit ? t('jobForm.editTitle') : t('jobForm.createTitle')}
         </PageTitle>
         <Typography variant="body1" color="text.secondary">
-          {isEdit
-            ? 'Update the details of your job posting.'
-            : 'Fill out the form to post a new job on MedBoard.'}
+          {isEdit ? t('jobForm.editSubtitle') : t('jobForm.createSubtitle')}
         </Typography>
       </HeaderBox>
 
@@ -172,14 +167,14 @@ export function JobForm({ mode, initial }: JobFormProps) {
       <FormCard variant="outlined">
         <FormCardContent>
           <SectionTitle variant="h6" fontWeight={750}>
-            Basic information
+            {t('jobForm.basicInfo')}
           </SectionTitle>
 
           <Grid container spacing={3}>
             <Grid item xs={12}>
               <TextField
-                label="Job title *"
-                placeholder="e.g. Cardiologist"
+                label={`${t('jobForm.jobTitle')} *`}
+                placeholder={t('jobForm.jobTitlePlaceholder')}
                 fullWidth
                 variant="outlined"
                 value={title}
@@ -189,10 +184,10 @@ export function JobForm({ mode, initial }: JobFormProps) {
 
             <Grid item xs={12} sm={6}>
               <FormControl fullWidth required>
-                <InputLabel>Specialization</InputLabel>
+                <InputLabel>{t('jobForm.specialization')}</InputLabel>
                 <Select
                   value={specialization}
-                  label="Specialization *"
+                  label={`${t('jobForm.specialization')} *`}
                   onChange={(e) => setSpecialization(e.target.value)}
                 >
                   {SPECIALIZATIONS.map((s) => (
@@ -206,25 +201,25 @@ export function JobForm({ mode, initial }: JobFormProps) {
 
             <Grid item xs={12} sm={6}>
               <FormControl fullWidth>
-                <InputLabel>Employment type</InputLabel>
+                <InputLabel>{t('jobForm.employmentType')}</InputLabel>
                 <Select
                   value={employmentType}
-                  label="Employment type"
+                  label={t('jobForm.employmentType')}
                   onChange={(e) => setEmploymentType(e.target.value)}
                 >
-                  <MenuItem value="FULL_TIME">Full-time</MenuItem>
-                  <MenuItem value="PART_TIME">Part-time</MenuItem>
-                  <MenuItem value="CONTRACT">Contract</MenuItem>
-                  <MenuItem value="LOCUM">Locum</MenuItem>
-                  <MenuItem value="INTERNSHIP">Internship</MenuItem>
+                  <MenuItem value="FULL_TIME">{t('jobForm.fullTime')}</MenuItem>
+                  <MenuItem value="PART_TIME">{t('jobForm.partTime')}</MenuItem>
+                  <MenuItem value="CONTRACT">{t('jobForm.contract')}</MenuItem>
+                  <MenuItem value="LOCUM">{t('jobForm.locum')}</MenuItem>
+                  <MenuItem value="INTERNSHIP">{t('jobForm.internship')}</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
 
             <Grid item xs={12} sm={6}>
               <TextField
-                label="Shift / work schedule"
-                placeholder="e.g. Day, 24-hour"
+                label={t('jobForm.shiftSchedule')}
+                placeholder={t('jobForm.shiftPlaceholder')}
                 fullWidth
                 variant="outlined"
                 value={shift}
@@ -234,8 +229,8 @@ export function JobForm({ mode, initial }: JobFormProps) {
 
             <Grid item xs={12} sm={6}>
               <TextField
-                label="Required experience"
-                placeholder="e.g. 2+ years"
+                label={t('jobForm.requiredExperience')}
+                placeholder={t('jobForm.experiencePlaceholder')}
                 fullWidth
                 variant="outlined"
                 value={experience}
@@ -245,8 +240,8 @@ export function JobForm({ mode, initial }: JobFormProps) {
 
             <Grid item xs={12}>
               <TextField
-                label="Short summary"
-                placeholder="A brief summary for the job preview..."
+                label={t('jobForm.shortSummary')}
+                placeholder={t('jobForm.summaryPlaceholder')}
                 fullWidth
                 variant="outlined"
                 multiline
@@ -258,8 +253,8 @@ export function JobForm({ mode, initial }: JobFormProps) {
 
             <Grid item xs={12}>
               <TextField
-                label="Detailed description *"
-                placeholder="Describe the responsibilities, conditions, and what you expect from the candidate..."
+                label={`${t('jobForm.detailedDescription')} *`}
+                placeholder={t('jobForm.descriptionPlaceholder')}
                 fullWidth
                 variant="outlined"
                 multiline
@@ -273,14 +268,14 @@ export function JobForm({ mode, initial }: JobFormProps) {
           <SectionDivider />
 
           <SectionTitle variant="h6" fontWeight={750}>
-            Location &amp; conditions
+            {t('jobForm.locationConditions')}
           </SectionTitle>
 
           <Grid container spacing={3}>
             <Grid item xs={12} sm={6}>
               <TextField
-                label="City"
-                placeholder="e.g. Boston"
+                label={t('jobForm.city')}
+                placeholder={t('jobForm.cityPlaceholder')}
                 fullWidth
                 variant="outlined"
                 value={city}
@@ -290,8 +285,8 @@ export function JobForm({ mode, initial }: JobFormProps) {
 
             <Grid item xs={12} sm={6}>
               <TextField
-                label="Country"
-                placeholder="e.g. United States"
+                label={t('jobForm.country')}
+                placeholder={t('jobForm.countryPlaceholder')}
                 fullWidth
                 variant="outlined"
                 value={country}
@@ -308,7 +303,7 @@ export function JobForm({ mode, initial }: JobFormProps) {
                     color="primary"
                   />
                 }
-                label="Remote work available"
+                label={t('jobForm.remoteAvailable')}
               />
             </Grid>
 
@@ -321,7 +316,7 @@ export function JobForm({ mode, initial }: JobFormProps) {
                     color="primary"
                   />
                 }
-                label="Urgent position"
+                label={t('jobForm.urgentPosition')}
               />
             </Grid>
           </Grid>
@@ -329,13 +324,13 @@ export function JobForm({ mode, initial }: JobFormProps) {
           <SectionDivider />
 
           <SectionTitle variant="h6" fontWeight={750}>
-            Compensation
+            {t('jobForm.compensation')}
           </SectionTitle>
 
           <Grid container spacing={3}>
             <Grid item xs={12} sm={3}>
               <TextField
-                label="Min. salary"
+                label={t('jobForm.minSalary')}
                 type="number"
                 fullWidth
                 variant="outlined"
@@ -347,7 +342,7 @@ export function JobForm({ mode, initial }: JobFormProps) {
 
             <Grid item xs={12} sm={3}>
               <TextField
-                label="Max. salary"
+                label={t('jobForm.maxSalary')}
                 type="number"
                 fullWidth
                 variant="outlined"
@@ -359,25 +354,25 @@ export function JobForm({ mode, initial }: JobFormProps) {
 
             <Grid item xs={12} sm={3}>
               <FormControl fullWidth>
-                <InputLabel>Pay period</InputLabel>
+                <InputLabel>{t('jobForm.payPeriod')}</InputLabel>
                 <Select
                   value={salaryPeriod}
-                  label="Pay period"
+                  label={t('jobForm.payPeriod')}
                   onChange={(e) => setSalaryPeriod(e.target.value)}
                 >
-                  <MenuItem value="HOUR">Per hour</MenuItem>
-                  <MenuItem value="WEEK">Per week</MenuItem>
-                  <MenuItem value="YEAR">Per year</MenuItem>
+                  <MenuItem value="HOUR">{t('jobForm.perHour')}</MenuItem>
+                  <MenuItem value="WEEK">{t('jobForm.perWeek')}</MenuItem>
+                  <MenuItem value="YEAR">{t('jobForm.perYear')}</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
 
             <Grid item xs={12} sm={3}>
               <FormControl fullWidth>
-                <InputLabel>Currency</InputLabel>
+                <InputLabel>{t('jobForm.currency')}</InputLabel>
                 <Select
                   value={currency}
-                  label="Currency"
+                  label={t('jobForm.currency')}
                   onChange={(e) => setCurrency(e.target.value)}
                 >
                   <MenuItem value="UAH">₴ (UAH)</MenuItem>
@@ -391,15 +386,15 @@ export function JobForm({ mode, initial }: JobFormProps) {
           <SectionDivider />
 
           <DynamicListInput
-            title="Requirements"
-            placeholder="Enter a requirement for the candidate..."
+            title={t('jobForm.requirements')}
+            placeholder={t('jobForm.requirementPlaceholder')}
             items={requirements}
             onChange={setRequirements}
           />
 
           <DynamicListInput
-            title="Benefits"
-            placeholder="Enter a benefit or perk..."
+            title={t('jobForm.benefits')}
+            placeholder={t('jobForm.benefitPlaceholder')}
             items={benefits}
             onChange={setBenefits}
           />
@@ -415,7 +410,7 @@ export function JobForm({ mode, initial }: JobFormProps) {
             startIcon={submitting ? <CircularProgress size={16} color="inherit" /> : undefined}
             onClick={() => handleSubmit('update')}
           >
-            {submitting ? 'Saving…' : 'Save changes'}
+            {submitting ? t('jobForm.saving') : t('jobForm.saveChanges')}
           </ActionButton>
         ) : (
           <>
@@ -424,7 +419,7 @@ export function JobForm({ mode, initial }: JobFormProps) {
               disabled={submitting}
               onClick={() => handleSubmit('draft')}
             >
-              Save draft
+              {t('jobForm.saveDraft')}
             </ActionButton>
             <ActionButton
               variant="contained"
@@ -433,7 +428,7 @@ export function JobForm({ mode, initial }: JobFormProps) {
               startIcon={submitting ? <CircularProgress size={16} color="inherit" /> : undefined}
               onClick={() => handleSubmit('publish')}
             >
-              {submitting ? 'Saving…' : 'Publish'}
+              {submitting ? t('jobForm.saving') : t('jobForm.publish')}
             </ActionButton>
           </>
         )}

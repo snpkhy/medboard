@@ -3,6 +3,8 @@ export { AuthSubmitButton } from './AuthSubmitButton';
 export { AuthTextField } from './AuthTextField';
 export { DynamicListInput } from './DynamicListInput';
 export { EmptyState } from './EmptyState';
+export { LanguageSwitcher } from './LanguageSwitcher';
 export { Logo } from './Logo';
 export { Monogram } from './Monogram';
 export { SnackbarProvider, useToast } from './SnackbarProvider';
+export { ThemeToggle } from './ThemeToggle';

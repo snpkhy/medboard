@@ -1,11 +1,19 @@
-import { render, screen } from '@testing-library/react';
+import { render as rtlRender, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
 
 import { JobSummary } from '@medboard/shared-types';
+
+import { I18nProvider } from '../../i18n/I18nProvider';
 
 import { JobCard } from './JobCard';
 
 // SaveJobButton pulls in the auth stack (Supabase env) — irrelevant to card rendering.
 jest.mock('../SaveJobButton', () => ({ SaveJobButton: () => null }));
+
+// JobCard reads its chrome labels from the i18n dictionary; wrap every render in
+// the provider. Default locale is English, so the source strings still assert.
+// Using the `wrapper` option keeps the provider in place across `rerender`.
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: I18nProvider });
 
 function makeJob(overrides: Partial<JobSummary> = {}): JobSummary {
   return {

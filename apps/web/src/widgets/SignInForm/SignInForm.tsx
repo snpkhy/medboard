@@ -7,6 +7,7 @@ import { Controller, useForm } from 'react-hook-form';
 
 import { useSignIn } from '../../application/auth/useSignIn';
 import { signInCredentialsSchema, type SignInCredentials } from '../../domain/auth/credentials.schema';
+import { useI18n } from '../../i18n/I18nProvider';
 import { AuthPasswordField } from '../../ui-kit/AuthPasswordField';
 import { AuthSubmitButton } from '../../ui-kit/AuthSubmitButton';
 import { AuthTextField } from '../../ui-kit/AuthTextField';
@@ -23,6 +24,7 @@ import {
 } from './styled';
 
 export default function SignInForm() {
+  const { t } = useI18n();
   const {
     control,
     handleSubmit,
@@ -41,11 +43,11 @@ export default function SignInForm() {
   useEffect(() => {
     const notice = new URLSearchParams(window.location.search).get('notice');
     if (notice === 'confirm-signin') {
-      setInfoMessage('Your email is confirmed — sign in to continue.');
+      setInfoMessage(t('auth.emailConfirmed'));
     } else if (notice === 'password-updated') {
-      setInfoMessage('Your password has been updated — sign in with your new password.');
+      setInfoMessage(t('auth.passwordUpdated'));
     }
-  }, []);
+  }, [t]);
 
   return (
     <FormRoot component="form" onSubmit={handleSubmit(submit)} noValidate>
@@ -60,8 +62,8 @@ export default function SignInForm() {
       <AuthTextField
         control={control}
         name="email"
-        label="Email address"
-        placeholder="you@clinic.com"
+        label={t('auth.emailLabel')}
+        placeholder={t('auth.emailPlaceholder')}
         type="email"
         autoComplete="email"
         icon={<EmailIcon />}
@@ -70,6 +72,7 @@ export default function SignInForm() {
       <AuthPasswordField
         control={control}
         name="password"
+        label={t('auth.passwordLabel')}
         autoComplete="current-password"
         errorMessage={errors.password?.message}
       />
@@ -87,17 +90,21 @@ export default function SignInForm() {
                   onChange={(event) => field.onChange(event.target.checked)}
                 />
               }
-              label={<RememberText>Remember me</RememberText>}
+              label={<RememberText>{t('auth.rememberMe')}</RememberText>}
             />
           )}
         />
 
         <ForgotLink component={Link} href="/forgot-password">
-          Forgot password?
+          {t('auth.forgotPassword')}
         </ForgotLink>
       </OptionsRow>
 
-      <AuthSubmitButton label="Sign in" busyLabel="Signing in..." isSubmitting={isSubmitting} />
+      <AuthSubmitButton
+        label={t('auth.signInTitle')}
+        busyLabel={t('auth.signingIn')}
+        isSubmitting={isSubmitting}
+      />
     </FormRoot>
   );
 }

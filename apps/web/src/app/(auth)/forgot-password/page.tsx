@@ -13,10 +13,10 @@ export default function ForgotPasswordPage() {
   return (
     <AuthLayout mode="login">
       <AuthFormContainer
-        title="Forgot password?"
-        subtitle="Enter your email and we'll send you a link to reset it."
-        switchPrompt="Remembered it?"
-        switchLabel="Back to sign in"
+        titleKey="auth.forgotTitle"
+        subtitleKey="auth.forgotSubtitle"
+        switchPromptKey="auth.rememberedIt"
+        switchLabelKey="auth.backToSignIn"
         switchHref="/login"
       >
         <ForgotPasswordForm />

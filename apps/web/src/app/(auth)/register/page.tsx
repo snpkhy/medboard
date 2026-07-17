@@ -13,10 +13,10 @@ export default function RegisterPage() {
   return (
     <AuthLayout mode="register">
       <AuthFormContainer
-        title="Create your account"
-        subtitle="Start in under two minutes. Tell us who you are."
-        switchPrompt="Already have an account?"
-        switchLabel="Sign in"
+        titleKey="auth.signUpTitle"
+        subtitleKey="auth.signUpSubtitle"
+        switchPromptKey="auth.haveAccount"
+        switchLabelKey="common.signIn"
         switchHref="/login"
       >
         <SignUpForm />

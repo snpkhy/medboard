@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { homePathForRole } from '../../application/auth/navigation';
 import { useAuth } from '../../application/auth/useAuth';
+import { useI18n } from '../../i18n/I18nProvider';
 
 import {
   GetStartedButton,
@@ -17,6 +18,7 @@ import {
 
 export function LandingHeaderActions() {
   const { isAuthenticated, loading, role, firstName, lastName, user } = useAuth();
+  const { t } = useI18n();
 
   if (loading) {
     return <LoadingPlaceholder />;
@@ -32,9 +34,9 @@ export function LandingHeaderActions() {
     return (
       <Root>
         <GoToAppButton component={Link} href={appHome} variant="contained" size="small">
-          Go to app
+          {t('landing.goToApp')}
         </GoToAppButton>
-        <ProfileLink component={Link} href="/profile" aria-label="Your profile">
+        <ProfileLink component={Link} href="/profile" aria-label={t('common.profile')}>
           <ProfileAvatar>{initials}</ProfileAvatar>
         </ProfileLink>
       </Root>
@@ -44,10 +46,10 @@ export function LandingHeaderActions() {
   return (
     <Root>
       <SignInButton component={Link} href="/login" variant="outlined" size="small">
-        Sign in
+        {t('common.signIn')}
       </SignInButton>
       <GetStartedButton component={Link} href="/register" variant="contained" size="small">
-        Get started
+        {t('common.getStarted')}
       </GetStartedButton>
     </Root>
   );

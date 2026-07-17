@@ -8,6 +8,7 @@ import { Controller, useForm } from 'react-hook-form';
 
 import { useSignUp } from '../../application/auth/useSignUp';
 import { signUpCredentialsSchema, type SignUpCredentials } from '../../domain/auth/credentials.schema';
+import { useI18n } from '../../i18n/I18nProvider';
 import { AuthPasswordField } from '../../ui-kit/AuthPasswordField';
 import { AuthSubmitButton } from '../../ui-kit/AuthSubmitButton';
 import { AuthTextField } from '../../ui-kit/AuthTextField';
@@ -33,6 +34,7 @@ import {
 const DRAFT_KEY = 'medboard-signup-draft';
 
 export default function SignUpForm() {
+  const { t } = useI18n();
   const {
     control,
     handleSubmit,
@@ -131,8 +133,8 @@ export default function SignUpForm() {
       <AuthTextField
         control={control}
         name="fullName"
-        label={isClinic ? 'Your name' : 'Full name'}
-        placeholder={isClinic ? 'Jordan Smith' : 'Dr. Jordan Smith'}
+        label={isClinic ? t('auth.yourName') : t('auth.fullName')}
+        placeholder={isClinic ? t('auth.yourNamePlaceholder') : t('auth.fullNamePlaceholder')}
         autoComplete="name"
         icon={<PersonIcon />}
         errorMessage={errors.fullName?.message}
@@ -141,8 +143,8 @@ export default function SignUpForm() {
       <AuthTextField
         control={control}
         name="detail"
-        label={isClinic ? 'Organization' : 'Primary specialty'}
-        placeholder={isClinic ? "Riverside Children's Clinic" : 'e.g. Emergency Medicine'}
+        label={isClinic ? t('auth.organization') : t('auth.primarySpecialty')}
+        placeholder={isClinic ? t('auth.organizationPlaceholder') : t('auth.specialtyPlaceholder')}
         icon={isClinic ? <BusinessIcon /> : <MedicalIcon />}
         errorMessage={errors.detail?.message}
       />
@@ -150,8 +152,8 @@ export default function SignUpForm() {
       <AuthTextField
         control={control}
         name="email"
-        label="Work email"
-        placeholder="you@clinic.com"
+        label={t('auth.workEmail')}
+        placeholder={t('auth.emailPlaceholder')}
         type="email"
         autoComplete="email"
         icon={<EmailIcon />}
@@ -161,7 +163,8 @@ export default function SignUpForm() {
       <AuthPasswordField
         control={control}
         name="password"
-        placeholder="At least 6 characters"
+        label={t('auth.passwordLabel')}
+        placeholder={t('auth.signupPasswordPlaceholder')}
         autoComplete="new-password"
         errorMessage={errors.password?.message}
       />
@@ -178,7 +181,7 @@ export default function SignUpForm() {
                 onChange={(event) => field.onChange(event.target.checked)}
               />
               <AgreeText>
-                I agree to the{' '}
+                {t('auth.agreeIntro')}{' '}
                 <PolicyLink
                   component={Link}
                   href="/terms"
@@ -186,9 +189,9 @@ export default function SignUpForm() {
                   rel="noopener noreferrer"
                   onClick={(e: React.MouseEvent) => e.stopPropagation()}
                 >
-                  Terms
+                  {t('auth.termsLabel')}
                 </PolicyLink>{' '}
-                and{' '}
+                {t('auth.and')}{' '}
                 <PolicyLink
                   component={Link}
                   href="/privacy"
@@ -196,7 +199,7 @@ export default function SignUpForm() {
                   rel="noopener noreferrer"
                   onClick={(e: React.MouseEvent) => e.stopPropagation()}
                 >
-                  Privacy Policy
+                  {t('auth.privacyLabel')}
                 </PolicyLink>
                 .
               </AgreeText>
@@ -207,15 +210,13 @@ export default function SignUpForm() {
       </Box>
 
       <AuthSubmitButton
-        label="Create account"
-        busyLabel="Creating account..."
+        label={t('auth.createAccountButton')}
+        busyLabel={t('auth.creatingAccount')}
         isSubmitting={isSubmitting}
       />
 
       <FootnoteText>
-        {isClinic
-          ? 'Clinic accounts are reviewed within one business day.'
-          : "Credential verification happens after sign-up — it's quick."}
+        {isClinic ? t('auth.clinicFootnote') : t('auth.doctorFootnote')}
       </FootnoteText>
     </FormRoot>
   );

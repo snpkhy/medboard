@@ -1,9 +1,16 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render as rtlRender, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactElement } from 'react';
 
+import { I18nProvider } from '../../i18n/I18nProvider';
 import type { User } from '../../lib/api/users';
 
 import ProfileForm from './ProfileForm';
+
+// The form now reads its labels from the i18n dictionary, so every render needs
+// the provider in scope. The default locale is English, so the assertions below
+// still match the source strings.
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: I18nProvider });
 
 const refresh = jest.fn();
 const push = jest.fn();

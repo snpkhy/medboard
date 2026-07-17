@@ -1,22 +1,27 @@
+'use client';
+
 import Link from 'next/link';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { Logo } from '../../ui-kit/Logo';
 
 import { Copyright, FooterLink, Inner, LinkRow, Root } from './styled';
 
-const footerLinks = [
-  { label: 'Privacy', href: '/privacy' },
-  { label: 'Terms', href: '/terms' },
-  { label: 'Trust & safety', href: '/terms#trust' },
-] as const;
-
 export function Footer() {
+  const { t } = useI18n();
+
+  const footerLinks = [
+    { label: t('footer.privacy'), href: '/privacy' },
+    { label: t('footer.terms'), href: '/terms' },
+    { label: t('footer.trustSafety'), href: '/terms#trust' },
+  ] as const;
+
   return (
     <Root component="footer">
       <Inner maxWidth="xl">
         <Logo size={24} />
         <Copyright variant="body2">
-          © 2026 Medboard, Inc. · Built for healthcare hiring.
+          {t('footer.copyright')}
         </Copyright>
         <LinkRow>
           {footerLinks.map(({ label, href }) => (

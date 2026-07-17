@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { type JobSummary } from '@medboard/shared-types';
 
 import { invalidateSavedJobs } from '../../application/jobs/useSavedJobs';
+import { useI18n } from '../../i18n/I18nProvider';
 import { fetchSavedJobs } from '../../lib/api/jobs';
 import { EmptyState } from '../../ui-kit';
 import { AppHeader } from '../../widgets/AppHeader';
@@ -15,6 +16,7 @@ import { RoleGuard } from '../../widgets/RoleGuard';
 import { CardSkeleton, PageIntro, PageTitle, SavedContainer, SkeletonGrid } from './styled';
 
 function SavedJobsContent() {
+  const { t } = useI18n();
   const [jobs, setJobs] = useState<JobSummary[] | null>(null);
   const [error, setError] = useState(false);
 
@@ -32,17 +34,17 @@ function SavedJobsContent() {
       <SavedContainer maxWidth="md">
         <PageIntro>
           <PageTitle variant="h4" fontWeight={800}>
-            Saved jobs
+            {t('saved.title')}
           </PageTitle>
           <Typography variant="body1" color="text.secondary">
-            Roles you bookmarked while browsing. Un-save a job by tapping its bookmark.
+            {t('saved.intro')}
           </Typography>
         </PageIntro>
 
         {error ? (
           <EmptyState
-            title="Couldn't load saved jobs"
-            description="Something went wrong. Please refresh the page to try again."
+            title={t('saved.loadErrorTitle')}
+            description={t('saved.loadErrorDesc')}
           />
         ) : jobs === null ? (
           <SkeletonGrid>
@@ -52,9 +54,9 @@ function SavedJobsContent() {
           </SkeletonGrid>
         ) : jobs.length === 0 ? (
           <EmptyState
-            title="No saved jobs yet"
-            description="Browse the board and tap the bookmark icon on any job to keep it here."
-            actionLabel="Browse jobs"
+            title={t('saved.emptyTitle')}
+            description={t('saved.emptyDesc')}
+            actionLabel={t('applications.browseJobs')}
             actionHref="/jobs"
           />
         ) : (

@@ -20,6 +20,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import {
   addCertificate,
   deleteCertificate,
@@ -65,6 +66,7 @@ async function fileToBase64(file: File): Promise<string> {
 }
 
 export function CertificatesSection({ certificates }: { certificates: Certificate[] }) {
+  const { t } = useI18n();
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -90,7 +92,7 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.files?.[0] ?? null;
     if (selected && selected.size > MAX_FILE_BYTES) {
-      setError('File must be 10MB or smaller.');
+      setError(t('certificates.fileTooLarge'));
       return;
     }
     setError(null);
@@ -99,11 +101,11 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
 
   const handleSubmit = async () => {
     if (!title.trim()) {
-      setError('Please enter a certificate title.');
+      setError(t('certificates.enterTitle'));
       return;
     }
     if (!file) {
-      setError('Please attach a PDF or image of the certificate.');
+      setError(t('certificates.attachRequired'));
       return;
     }
 
@@ -124,7 +126,7 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
       resetForm();
       router.refresh();
     } catch (err) {
-      setError(getErrorMessage(err, 'Failed to upload the certificate. Please try again.'));
+      setError(getErrorMessage(err, t('certificates.uploadFailed')));
     } finally {
       setSubmitting(false);
     }
@@ -146,7 +148,7 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
     <SectionPaper variant="outlined">
       <HeaderRow direction="row" alignItems="center" justifyContent="space-between">
         <Typography variant="h6" fontWeight={750}>
-          Certificates &amp; licenses
+          {t('certificates.title')}
         </Typography>
         <Button
           variant="outlined"
@@ -154,17 +156,17 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
           startIcon={<UploadFileRoundedIcon />}
           onClick={() => setDialogOpen(true)}
         >
-          Add certificate
+          {t('certificates.add')}
         </Button>
       </HeaderRow>
       <SectionHint variant="body2" color="text.secondary">
-        Certificates are visible to employers reviewing your applications.
+        {t('certificates.subtitle')}
       </SectionHint>
 
       {certificates.length === 0 ? (
         <EmptyBox>
           <Typography color="text.secondary" fontWeight={600}>
-            No certificates yet. Add your diplomas, board certifications, or licenses.
+            {t('certificates.empty')}
           </Typography>
         </EmptyBox>
       ) : (
@@ -174,8 +176,8 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
             const expires = formatDate(cert.expiresAt);
             const meta = [
               cert.issuer,
-              issued ? `Issued ${issued}` : null,
-              expires ? `Expires ${expires}` : null,
+              issued ? t('certificates.issuedOn', { date: issued }) : null,
+              expires ? t('certificates.expiresOn', { date: expires }) : null,
             ]
               .filter(Boolean)
               .join(' · ');
@@ -185,7 +187,7 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
                 secondaryAction={
                   <IconButton
                     edge="end"
-                    aria-label={`Delete certificate ${cert.title}`}
+                    aria-label={t('certificates.deleteAria', { title: cert.title })}
                     disabled={deletingId === cert.id}
                     onClick={() => handleDelete(cert.id)}
                   >
@@ -216,7 +218,7 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
                       {cert.verified && (
                         <VerifiedChip
                           icon={<VerifiedRoundedIcon />}
-                          label="Verified"
+                          label={t('certificates.verified')}
                           size="small"
                           color="primary"
                         />
@@ -232,27 +234,27 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
       )}
 
       <Dialog open={dialogOpen} onClose={() => !submitting && setDialogOpen(false)} fullWidth maxWidth="sm">
-        <AddDialogTitle>Add a certificate</AddDialogTitle>
+        <AddDialogTitle>{t('certificates.dialogTitle')}</AddDialogTitle>
         <DialogContent>
           {error && <ErrorAlert severity="error">{error}</ErrorAlert>}
           <FormStack spacing={2}>
             <TextField
-              label="Title *"
-              placeholder="e.g. Board Certification in Cardiology"
+              label={`${t('certificates.fieldTitle')} *`}
+              placeholder={t('certificates.fieldTitlePlaceholder')}
               fullWidth
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
             <TextField
-              label="Issuer"
-              placeholder="e.g. American Board of Internal Medicine"
+              label={t('certificates.issuer')}
+              placeholder={t('certificates.issuerPlaceholder')}
               fullWidth
               value={issuer}
               onChange={(e) => setIssuer(e.target.value)}
             />
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
               <TextField
-                label="Issued"
+                label={t('certificates.issued')}
                 type="date"
                 fullWidth
                 InputLabelProps={{ shrink: true }}
@@ -260,7 +262,7 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
                 onChange={(e) => setIssuedAt(e.target.value)}
               />
               <TextField
-                label="Expires"
+                label={t('certificates.expires')}
                 type="date"
                 fullWidth
                 InputLabelProps={{ shrink: true }}
@@ -269,7 +271,7 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
               />
             </Stack>
             <UploadButton component="label" variant="outlined" startIcon={<UploadFileRoundedIcon />}>
-              {file ? file.name : 'Attach PDF or image (max 10MB)'}
+              {file ? file.name : t('certificates.attach')}
               <input
                 ref={fileInputRef}
                 type="file"
@@ -282,7 +284,7 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
         </DialogContent>
         <AddDialogActions>
           <Button disabled={submitting} onClick={() => setDialogOpen(false)}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button
             variant="contained"
@@ -290,7 +292,7 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
             startIcon={submitting ? <CircularProgress size={16} color="inherit" /> : undefined}
             onClick={handleSubmit}
           >
-            {submitting ? 'Uploading…' : 'Save certificate'}
+            {submitting ? t('certificates.uploading') : t('certificates.saveCertificate')}
           </Button>
         </AddDialogActions>
       </Dialog>

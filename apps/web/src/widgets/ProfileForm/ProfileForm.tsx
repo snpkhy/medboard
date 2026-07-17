@@ -20,6 +20,7 @@ import { z } from 'zod';
 
 import { SPECIALIZATIONS } from '@medboard/shared-types';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { updateDoctorProfile, updateEmployerProfile, type User } from '../../lib/api/users';
 import { getErrorMessage } from '../../lib/errors';
 
@@ -50,6 +51,7 @@ type DoctorFormData = z.infer<typeof doctorSchema>;
 type EmployerFormData = z.infer<typeof employerSchema>;
 
 function DoctorProfileForm({ user }: { user: User }) {
+  const { t } = useI18n();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -88,14 +90,14 @@ function DoctorProfileForm({ user }: { user: User }) {
       setSuccess(true);
       router.refresh();
     } catch (err) {
-      setError(getErrorMessage(err, 'Failed to update profile. Please try again.'));
+      setError(getErrorMessage(err, t('profile.updateFailed')));
     }
   };
 
   return (
     <FormCard variant="outlined">
       <Typography variant="h6" fontWeight={750} gutterBottom>
-        Doctor profile
+        {t('profile.doctorProfileTitle')}
       </Typography>
 
       {error && (
@@ -103,13 +105,13 @@ function DoctorProfileForm({ user }: { user: User }) {
       )}
 
       {success && (
-        <FormAlert severity="success">Profile updated successfully!</FormAlert>
+        <FormAlert severity="success">{t('profile.profileUpdated')}</FormAlert>
       )}
 
       <FormRoot component="form" noValidate onSubmit={handleSubmit(onSubmit)}>
         <Stack spacing={4}>
           <Box>
-            <SectionLabel>Professional</SectionLabel>
+            <SectionLabel>{t('profile.sectionProfessional')}</SectionLabel>
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <Controller
@@ -117,11 +119,11 @@ function DoctorProfileForm({ user }: { user: User }) {
                   control={control}
                   render={({ field }) => (
                     <FormControl fullWidth required error={!!errors.specialization}>
-                      <InputLabel id="specialization-label">Specialization</InputLabel>
+                      <InputLabel id="specialization-label">{t('profile.specialization')}</InputLabel>
                       <Select
                         {...field}
                         labelId="specialization-label"
-                        label="Specialization *"
+                        label={`${t('profile.specialization')} *`}
                       >
                         {specializationOptions.map((s) => (
                           <MenuItem key={s} value={s}>
@@ -139,7 +141,7 @@ function DoctorProfileForm({ user }: { user: User }) {
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
-                  label="Years of experience"
+                  label={t('profile.yearsOfExperience')}
                   type="number"
                   {...register('yearsOfExp', { valueAsNumber: true })}
                   error={!!errors.yearsOfExp}
@@ -149,7 +151,7 @@ function DoctorProfileForm({ user }: { user: User }) {
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
-                  label="License number"
+                  label={t('profile.licenseNumber')}
                   {...register('licenseNumber')}
                   error={!!errors.licenseNumber}
                   helperText={errors.licenseNumber?.message}
@@ -159,12 +161,12 @@ function DoctorProfileForm({ user }: { user: User }) {
           </Box>
 
           <Box>
-            <SectionLabel>Location</SectionLabel>
+            <SectionLabel>{t('profile.sectionLocation')}</SectionLabel>
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
-                  label="City"
+                  label={t('profile.city')}
                   {...register('city')}
                   error={!!errors.city}
                   helperText={errors.city?.message}
@@ -173,7 +175,7 @@ function DoctorProfileForm({ user }: { user: User }) {
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
-                  label="Country"
+                  label={t('profile.country')}
                   {...register('country')}
                   error={!!errors.country}
                   helperText={errors.country?.message}
@@ -183,13 +185,13 @@ function DoctorProfileForm({ user }: { user: User }) {
           </Box>
 
           <Box>
-            <SectionLabel>About</SectionLabel>
+            <SectionLabel>{t('profile.sectionAbout')}</SectionLabel>
             <TextField
               fullWidth
               multiline
               rows={4}
-              label="Bio"
-              placeholder="A few sentences about your background and what you're looking for."
+              label={t('profile.bio')}
+              placeholder={t('profile.bioPlaceholder')}
               {...register('bio')}
               error={!!errors.bio}
               helperText={errors.bio?.message}
@@ -199,7 +201,7 @@ function DoctorProfileForm({ user }: { user: User }) {
 
         <SubmitRow>
           <SubmitButton type="submit" variant="contained" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving...' : 'Save profile'}
+            {isSubmitting ? t('profile.saving') : t('profile.saveProfile')}
           </SubmitButton>
         </SubmitRow>
       </FormRoot>
@@ -208,6 +210,7 @@ function DoctorProfileForm({ user }: { user: User }) {
 }
 
 function EmployerProfileForm({ user }: { user: User }) {
+  const { t } = useI18n();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -236,14 +239,14 @@ function EmployerProfileForm({ user }: { user: User }) {
       setSuccess(true);
       router.refresh();
     } catch (err) {
-      setError(getErrorMessage(err, 'Failed to update profile. Please try again.'));
+      setError(getErrorMessage(err, t('profile.updateFailed')));
     }
   };
 
   return (
     <FormCard variant="outlined">
       <Typography variant="h6" fontWeight={750} gutterBottom>
-        Employer profile
+        {t('profile.employerProfileTitle')}
       </Typography>
 
       {error && (
@@ -251,18 +254,18 @@ function EmployerProfileForm({ user }: { user: User }) {
       )}
 
       {success && (
-        <FormAlert severity="success">Profile updated successfully!</FormAlert>
+        <FormAlert severity="success">{t('profile.profileUpdated')}</FormAlert>
       )}
 
       <FormRoot component="form" noValidate onSubmit={handleSubmit(onSubmit)}>
         <Stack spacing={4}>
           <Box>
-            <SectionLabel>Company</SectionLabel>
+            <SectionLabel>{t('profile.sectionCompany')}</SectionLabel>
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <TextField
                   fullWidth
-                  label="Company name"
+                  label={t('profile.companyName')}
                   required
                   {...register('companyName')}
                   error={!!errors.companyName}
@@ -272,8 +275,8 @@ function EmployerProfileForm({ user }: { user: User }) {
               <Grid item xs={12}>
                 <TextField
                   fullWidth
-                  label="Website"
-                  placeholder="https://example.com"
+                  label={t('profile.website')}
+                  placeholder={t('profile.websitePlaceholder')}
                   {...register('website')}
                   error={!!errors.website}
                   helperText={errors.website?.message}
@@ -283,12 +286,12 @@ function EmployerProfileForm({ user }: { user: User }) {
           </Box>
 
           <Box>
-            <SectionLabel>Location</SectionLabel>
+            <SectionLabel>{t('profile.sectionLocation')}</SectionLabel>
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
-                  label="City"
+                  label={t('profile.city')}
                   {...register('city')}
                   error={!!errors.city}
                   helperText={errors.city?.message}
@@ -297,7 +300,7 @@ function EmployerProfileForm({ user }: { user: User }) {
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
-                  label="Country"
+                  label={t('profile.country')}
                   {...register('country')}
                   error={!!errors.country}
                   helperText={errors.country?.message}
@@ -307,13 +310,13 @@ function EmployerProfileForm({ user }: { user: User }) {
           </Box>
 
           <Box>
-            <SectionLabel>About</SectionLabel>
+            <SectionLabel>{t('profile.sectionAbout')}</SectionLabel>
             <TextField
               fullWidth
               multiline
               rows={4}
-              label="Description"
-              placeholder="What your organization does and what it's like to work there."
+              label={t('profile.description')}
+              placeholder={t('profile.descriptionPlaceholder')}
               {...register('description')}
               error={!!errors.description}
               helperText={errors.description?.message}
@@ -323,7 +326,7 @@ function EmployerProfileForm({ user }: { user: User }) {
 
         <SubmitRow>
           <SubmitButton type="submit" variant="contained" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving...' : 'Save profile'}
+            {isSubmitting ? t('profile.saving') : t('profile.saveProfile')}
           </SubmitButton>
         </SubmitRow>
       </FormRoot>

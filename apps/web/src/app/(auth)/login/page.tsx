@@ -13,10 +13,10 @@ export default function LoginPage() {
   return (
     <AuthLayout mode="login">
       <AuthFormContainer
-        title="Sign in"
-        subtitle="Welcome back. Enter your details to continue."
-        switchPrompt="New to Medboard?"
-        switchLabel="Create an account"
+        titleKey="auth.signInTitle"
+        subtitleKey="auth.signInSubtitle"
+        switchPromptKey="auth.noAccount"
+        switchLabelKey="auth.createAccount"
         switchHref="/register"
       >
         <SignInForm />

@@ -1,4 +1,3 @@
-import { Typography } from '@mui/material';
 import { redirect } from 'next/navigation';
 
 import { getMe } from '../../lib/api/users';
@@ -8,7 +7,9 @@ import { CertificatesSection } from '../../widgets/CertificatesSection';
 import ProfileForm from '../../widgets/ProfileForm';
 import { ProfileHeaderCard } from '../../widgets/ProfileHeaderCard';
 
-import { IncompleteProfileAlert, ProfileContainer, ProfileIntro, ProfileTitle } from './styled';
+import { IncompleteProfileNotice } from './IncompleteProfileNotice';
+import { ProfileHeading } from './ProfileHeading';
+import { ProfileContainer } from './styled';
 
 export default async function ProfilePage() {
   try {
@@ -23,24 +24,11 @@ export default async function ProfilePage() {
       <>
         <AppHeader />
         <ProfileContainer maxWidth="md">
-          <ProfileIntro>
-            <ProfileTitle variant="h4" fontWeight={800}>
-              My profile
-            </ProfileTitle>
-            <Typography variant="body1" color="text.secondary">
-              {user.role === 'DOCTOR'
-                ? 'Keep your professional details up to date — employers see them with your applications.'
-                : 'Your company details are shown to candidates on your job postings.'}
-            </Typography>
-          </ProfileIntro>
+          <ProfileHeading role={user.role} />
 
           <ProfileHeaderCard user={user} />
 
-          {isProfileEmpty && (
-            <IncompleteProfileAlert severity="warning">
-              Please complete your profile to unlock all features.
-            </IncompleteProfileAlert>
-          )}
+          {isProfileEmpty && <IncompleteProfileNotice />}
 
           <ProfileForm user={user} />
 

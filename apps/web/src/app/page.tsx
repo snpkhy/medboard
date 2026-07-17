@@ -1,3 +1,5 @@
+'use client';
+
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import PeopleOutlineRoundedIcon from '@mui/icons-material/PeopleOutlineRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
@@ -6,8 +8,11 @@ import Link from 'next/link';
 
 import { SPECIALIZATIONS } from '@medboard/shared-types';
 
+import { useI18n } from '../i18n/I18nProvider';
+import { LanguageSwitcher } from '../ui-kit/LanguageSwitcher';
 import { Logo } from '../ui-kit/Logo';
 import { Monogram } from '../ui-kit/Monogram';
+import { ThemeToggle } from '../ui-kit/ThemeToggle';
 import { Footer } from '../widgets/Footer';
 import { LandingHeaderActions } from '../widgets/LandingHeaderActions';
 
@@ -122,6 +127,7 @@ function HowStep({ n, icon, title, body }: { n: string; icon: React.ReactNode; t
 }
 
 export default function HomePage() {
+  const { t } = useI18n();
   return (
     <Box>
 
@@ -130,16 +136,18 @@ export default function HomePage() {
           <Logo size={26} />
           <HeaderNav component="nav">
             {([
-              ['For professionals', '/jobs'],
-              ['For clinics', '/register'],
-              ['How it works', '#how-it-works'],
+              [t('landing.forProfessionals'), '/jobs'],
+              [t('landing.forClinics'), '/register'],
+              [t('landing.howItWorks'), '#how-it-works'],
             ] as const).map(([label, href]) => (
-              <HeaderNavLink key={label} component={Link} href={href}>
+              <HeaderNavLink key={href} component={Link} href={href}>
                 {label}
               </HeaderNavLink>
             ))}
           </HeaderNav>
           <HeaderSpacer />
+          <LanguageSwitcher size="small" />
+          <ThemeToggle size="small" />
           <LandingHeaderActions />
         </LandingHeaderContainer>
       </LandingHeader>
@@ -150,17 +158,15 @@ export default function HomePage() {
           <Box>
             <TrustChip>
               <TrustChipIcon />
-              Trusted by 2,400+ verified clinics
+              {t('landing.trustBadge')}
             </TrustChip>
 
             <HeroTitle variant="h1">
-              The marketplace where healthcare finds its people.
+              {t('landing.heroTitle')}
             </HeroTitle>
 
             <HeroSubtitle>
-              Medboard connects doctors, nurses, and specialists with clinics
-              and hospitals that need them — verified, transparent, and built
-              for medicine.
+              {t('landing.heroSubtitle')}
             </HeroSubtitle>
 
             <HeroCtaRow>
@@ -171,7 +177,7 @@ export default function HomePage() {
                 size="large"
                 startIcon={<SearchRoundedIcon />}
               >
-                Find a job
+                {t('landing.findJob')}
               </Button>
               <HeroOutlinedButton
                 component={Link}
@@ -180,16 +186,16 @@ export default function HomePage() {
                 size="large"
                 startIcon={<PeopleOutlineRoundedIcon />}
               >
-                Hire staff
+                {t('landing.hireStaff')}
               </HeroOutlinedButton>
             </HeroCtaRow>
 
             <StatsRow>
-              <Stat value="18k+" label="Open vacancies" />
+              <Stat value="18k+" label={t('landing.statVacancies')} />
               <StatDivider orientation="vertical" flexItem />
-              <Stat value="46k+" label="Verified pros" />
+              <Stat value="46k+" label={t('landing.statPros')} />
               <StatDivider orientation="vertical" flexItem />
-              <Stat value="48 hr" label="Avg. time to hire" />
+              <Stat value="48 hr" label={t('landing.statTimeToHire')} />
             </StatsRow>
           </Box>
 
@@ -209,19 +215,19 @@ export default function HomePage() {
                   </JobCardOrg>
                 </CardTitleBlock>
                 <UrgentBadge>
-                  Urgent
+                  {t('landing.heroUrgent')}
                 </UrgentBadge>
               </CardHeaderRow>
               <JobTagRow>
-                {['Boston, MA', 'Full-time', 'Night'].map((t) => (
-                  <JobTag key={t}>
-                    {t}
+                {['Boston, MA', 'Full-time', 'Night'].map((tag) => (
+                  <JobTag key={tag}>
+                    {tag}
                   </JobTag>
                 ))}
               </JobTagRow>
               <JobCardFooter>
                 <Box>
-                  <SalaryLabel>Salary</SalaryLabel>
+                  <SalaryLabel>{t('landing.heroSalary')}</SalaryLabel>
                   <SalaryValue>
                     $96k–$124k
                     <SalaryUnit component="span">
@@ -248,14 +254,14 @@ export default function HomePage() {
               </CardHeaderRow>
               <AvailablePill>
                 <AvailableDot />
-                Available now
+                {t('landing.availableNow')}
               </AvailablePill>
             </ProCard>
 
             <VerifiedPill>
               <VerifiedPillIcon />
               <VerifiedPillText component="span">
-                License verified
+                {t('landing.licenseVerified')}
               </VerifiedPillText>
             </VerifiedPill>
           </HeroVisual>
@@ -264,7 +270,7 @@ export default function HomePage() {
 
       <LogoStrip maxWidth="xl">
         <LogoStripLabel>
-          Hiring across leading health systems
+          {t('landing.logoStripLabel')}
         </LogoStripLabel>
         <LogoStripItems>
           {[
@@ -283,35 +289,33 @@ export default function HomePage() {
       </LogoStrip>
 
       <AudienceGrid maxWidth="xl">
-        <AudienceCard href="/jobs" tint="#EDF2F9">
+        <AudienceCard href="/jobs">
           <AudienceIconBadge>
             <AudienceHospitalIcon />
           </AudienceIconBadge>
           <AudienceTitle variant="h4">
-            For healthcare professionals
+            {t('landing.audienceProTitle')}
           </AudienceTitle>
           <AudienceBody>
-            Browse vetted vacancies with transparent pay, set your availability,
-            and let the right clinics come to you.
+            {t('landing.audienceProBody')}
           </AudienceBody>
           <AudienceCta>
-            Find a job <AudienceCtaArrow />
+            {t('landing.findJob')} <AudienceCtaArrow />
           </AudienceCta>
         </AudienceCard>
 
-        <AudienceCard href="/register" tint="#F6F8FB">
+        <AudienceCard href="/register">
           <AudienceIconBadge>
             <AudienceBusinessIcon />
           </AudienceIconBadge>
           <AudienceTitle variant="h4">
-            For clinics &amp; hospitals
+            {t('landing.audienceClinicTitle')}
           </AudienceTitle>
           <AudienceBody>
-            Search a pool of credential-verified professionals by specialty,
-            experience, and real-time availability.
+            {t('landing.audienceClinicBody')}
           </AudienceBody>
           <AudienceCta>
-            Hire staff <AudienceCtaArrow />
+            {t('landing.hireStaff')} <AudienceCtaArrow />
           </AudienceCta>
         </AudienceCard>
       </AudienceGrid>
@@ -319,30 +323,30 @@ export default function HomePage() {
       <HowSection id="how-it-works" maxWidth="xl">
         <SectionIntro>
           <SectionTitle variant="h2">
-            From search to signed in days, not months
+            {t('landing.howTitle')}
           </SectionTitle>
           <SectionSubtitle>
-            A single workflow that respects how clinical hiring actually works.
+            {t('landing.howSubtitle')}
           </SectionSubtitle>
         </SectionIntro>
         <HowStepsRow>
           <HowStep
             n="01"
             icon={<StepPersonIcon />}
-            title="Build a verified profile"
-            body="Add your license, certifications, and availability. We verify credentials so clinics trust what they see."
+            title={t('landing.step1Title')}
+            body={t('landing.step1Body')}
           />
           <HowStep
             n="02"
             icon={<StepSearchIcon />}
-            title="Match on what matters"
-            body="Filter by specialty, shift, location, and pay. Real numbers up front — no recruiter run-around."
+            title={t('landing.step2Title')}
+            body={t('landing.step2Body')}
           />
           <HowStep
             n="03"
             icon={<StepCheckIcon />}
-            title="Connect and get hired"
-            body="Message directly, schedule interviews, and accept offers — all inside one secure place."
+            title={t('landing.step3Title')}
+            body={t('landing.step3Body')}
           />
         </HowStepsRow>
       </HowSection>
@@ -350,7 +354,7 @@ export default function HomePage() {
       <SpecialtySection maxWidth="xl">
         <SpecialtyIntro>
           <SectionTitle variant="h2">
-            Explore roles by specialty
+            {t('landing.specialtyTitle')}
           </SectionTitle>
         </SpecialtyIntro>
         <SpecialtyGrid>
@@ -372,15 +376,15 @@ export default function HomePage() {
         <CtaCard>
           <CtaTextBlock>
             <CtaTitle variant="h2">
-              Ready when you are.
+              {t('landing.ctaTitle')}
             </CtaTitle>
             <CtaSubtitle>
-              Join thousands of clinicians and clinics already hiring on Medboard.
+              {t('landing.ctaSubtitle')}
             </CtaSubtitle>
           </CtaTextBlock>
           <CtaActions>
             <CtaPrimaryButton component={Link} href="/jobs" size="large">
-              Find a job
+              {t('landing.findJob')}
             </CtaPrimaryButton>
             <CtaSecondaryButton
               component={Link}
@@ -388,7 +392,7 @@ export default function HomePage() {
               size="large"
               endIcon={<ArrowForwardRoundedIcon />}
             >
-              Hire staff
+              {t('landing.hireStaff')}
             </CtaSecondaryButton>
           </CtaActions>
         </CtaCard>

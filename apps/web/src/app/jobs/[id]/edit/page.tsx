@@ -6,6 +6,7 @@ import React, { useEffect, useState } from 'react';
 
 import { type JobDetail } from '@medboard/shared-types';
 
+import { useI18n } from '../../../../i18n/I18nProvider';
 import { fetchJob } from '../../../../lib/api/jobs';
 import { EmptyState } from '../../../../ui-kit';
 import { AppHeader } from '../../../../widgets/AppHeader';
@@ -15,6 +16,7 @@ import { RoleGuard } from '../../../../widgets/RoleGuard';
 import { ClosedAlert, EditContainer, LoaderBox } from './styled';
 
 function EditJobPageContent({ id }: { id: string }) {
+  const { t } = useI18n();
   const [job, setJob] = useState<JobDetail | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -51,9 +53,9 @@ function EditJobPageContent({ id }: { id: string }) {
         <EditContainer maxWidth="lg">
           <EmptyState
             icon={<SearchOffRoundedIcon />}
-            title="Job not found"
-            description="This job doesn't exist or is no longer available."
-            actionLabel="Back to dashboard"
+            title={t('jobForm.jobNotFound')}
+            description={t('jobForm.jobNotFoundDesc')}
+            actionLabel={t('jobForm.backToDashboard')}
             actionHref="/dashboard"
           />
         </EditContainer>
@@ -67,8 +69,9 @@ function EditJobPageContent({ id }: { id: string }) {
         <AppHeader />
         <EditContainer maxWidth="lg">
           <ClosedAlert severity="warning">
-            This job is {job.status === 'CLOSED' ? 'closed' : 'archived'} and can no longer be
-            edited.
+            {t('jobForm.cannotEdit', {
+              status: job.status === 'CLOSED' ? t('jobForm.closedStatus') : t('jobForm.archivedStatus'),
+            })}
           </ClosedAlert>
         </EditContainer>
       </>

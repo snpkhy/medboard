@@ -1,11 +1,17 @@
-import { render, screen } from '@testing-library/react';
+import { render as rtlRender, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
 
 import { JobSummary } from '@medboard/shared-types';
+
+import { I18nProvider } from '../../i18n/I18nProvider';
 
 import { JobList } from './JobList';
 
 // SaveJobButton (rendered by JobCard) pulls in the auth stack (Supabase env).
 jest.mock('../SaveJobButton', () => ({ SaveJobButton: () => null }));
+
+// JobCard (rendered per job) reads its labels from the i18n dictionary.
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: I18nProvider });
 
 function makeJob(id: string, title: string): JobSummary {
   return {

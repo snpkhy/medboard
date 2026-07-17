@@ -10,6 +10,7 @@ import {
   resetPasswordSchema,
   type ResetPasswordValues,
 } from '../../domain/auth/credentials.schema';
+import { useI18n } from '../../i18n/I18nProvider';
 import { createClient } from '../../lib/supabase/client';
 import { AuthPasswordField } from '../../ui-kit/AuthPasswordField';
 import { AuthSubmitButton } from '../../ui-kit/AuthSubmitButton';
@@ -32,6 +33,7 @@ type SessionState = 'checking' | 'ready' | 'missing';
 const SESSION_WAIT_MS = 5000;
 
 export default function ResetPasswordForm() {
+  const { t } = useI18n();
   const router = useRouter();
   const [sessionState, setSessionState] = useState<SessionState>('checking');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -98,7 +100,7 @@ export default function ResetPasswordForm() {
       await supabase.auth.signOut();
       router.push('/login?notice=password-updated');
     } catch {
-      setErrorMessage('An unexpected error occurred. Please try again.');
+      setErrorMessage(t('auth.unexpectedError'));
     }
   };
 
@@ -106,7 +108,7 @@ export default function ResetPasswordForm() {
     return (
       <CheckingRoot>
         <CheckingSpinner size={16} thickness={5} />
-        <CheckingText>Verifying your reset link...</CheckingText>
+        <CheckingText>{t('auth.verifyingLink')}</CheckingText>
       </CheckingRoot>
     );
   }
@@ -115,12 +117,12 @@ export default function ResetPasswordForm() {
     return (
       <MissingRoot>
         <FormAlert severity="error">
-          This password reset link is invalid or has expired.
+          {t('auth.linkInvalid')}
         </FormAlert>
         <MissingText>
-          Reset links only work once and expire after a while.{' '}
+          {t('auth.linkInvalidHint')}{' '}
           <RequestLink component={Link} href="/forgot-password">
-            Request a new link
+            {t('auth.requestNewLink')}
           </RequestLink>
           .
         </MissingText>
@@ -135,8 +137,8 @@ export default function ResetPasswordForm() {
       <AuthPasswordField
         control={control}
         name="password"
-        label="New password"
-        placeholder="At least 8 characters"
+        label={t('auth.newPassword')}
+        placeholder={t('auth.newPasswordPlaceholder')}
         autoComplete="new-password"
         errorMessage={errors.password?.message}
       />
@@ -144,15 +146,15 @@ export default function ResetPasswordForm() {
       <AuthPasswordField
         control={control}
         name="confirmPassword"
-        label="Confirm new password"
-        placeholder="Repeat your new password"
+        label={t('auth.confirmNewPassword')}
+        placeholder={t('auth.confirmPasswordPlaceholder')}
         autoComplete="new-password"
         errorMessage={errors.confirmPassword?.message}
       />
 
       <AuthSubmitButton
-        label="Update password"
-        busyLabel="Updating..."
+        label={t('auth.updatePassword')}
+        busyLabel={t('auth.updating')}
         isSubmitting={isSubmitting}
       />
     </FormRoot>

@@ -9,6 +9,7 @@ import {
   forgotPasswordSchema,
   type ForgotPasswordValues,
 } from '../../domain/auth/credentials.schema';
+import { useI18n } from '../../i18n/I18nProvider';
 import { createClient } from '../../lib/supabase/client';
 import { AuthSubmitButton } from '../../ui-kit/AuthSubmitButton';
 import { AuthTextField } from '../../ui-kit/AuthTextField';
@@ -26,6 +27,7 @@ import {
 } from './styled';
 
 export default function ForgotPasswordForm() {
+  const { t } = useI18n();
   const {
     control,
     handleSubmit,
@@ -52,7 +54,7 @@ export default function ForgotPasswordForm() {
       }
       setSentTo(email);
     } catch {
-      setErrorMessage('An unexpected error occurred. Please try again.');
+      setErrorMessage(t('auth.unexpectedError'));
     }
   };
 
@@ -63,12 +65,11 @@ export default function ForgotPasswordForm() {
           <MailIcon />
         </IconCircle>
         <Box>
-          <SentTitle>Check your email</SentTitle>
+          <SentTitle>{t('auth.checkEmailTitle')}</SentTitle>
           <SentBody>
-            If an account exists for{' '}
+            {t('auth.forgotSentPrefix')}{' '}
             <EmailHighlight component="b">{sentTo}</EmailHighlight>
-            , we sent a link to reset your password. It may take a minute to arrive —
-            check your spam folder too.
+            {t('auth.forgotSentSuffix')}
           </SentBody>
         </Box>
       </SentRoot>
@@ -82,8 +83,8 @@ export default function ForgotPasswordForm() {
       <AuthTextField
         control={control}
         name="email"
-        label="Email address"
-        placeholder="you@clinic.com"
+        label={t('auth.emailLabel')}
+        placeholder={t('auth.emailPlaceholder')}
         type="email"
         autoComplete="email"
         icon={<EmailIcon />}
@@ -91,8 +92,8 @@ export default function ForgotPasswordForm() {
       />
 
       <AuthSubmitButton
-        label="Send reset link"
-        busyLabel="Sending..."
+        label={t('auth.sendResetLink')}
+        busyLabel={t('auth.sending')}
         isSubmitting={isSubmitting}
       />
     </FormRoot>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useEffect } from 'react';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { createClient } from '../../lib/supabase/client';
 
 import {
@@ -38,6 +39,7 @@ export default function CheckEmailNotice({
   resendMessage,
   resendError,
 }: CheckEmailNoticeProps) {
+  const { t } = useI18n();
   const router = useRouter();
 
   useEffect(() => {
@@ -84,20 +86,19 @@ export default function CheckEmailNotice({
       </IconCircle>
 
       <Box>
-        <NoticeTitle>Check your inbox</NoticeTitle>
+        <NoticeTitle>{t('auth.checkInbox')}</NoticeTitle>
         <NoticeBody>
-          We sent a confirmation link to{' '}
+          {t('auth.confirmSentPrefix')}{' '}
           <EmailHighlight component="b">{email}</EmailHighlight>
           .
           <br />
-          Click it and you&apos;ll land right in your profile — already signed in.
-          This page will follow along automatically.
+          {t('auth.confirmSentBody')}
         </NoticeBody>
       </Box>
 
       <WaitingRow>
         <WaitingSpinner size={13} thickness={5} />
-        <WaitingText>Waiting for confirmation...</WaitingText>
+        <WaitingText>{t('auth.waitingConfirmation')}</WaitingText>
       </WaitingRow>
 
       {resendMessage && <ResendAlert severity="success">{resendMessage}</ResendAlert>}
@@ -108,19 +109,19 @@ export default function CheckEmailNotice({
         {isResending ? (
           <>
             <CircularProgress size={18} color="inherit" thickness={5} />
-            <span>Sending...</span>
+            <span>{t('auth.sending')}</span>
           </>
         ) : (
-          'Resend email'
+          t('auth.resendEmail')
         )}
       </ResendButton>
 
       <FooterText>
-        Didn&apos;t get it? Check your spam folder, or{' '}
+        {t('auth.didntGetItPrefix')}{' '}
         <SignInLink component={Link} href="/login">
-          sign in
+          {t('auth.signInLower')}
         </SignInLink>{' '}
-        if you&apos;ve already confirmed.
+        {t('auth.didntGetItSuffix')}
       </FooterText>
     </Root>
   );

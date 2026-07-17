@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { type ApplicationView, fetchMyApplications, withdrawApplication } from '../../lib/api/applications';
 import { startConversation } from '../../lib/api/chats';
 import { getErrorMessage } from '../../lib/errors';
@@ -48,6 +49,7 @@ import {
 } from './styled';
 
 function DoctorApplicationsContent() {
+  const { t } = useI18n();
   const router = useRouter();
   const { toast } = useToast();
   const [applications, setApplications] = useState<ApplicationView[]>([]);
@@ -64,7 +66,7 @@ function DoctorApplicationsContent() {
       setApplications(data);
     } catch (err) {
       console.error('Failed to load applications:', err);
-      setError(getErrorMessage(err, 'Failed to load your applications. Please check your connection and try again.'));
+      setError(getErrorMessage(err, t('applications.loadFailed')));
     } finally {
       setLoading(false);
     }
@@ -81,7 +83,7 @@ function DoctorApplicationsContent() {
       router.push(`/messages/${conversationId}`);
     } catch (err) {
       console.error('Failed to open conversation:', err);
-      toast(getErrorMessage(err, 'Failed to open the conversation.'), 'error');
+      toast(getErrorMessage(err, t('applications.openChatFailed')), 'error');
       setActionLoading(null);
     }
   };
@@ -92,10 +94,10 @@ function DoctorApplicationsContent() {
       setActionLoading(id);
       await withdrawApplication(id);
       await loadApplications();
-      toast('Application withdrawn.', 'success');
+      toast(t('applications.withdrawn'), 'success');
     } catch (err) {
       console.error('Failed to withdraw application:', err);
-      toast(getErrorMessage(err, 'Failed to withdraw the application.'), 'error');
+      toast(getErrorMessage(err, t('applications.withdrawFailed')), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -107,10 +109,10 @@ function DoctorApplicationsContent() {
       <PageContainer maxWidth="md">
         <PageIntro>
           <PageTitle variant="h4" fontWeight={850}>
-            My applications
+            {t('applications.title')}
           </PageTitle>
           <Typography variant="body1" color="text.secondary">
-            Here you can track the status of every application you&apos;ve submitted.
+            {t('applications.intro')}
           </Typography>
         </PageIntro>
 
@@ -124,7 +126,7 @@ function DoctorApplicationsContent() {
             severity="error"
             action={
               <Button color="inherit" size="small" onClick={loadApplications}>
-                Retry
+                {t('common.retry')}
               </Button>
             }
           >
@@ -133,9 +135,9 @@ function DoctorApplicationsContent() {
         ) : applications.length === 0 ? (
           <EmptyState
             icon={<WorkOutlineIcon />}
-            title="You haven't applied to any jobs yet"
-            description="Find the right opportunities for you in our job listings!"
-            actionLabel="Browse jobs"
+            title={t('applications.emptyTitle')}
+            description={t('applications.emptyDesc')}
+            actionLabel={t('applications.browseJobs')}
             actionHref="/jobs"
           />
         ) : (
@@ -162,7 +164,7 @@ function DoctorApplicationsContent() {
                           <LaunchIcon />
                         </JobTitleLink>
                         <Typography variant="body2" color="text.secondary" fontWeight={650}>
-                          {job.employerName || 'Medical employer'}
+                          {job.employerName || t('jobs.medicalEmployer')}
                         </Typography>
                       </TitleBlock>
                       <StatusChip label={stat.label} color={stat.color} />
@@ -178,7 +180,9 @@ function DoctorApplicationsContent() {
                         />
                       )}
                       <MetaChip
-                        label={`Applied: ${new Date(app.createdAt).toLocaleDateString('en-US')}`}
+                        label={t('applications.appliedOn', {
+                          date: new Date(app.createdAt).toLocaleDateString('en-US'),
+                        })}
                         size="small"
                         variant="outlined"
                       />
@@ -197,11 +201,11 @@ function DoctorApplicationsContent() {
                           onClick={() => setWithdrawTarget(app.id)}
                           startIcon={isWithdrawing ? <CircularProgress size={12} color="error" /> : <RemoveCircleOutlineIcon />}
                         >
-                          {isWithdrawing ? 'Withdrawing...' : 'Withdraw application'}
+                          {isWithdrawing ? t('applications.withdrawing') : t('applications.withdrawApplication')}
                         </PillButton>
                       ) : (
                         <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                          This action is unavailable for the current status
+                          {t('applications.statusUnavailable')}
                         </Typography>
                       )}
 
@@ -218,7 +222,7 @@ function DoctorApplicationsContent() {
                           )
                         }
                       >
-                        Message
+                        {t('applications.message')}
                       </PillButton>
                     </Stack>
                   </ApplicationCardContent>
@@ -229,23 +233,22 @@ function DoctorApplicationsContent() {
         )}
 
         <Dialog open={!!withdrawTarget} onClose={() => setWithdrawTarget(null)} maxWidth="xs" fullWidth>
-          <WithdrawDialogTitle>Withdraw application?</WithdrawDialogTitle>
+          <WithdrawDialogTitle>{t('applications.withdrawTitle')}</WithdrawDialogTitle>
           <DialogContent>
             <DialogContentText>
-              The employer will no longer see your application. You can re-apply to this job later
-              if you change your mind.
+              {t('applications.withdrawBody')}
             </DialogContentText>
           </DialogContent>
           <WithdrawDialogActions>
             <Button variant="outlined" onClick={() => setWithdrawTarget(null)}>
-              Keep application
+              {t('applications.keepApplication')}
             </Button>
             <Button
               variant="contained"
               color="error"
               onClick={() => withdrawTarget && handleWithdraw(withdrawTarget)}
             >
-              Withdraw
+              {t('applications.withdraw')}
             </Button>
           </WithdrawDialogActions>
         </Dialog>

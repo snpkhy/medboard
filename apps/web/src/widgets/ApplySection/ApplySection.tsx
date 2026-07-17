@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 
 import { useAuth } from '../../application/auth/useAuth';
+import { useI18n } from '../../i18n/I18nProvider';
 import { applyToJob, checkMyApplicationStatus } from '../../lib/api/applications';
 import { getErrorMessage } from '../../lib/errors';
 
@@ -27,6 +28,7 @@ interface ApplySectionProps {
 }
 
 export function ApplySection({ jobId }: ApplySectionProps) {
+  const { t } = useI18n();
   const router = useRouter();
   const { role, isAuthenticated, loading: authLoading } = useAuth();
   const [hasApplied, setHasApplied] = useState(false);
@@ -90,7 +92,7 @@ export function ApplySection({ jobId }: ApplySectionProps) {
       setDialogOpen(false);
     } catch (err: unknown) {
       console.error(err);
-      setError(getErrorMessage(err, 'Something went wrong. Please try again.'));
+      setError(getErrorMessage(err, t('jobs.applyError')));
     } finally {
       setSubmitting(false);
     }
@@ -105,7 +107,7 @@ export function ApplySection({ jobId }: ApplySectionProps) {
         size="large"
         startIcon={<CheckCircleOutlineRoundedIcon />}
       >
-        Application submitted
+        {t('jobs.applicationSubmitted')}
       </AppliedButton>
     );
   }
@@ -119,21 +121,21 @@ export function ApplySection({ jobId }: ApplySectionProps) {
         size="large"
         onClick={handleApplyClick}
       >
-        Apply
+        {t('jobs.apply')}
       </ApplyButton>
 
       <Dialog open={dialogOpen} onClose={handleClose} maxWidth="sm" fullWidth>
-        <CoverLetterDialogTitle>Cover letter</CoverLetterDialogTitle>
+        <CoverLetterDialogTitle>{t('jobs.coverLetter')}</CoverLetterDialogTitle>
         <form onSubmit={handleSubmit}>
           <CoverLetterDialogContent>
             <DialogHint variant="body2" color="text.secondary">
-              Tell the employer why you&apos;re a great fit for this role. Adding a cover letter significantly increases your chances of getting a response.
+              {t('jobs.coverLetterHint')}
             </DialogHint>
             <CoverLetterField
               autoFocus
               multiline
               rows={5}
-              placeholder="Write a few words about your experience and motivation..."
+              placeholder={t('jobs.coverLetterPlaceholder')}
               fullWidth
               variant="outlined"
               value={coverLetter}
@@ -145,10 +147,10 @@ export function ApplySection({ jobId }: ApplySectionProps) {
           </CoverLetterDialogContent>
           <CoverLetterDialogActions>
             <CancelButton onClick={handleClose} disabled={submitting} variant="outlined">
-              Cancel
+              {t('common.cancel')}
             </CancelButton>
             <SubmitButton type="submit" disabled={submitting} variant="contained">
-              {submitting ? 'Submitting...' : 'Submit application'}
+              {submitting ? t('jobs.submitting') : t('jobs.submitApplication')}
             </SubmitButton>
           </CoverLetterDialogActions>
         </form>

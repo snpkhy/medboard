@@ -1,3 +1,5 @@
+'use client';
+
 import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
 import BoltIcon from '@mui/icons-material/Bolt';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
@@ -7,6 +9,7 @@ import Link from 'next/link';
 
 import { type JobSummary } from '@medboard/shared-types';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { employmentLabel, formatSalary, shiftLabel } from '../../lib/format';
 import { SaveJobButton } from '../SaveJobButton';
 
@@ -35,12 +38,17 @@ interface Props {
 }
 
 export function JobCard({ job }: Props) {
+  const { t } = useI18n();
   const salary = formatSalary(job);
   const shift = shiftLabel(job.shift);
 
   const avatarLetter = (job.employerName || job.title).charAt(0).toUpperCase();
   const periodLabel =
-    job.salaryPeriod === 'YEAR' ? 'year' : job.salaryPeriod === 'WEEK' ? 'week' : 'hr';
+    job.salaryPeriod === 'YEAR'
+      ? t('jobs.perYear')
+      : job.salaryPeriod === 'WEEK'
+        ? t('jobs.perWeek')
+        : t('jobs.perHour');
 
   return (
     <CardRoot variant="outlined">
@@ -55,7 +63,7 @@ export function JobCard({ job }: Props) {
               <TitleBlock>
                 <JobTitle variant="h6">{job.title}</JobTitle>
                 <Typography variant="body2" color="text.secondary" fontWeight={600}>
-                  {job.employerName || 'Medical employer'}
+                  {job.employerName || t('jobs.medicalEmployer')}
                 </Typography>
               </TitleBlock>
 
@@ -82,8 +90,8 @@ export function JobCard({ job }: Props) {
                     variant="outlined"
                   />
                 )}
-                {job.remote && <RemoteChip label="Remote" size="small" />}
-                {job.urgent && <UrgentChip icon={<BoltIcon />} label="Urgent" size="small" />}
+                {job.remote && <RemoteChip label={t('jobs.remote')} size="small" />}
+                {job.urgent && <UrgentChip icon={<BoltIcon />} label={t('jobs.urgent')} size="small" />}
               </ChipRow>
             </ContentColumn>
           </Stack>
@@ -96,7 +104,7 @@ export function JobCard({ job }: Props) {
                   <SalaryPeriodText component="span">/ {periodLabel}</SalaryPeriodText>
                 </SalaryAmount>
               ) : (
-                <SalaryNegotiable component="span">Salary negotiable</SalaryNegotiable>
+                <SalaryNegotiable component="span">{t('jobs.salaryNegotiable')}</SalaryNegotiable>
               )}
             </Box>
 

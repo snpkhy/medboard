@@ -6,6 +6,7 @@ import { Tooltip } from '@mui/material';
 
 import { useAuth } from '../../application/auth/useAuth';
 import { useSavedJob } from '../../application/jobs/useSavedJobs';
+import { useI18n } from '../../i18n/I18nProvider';
 
 import { SaveIconButton } from './styled';
 
@@ -16,6 +17,7 @@ interface Props {
 
 /** Bookmark toggle shown to doctors only. Renders nothing for guests/employers. */
 export function SaveJobButton({ jobId, size = 'small' }: Props) {
+  const { t } = useI18n();
   const { role, isAuthenticated, loading } = useAuth();
   const enabled = !loading && isAuthenticated && role === 'DOCTOR';
   const { saved, busy, toggle } = useSavedJob(jobId, enabled);
@@ -23,11 +25,11 @@ export function SaveJobButton({ jobId, size = 'small' }: Props) {
   if (!enabled) return null;
 
   return (
-    <Tooltip title={saved ? 'Remove from saved' : 'Save job'}>
+    <Tooltip title={saved ? t('jobs.removeFromSaved') : t('jobs.saveJob')}>
       <SaveIconButton
         size={size}
         saved={saved}
-        aria-label={saved ? 'Remove job from saved' : 'Save job'}
+        aria-label={saved ? t('jobs.removeFromSaved') : t('jobs.saveJob')}
         aria-pressed={saved}
         disabled={busy}
         onClick={(event) => {

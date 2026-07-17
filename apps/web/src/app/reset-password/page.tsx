@@ -13,10 +13,10 @@ export default function ResetPasswordPage() {
   return (
     <AuthLayout mode="login">
       <AuthFormContainer
-        title="Set a new password"
-        subtitle="Choose a new password for your account."
-        switchPrompt="Remembered it?"
-        switchLabel="Back to sign in"
+        titleKey="auth.resetTitle"
+        subtitleKey="auth.resetSubtitle"
+        switchPromptKey="auth.rememberedIt"
+        switchLabelKey="auth.backToSignIn"
         switchHref="/login"
       >
         <ResetPasswordForm />
