@@ -39,7 +39,7 @@ export const CompanyAvatar = styled(Avatar)(({ theme }) =>
   theme.unstable_sx({
     width: { xs: 72, md: 84 },
     height: { xs: 72, md: 84 },
-    bgcolor: '#EDF2F9',
+    bgcolor: 'brand.tint',
     color: 'primary.main',
     fontWeight: 800,
     fontSize: '2.5rem',
@@ -56,15 +56,15 @@ export const JobTitle = styled(Typography)(({ theme }) =>
 ) as typeof Typography;
 
 export const UrgentBoltIcon = styled(BoltIcon)(({ theme }) =>
-  theme.unstable_sx({ color: '#8E2814 !important' }),
+  theme.unstable_sx({ color: 'error.main' }),
 );
 
 export const UrgentChip = styled(Chip)(({ theme }) =>
   theme.unstable_sx({
-    bgcolor: '#FBE9E7',
-    color: '#C45C3A',
+    bgcolor: 'error.light',
+    color: 'error.main',
     fontWeight: 750,
-    '& .MuiChip-icon': { color: '#C45C3A' },
+    '& .MuiChip-icon': { color: 'error.main' },
   }),
 );
 
@@ -142,7 +142,7 @@ export const RequirementIcon = styled(ListItemIcon)(({ theme }) =>
 );
 
 export const CheckIcon = styled(CheckCircleIcon)(({ theme }) =>
-  theme.unstable_sx({ color: '#2E8B57', fontSize: 22 }),
+  theme.unstable_sx({ color: 'success.main', fontSize: 22 }),
 );
 
 export const BenefitIcon = styled(AutoAwesomeOutlinedIcon)(({ theme }) =>

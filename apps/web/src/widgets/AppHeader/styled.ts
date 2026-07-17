@@ -21,7 +21,8 @@ import Link from 'next/link';
 export const HeaderBar = styled(AppBar)(({ theme }) =>
   theme.unstable_sx({
     height: 70,
-    background: 'rgba(255,255,255,0.85)',
+    background:
+      theme.palette.mode === 'dark' ? 'rgba(22,30,46,0.85)' : 'rgba(255,255,255,0.85)',
     backdropFilter: 'saturate(1.4) blur(12px)',
     borderBottom: '1px solid',
     borderColor: 'divider',
@@ -60,11 +61,11 @@ export const NavItem = styled(Link, {
     fontSize: '0.9375rem',
     fontWeight: 650,
     color: active ? 'primary.dark' : 'text.secondary',
-    bgcolor: active ? '#EDF2F9' : 'transparent',
+    bgcolor: active ? 'brand.tint' : 'transparent',
     textDecoration: 'none',
     transition: 'all 0.15s ease-in-out',
     '&:hover': {
-      bgcolor: active ? '#EDF2F9' : '#F6F8FB',
+      bgcolor: active ? 'brand.tint' : 'brand.hover',
       color: active ? 'primary.dark' : 'text.primary',
     },
   }),
@@ -94,8 +95,9 @@ export const AccountAvatar = styled(Avatar)(({ theme }) =>
     color: 'primary.contrastText',
     fontWeight: 750,
     fontSize: 13,
-    border: '2px solid #fff',
-    boxShadow: '0 0 0 1.5px #E2E8F0',
+    border: '2px solid',
+    borderColor: 'background.paper',
+    boxShadow: `0 0 0 1.5px ${theme.palette.divider}`,
   }),
 );
 
@@ -142,6 +144,6 @@ export const AccountMenuItem = styled(MenuItem, {
 
 export const NavDrawer = styled(Drawer)(({ theme }) =>
   theme.unstable_sx({
-    '& .MuiDrawer-paper': { width: 260, pt: 1 },
+    '& .MuiDrawer-paper': { width: 260, pt: 1, display: 'flex', flexDirection: 'column' },
   }),
 );

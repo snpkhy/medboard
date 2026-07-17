@@ -30,7 +30,7 @@ export const RoleChip = styled(Chip)(({ theme }) =>
   theme.unstable_sx({
     borderRadius: 999,
     fontWeight: 700,
-    bgcolor: '#EDF2F9',
+    bgcolor: 'brand.tint',
     color: 'primary.dark',
   }),
 );
@@ -59,7 +59,7 @@ export const CompletenessCaption = styled(Typography)(({ theme }) =>
     fontSize: 12,
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
-    color: '#8896A6',
+    color: 'brand.muted',
     fontWeight: 700,
   }),
 );
@@ -68,7 +68,7 @@ export const CompletenessBar = styled(LinearProgress)(({ theme }) =>
   theme.unstable_sx({
     height: 8,
     borderRadius: 999,
-    bgcolor: '#EDF2F9',
+    bgcolor: 'brand.tint',
     '& .MuiLinearProgress-bar': { borderRadius: 999 },
   }),
 );

@@ -146,7 +146,7 @@ export const SelectedJobTitle = styled(Typography)(({ theme }) =>
 export const ApplicantsHeader = styled(Stack)(({ theme }) => theme.unstable_sx({ mb: 2 }));
 
 export const CountChip = styled(Chip)(({ theme }) =>
-  theme.unstable_sx({ fontWeight: 750, bgcolor: '#EDF2F9', color: 'primary.dark' }),
+  theme.unstable_sx({ fontWeight: 750, bgcolor: 'brand.tint', color: 'primary.dark' }),
 );
 
 export const CountChipIcon = styled(PeopleAltOutlinedIcon)(({ theme }) =>
@@ -210,7 +210,7 @@ export const CoverLetterBox = styled(Box)(({ theme }) =>
   theme.unstable_sx({
     mt: 1.5,
     p: 2,
-    bgcolor: '#EDF2F9',
+    bgcolor: 'brand.tint',
     borderRadius: 2.5,
     borderLeft: '3px solid',
     borderColor: 'primary.main',

@@ -22,8 +22,8 @@ export const CheckRowRoot = styled(Box, {
     color: checked ? 'text.primary' : 'text.secondary',
     fontWeight: checked ? 600 : 400,
     transition: 'background 0.12s',
-    '&:hover': { bgcolor: '#F6F8FB' },
-    '&:focus-visible': { outline: '2px solid #2B4C7E', outlineOffset: -2 },
+    '&:hover': { bgcolor: 'brand.canvas' },
+    '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: -2 },
   }),
 );
 
@@ -35,8 +35,8 @@ export const CheckBoxSquare = styled(Box, {
     height: 19,
     borderRadius: '6px',
     border: '1.6px solid',
-    borderColor: checked ? '#2B4C7E' : '#E2E8F0',
-    bgcolor: checked ? '#2B4C7E' : 'transparent',
+    borderColor: checked ? 'primary.main' : 'divider',
+    bgcolor: checked ? 'primary.main' : 'transparent',
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -55,7 +55,7 @@ export const CheckMarkIcon = styled(CheckRoundedIcon)(({ theme }) =>
 /* FilterSection */
 
 export const SectionRoot = styled(Box)(({ theme }) =>
-  theme.unstable_sx({ py: 1.5, px: 2.25, borderBottom: '1px solid', borderColor: '#EDF2F9' }),
+  theme.unstable_sx({ py: 1.5, px: 2.25, borderBottom: '1px solid', borderColor: 'brand.tint' }),
 );
 
 export const SectionToggle = styled(Box)(({ theme }) =>
@@ -70,7 +70,7 @@ export const SectionToggle = styled(Box)(({ theme }) =>
     fontFamily: 'inherit',
     px: 0,
     py: 0.5,
-    '&:focus-visible': { outline: '2px solid #2B4C7E', outlineOffset: 2, borderRadius: '6px' },
+    '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 2, borderRadius: '6px' },
   }),
 ) as typeof Box;
 
@@ -79,13 +79,13 @@ export const SectionTitle = styled(Typography)(({ theme }) =>
     fontSize: 13,
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
-    color: '#8896A6',
+    color: 'brand.muted',
     fontWeight: 700,
   }),
 ) as typeof Typography;
 
 export const SectionActiveCount = styled(Typography)(({ theme }) =>
-  theme.unstable_sx({ ml: 0.75, color: '#2B4C7E', fontWeight: 750, fontSize: 12.5 }),
+  theme.unstable_sx({ ml: 0.75, color: 'primary.main', fontWeight: 750, fontSize: 12.5 }),
 ) as typeof Typography;
 
 export const SectionExpandIcon = styled(ExpandMoreRoundedIcon, {
@@ -93,7 +93,7 @@ export const SectionExpandIcon = styled(ExpandMoreRoundedIcon, {
 })<{ open?: boolean }>(({ theme, open }) =>
   theme.unstable_sx({
     fontSize: 20,
-    color: '#8896A6',
+    color: 'brand.muted',
     transform: open ? 'rotate(180deg)' : 'none',
     transition: 'transform 0.18s',
   }),
@@ -111,7 +111,7 @@ export const ShowAllButton = styled(Typography)(({ theme }) =>
   theme.unstable_sx({
     border: 0,
     bgcolor: 'transparent',
-    color: '#2B4C7E',
+    color: 'primary.main',
     fontFamily: 'inherit',
     fontWeight: 650,
     fontSize: '0.8438rem',
@@ -136,7 +136,7 @@ export const RoundedTextField = styled(TextField)(({ theme }) =>
 
 export const PanelRoot = styled(Box)(({ theme }) =>
   theme.unstable_sx({
-    bgcolor: '#fff',
+    bgcolor: 'background.paper',
     border: '1px solid',
     borderColor: 'divider',
     borderRadius: '18px',
@@ -164,7 +164,7 @@ export const ClearAllButton = styled(Typography)(({ theme }) =>
   theme.unstable_sx({
     border: 0,
     bgcolor: 'transparent',
-    color: '#2B4C7E',
+    color: 'primary.main',
     fontFamily: 'inherit',
     fontWeight: 650,
     fontSize: '0.8438rem',
@@ -174,7 +174,7 @@ export const ClearAllButton = styled(Typography)(({ theme }) =>
 ) as typeof Typography;
 
 export const SearchBox = styled(Box)(({ theme }) =>
-  theme.unstable_sx({ p: 2.25, borderBottom: '1px solid', borderColor: '#EDF2F9' }),
+  theme.unstable_sx({ p: 2.25, borderBottom: '1px solid', borderColor: 'brand.tint' }),
 );
 
 export const LocationPayColumn = styled(Box)(({ theme }) =>
@@ -190,7 +190,7 @@ export const MobileBar = styled(Box)(({ theme }) =>
 );
 
 export const MobileFiltersButton = styled(Button)(({ theme }) =>
-  theme.unstable_sx({ bgcolor: '#fff' }),
+  theme.unstable_sx({ bgcolor: 'background.paper' }),
 );
 
 /** Former `PaperProps.sx` on the mobile drawer. */

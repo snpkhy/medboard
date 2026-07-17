@@ -31,17 +31,17 @@ export const ProfileAvatar = styled(Avatar)(({ theme }) =>
     color: 'primary.contrastText',
     fontWeight: 750,
     fontSize: 13,
-    border: '2px solid #fff',
-    boxShadow: '0 0 0 1.5px #E2E8F0',
+    border: `2px solid ${theme.palette.background.paper}`,
+    boxShadow: `0 0 0 1.5px ${theme.palette.divider}`,
   }),
 );
 
 export const SignInButton = styled(Button)(({ theme }) =>
   theme.unstable_sx({
-    borderColor: '#E2E8F0',
+    borderColor: 'divider',
     color: 'text.primary',
     whiteSpace: 'nowrap',
-    '&:hover': { borderColor: '#A0AEC0', bgcolor: '#F6F8FB' },
+    '&:hover': { borderColor: 'brand.borderStrong', bgcolor: 'brand.canvas' },
   }),
 ) as typeof Button;
 

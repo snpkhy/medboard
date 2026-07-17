@@ -32,7 +32,7 @@ export const RoleCardButton = styled(ButtonBase, {
     borderRadius: '12px',
     border: '1.6px solid',
     borderColor: selected ? 'primary.main' : 'divider',
-    bgcolor: selected ? '#EDF2F9' : 'background.paper',
+    bgcolor: selected ? 'brand.tint' : 'background.paper',
     transition: 'all 0.14s ease',
     '&:hover': {
       borderColor: selected ? 'primary.main' : 'primary.light',
@@ -47,7 +47,7 @@ export const RoleIconBox = styled(Box, {
     width: 38,
     height: 38,
     borderRadius: '11px',
-    bgcolor: selected ? 'primary.main' : '#F6F8FB',
+    bgcolor: selected ? 'primary.main' : 'brand.canvas',
     color: selected ? '#fff' : 'primary.dark',
     display: 'inline-flex',
     alignItems: 'center',

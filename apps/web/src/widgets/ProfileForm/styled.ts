@@ -18,7 +18,7 @@ export const SectionLabel = styled(Typography)(({ theme }) =>
     fontSize: 13,
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
-    color: '#8896A6',
+    color: 'brand.muted',
     fontWeight: 700,
     mb: 1.5,
   }),

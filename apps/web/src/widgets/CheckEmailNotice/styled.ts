@@ -24,7 +24,7 @@ export const IconCircle = styled(Box)(({ theme }) =>
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    bgcolor: '#EDF2F9',
+    bgcolor: 'brand.tint',
     color: 'primary.dark',
   }),
 );

@@ -11,7 +11,7 @@ export const LayoutRoot = styled(Box)(({ theme }) =>
     display: 'flex',
     minHeight: '100vh',
     width: '100%',
-    bgcolor: '#ffffff',
+    bgcolor: 'background.paper',
   }),
 );
 
@@ -32,7 +32,7 @@ export const FormSide = styled(Box)(({ theme }) =>
     justifyContent: 'center',
     alignItems: 'center',
     px: { xs: '24px', sm: '48px', lg: '64px' },
-    bgcolor: '#ffffff',
+    bgcolor: 'background.paper',
   }),
 );
 
@@ -40,7 +40,7 @@ export const FormSlot = styled(Box)(({ theme }) =>
   theme.unstable_sx({
     width: '100%',
     maxWidth: '420px',
-    bgcolor: '#ffffff',
+    bgcolor: 'background.paper',
     p: 0,
     display: 'flex',
     flexDirection: 'column',

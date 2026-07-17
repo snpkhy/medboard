@@ -8,5 +8,5 @@ export const SortFormControl = styled(FormControl)(({ theme }) =>
 );
 
 export const SortSelect = styled(Select)(({ theme }) =>
-  theme.unstable_sx({ borderRadius: '12px', bgcolor: '#fff', fontWeight: 600 }),
+  theme.unstable_sx({ borderRadius: '12px', bgcolor: 'background.paper', fontWeight: 600 }),
 ) as unknown as typeof Select;

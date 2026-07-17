@@ -31,7 +31,7 @@ export const StatValue = styled(Typography)(({ theme }) =>
 );
 
 export const StatLabel = styled(Typography)(({ theme }) =>
-  theme.unstable_sx({ color: '#8896A6', fontSize: 14 }),
+  theme.unstable_sx({ color: 'brand.muted', fontSize: 14 }),
 );
 
 export const StatDivider = styled(Divider)(({ theme }) =>
@@ -45,7 +45,7 @@ export const StatDivider = styled(Divider)(({ theme }) =>
 export const HowStepCard = styled(Box)(({ theme }) =>
   theme.unstable_sx({
     flex: 1,
-    bgcolor: '#fff',
+    bgcolor: 'background.paper',
     border: '1px solid',
     borderColor: 'divider',
     borderRadius: '18px',
@@ -63,8 +63,8 @@ export const HowStepIconBadge = styled(Box)(({ theme }) =>
     width: 46,
     height: 46,
     borderRadius: '14px',
-    bgcolor: '#EDF2F9',
-    color: '#1D3461',
+    bgcolor: 'brand.tint',
+    color: 'brand.tintText',
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -75,7 +75,7 @@ export const HowStepNumber = styled(Typography)(({ theme }) =>
   theme.unstable_sx({
     fontWeight: 800,
     fontSize: 28,
-    color: '#E2E8F0',
+    color: 'text.disabled',
     fontVariantNumeric: 'tabular-nums',
   }),
 );
@@ -85,7 +85,7 @@ export const HowStepTitle = styled(Typography)(({ theme }) =>
 );
 
 export const HowStepBody = styled(Typography)(({ theme }) =>
-  theme.unstable_sx({ color: '#556A82', fontSize: '0.9063rem', lineHeight: 1.5, mt: 0.9 }),
+  theme.unstable_sx({ color: 'text.secondary', fontSize: '0.9063rem', lineHeight: 1.5, mt: 0.9 }),
 );
 
 export const StepPersonIcon = styled(PersonOutlineRoundedIcon)(({ theme }) =>
@@ -110,10 +110,11 @@ export const LandingHeader = styled(Box)(({ theme }) =>
     top: 0,
     zIndex: 30,
     height: 70,
-    background: 'rgba(255,255,255,0.8)',
+    background:
+      theme.palette.mode === 'dark' ? 'rgba(14,20,32,0.8)' : 'rgba(255,255,255,0.8)',
     backdropFilter: 'saturate(1.4) blur(12px)',
     borderBottom: '1px solid',
-    borderColor: '#EDF2F9',
+    borderColor: 'divider',
   }),
 ) as typeof Box;
 
@@ -142,7 +143,7 @@ export const HeaderNavLink = styled(Typography)(({ theme }) =>
     color: 'text.secondary',
     cursor: 'pointer',
     transition: 'all 0.14s',
-    '&:hover': { bgcolor: '#F6F8FB', color: 'text.primary' },
+    '&:hover': { bgcolor: 'brand.canvas', color: 'text.primary' },
   }),
 ) as typeof Typography;
 
@@ -162,8 +163,11 @@ export const HeroSection = styled(Box)(({ theme }) =>
       position: 'absolute',
       inset: 0,
       zIndex: 0,
+      // Subtle brand glow; muted on dark so it reads as depth, not a spotlight.
       background:
-        'radial-gradient(120% 90% at 88% -10%, #D8E4F0 0%, transparent 55%), radial-gradient(90% 80% at 50% 120%, #EDF2F9 0%, transparent 60%)',
+        theme.palette.mode === 'dark'
+          ? 'radial-gradient(120% 90% at 88% -10%, rgba(82,134,206,0.12) 0%, transparent 55%), radial-gradient(90% 80% at 50% 120%, rgba(82,134,206,0.08) 0%, transparent 60%)'
+          : 'radial-gradient(120% 90% at 88% -10%, #D8E4F0 0%, transparent 55%), radial-gradient(90% 80% at 50% 120%, #EDF2F9 0%, transparent 60%)',
       pointerEvents: 'none',
     },
   }),
@@ -186,10 +190,10 @@ export const TrustChip = styled(Box)(({ theme }) =>
     display: 'inline-flex',
     alignItems: 'center',
     gap: 1,
-    bgcolor: '#fff',
+    bgcolor: 'background.paper',
     border: '1px solid',
     borderColor: 'divider',
-    color: '#1D3461',
+    color: 'brand.tintText',
     fontSize: '0.8438rem',
     fontWeight: 650,
     px: 1.75,
@@ -227,9 +231,9 @@ export const HeroCtaRow = styled(Box)(({ theme }) =>
 
 export const HeroOutlinedButton = styled(Button)(({ theme }) =>
   theme.unstable_sx({
-    borderColor: '#E2E8F0',
+    borderColor: 'divider',
     color: 'text.primary',
-    '&:hover': { borderColor: '#A0AEC0', bgcolor: '#F6F8FB' },
+    '&:hover': { borderColor: 'brand.borderStrong', bgcolor: 'brand.canvas' },
   }),
 ) as typeof Button;
 
@@ -280,9 +284,9 @@ export const HeroJobCard = styled(Box)(({ theme }) =>
     position: 'relative',
     zIndex: 2,
     width: { xs: '80%', md: 330 },
-    bgcolor: '#fff',
+    bgcolor: 'background.paper',
     borderRadius: '18px',
-    border: '1px solid #E2E8F0',
+    border: `1px solid ${theme.palette.divider}`,
     boxShadow: '0 1px 2px rgba(30,50,80,0.06)',
     p: 2.25,
     transform: 'rotate(-1.5deg)',
@@ -302,7 +306,7 @@ export const JobCardTitle = styled(Typography)(({ theme }) =>
 );
 
 export const JobCardOrg = styled(Typography)(({ theme }) =>
-  theme.unstable_sx({ color: '#8896A6', fontSize: 13 }),
+  theme.unstable_sx({ color: 'brand.muted', fontSize: 13 }),
 );
 
 export const UrgentBadge = styled(Box)(({ theme }) =>
@@ -312,8 +316,8 @@ export const UrgentBadge = styled(Box)(({ theme }) =>
     px: 1.25,
     py: 0.5,
     borderRadius: '8px',
-    bgcolor: '#FBE9E7',
-    color: '#C45C3A',
+    bgcolor: 'error.light',
+    color: 'error.main',
     flexShrink: 0,
   }),
 );
@@ -329,9 +333,9 @@ export const JobTag = styled(Box)(({ theme }) =>
     px: 1.25,
     py: 0.5,
     borderRadius: '8px',
-    bgcolor: '#F6F8FB',
-    border: '1px solid #EDF2F9',
-    color: '#556A82',
+    bgcolor: 'brand.canvas',
+    border: `1px solid ${theme.palette.brand.tint}`,
+    color: 'text.secondary',
   }),
 );
 
@@ -345,20 +349,20 @@ export const JobCardFooter = styled(Box)(({ theme }) =>
 );
 
 export const SalaryLabel = styled(Typography)(({ theme }) =>
-  theme.unstable_sx({ color: '#8896A6', fontSize: 12 }),
+  theme.unstable_sx({ color: 'brand.muted', fontSize: 12 }),
 );
 
 export const SalaryValue = styled(Typography)(({ theme }) =>
   theme.unstable_sx({
     fontWeight: 800,
     fontSize: 19,
-    color: '#1D3461',
+    color: 'brand.tintText',
     fontVariantNumeric: 'tabular-nums',
   }),
 );
 
 export const SalaryUnit = styled(Typography)(({ theme }) =>
-  theme.unstable_sx({ fontSize: 12, fontWeight: 600, color: '#8896A6' }),
+  theme.unstable_sx({ fontSize: 12, fontWeight: 600, color: 'brand.muted' }),
 ) as typeof Typography;
 
 export const ProCard = styled(Box)(({ theme }) =>
@@ -369,9 +373,9 @@ export const ProCard = styled(Box)(({ theme }) =>
     right: '-2%',
     bottom: '6%',
     width: 230,
-    bgcolor: '#fff',
+    bgcolor: 'background.paper',
     borderRadius: '18px',
-    border: '1px solid #E2E8F0',
+    border: `1px solid ${theme.palette.divider}`,
     boxShadow: '0 1px 2px rgba(30,50,80,0.06)',
     p: 2,
     transform: 'rotate(3deg)',
@@ -383,8 +387,8 @@ export const ProAvatar = styled(Box)(({ theme }) =>
     width: 48,
     height: 48,
     borderRadius: '50%',
-    bgcolor: '#EDF2F9',
-    color: '#2B4C7E',
+    bgcolor: 'brand.tint',
+    color: 'primary.main',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -399,7 +403,7 @@ export const ProName = styled(Typography)(({ theme }) =>
 );
 
 export const ProRole = styled(Typography)(({ theme }) =>
-  theme.unstable_sx({ color: '#8896A6', fontSize: 12.5 }),
+  theme.unstable_sx({ color: 'brand.muted', fontSize: 12.5 }),
 );
 
 export const AvailablePill = styled(Box)(({ theme }) =>
@@ -408,8 +412,8 @@ export const AvailablePill = styled(Box)(({ theme }) =>
     display: 'inline-flex',
     alignItems: 'center',
     gap: 0.9,
-    bgcolor: '#E8F5E9',
-    color: '#2E7D32',
+    bgcolor: 'success.light',
+    color: 'success.main',
     fontWeight: 700,
     fontSize: 13,
     px: 1.5,
@@ -419,7 +423,7 @@ export const AvailablePill = styled(Box)(({ theme }) =>
 );
 
 export const AvailableDot = styled(Box)(({ theme }) =>
-  theme.unstable_sx({ width: 8, height: 8, borderRadius: '50%', bgcolor: '#2E8B57' }),
+  theme.unstable_sx({ width: 8, height: 8, borderRadius: '50%', bgcolor: 'success.main' }),
 );
 
 export const VerifiedPill = styled(Box)(({ theme }) =>
@@ -431,9 +435,9 @@ export const VerifiedPill = styled(Box)(({ theme }) =>
     left: '-2%',
     alignItems: 'center',
     gap: 1,
-    bgcolor: '#fff',
-    border: '1px solid #E2E8F0',
-    color: '#2E8B57',
+    bgcolor: 'background.paper',
+    border: `1px solid ${theme.palette.divider}`,
+    color: 'success.main',
     fontWeight: 700,
     fontSize: '0.8438rem',
     px: 1.75,
@@ -462,14 +466,14 @@ export const LogoStrip = styled(Container)(({ theme }) =>
     gap: 4.5,
     py: 3.25,
     flexWrap: 'wrap',
-    borderTop: '1px solid #EDF2F9',
+    borderTop: `1px solid `,
     mt: 3,
     px: { xs: 2.25, md: 3.5 },
   }),
 );
 
 export const LogoStripLabel = styled(Typography)(({ theme }) =>
-  theme.unstable_sx({ color: '#8896A6', fontSize: 13, fontWeight: 600 }),
+  theme.unstable_sx({ color: 'brand.muted', fontSize: 13, fontWeight: 600 }),
 );
 
 export const LogoStripItems = styled(Box)(({ theme }) =>
@@ -504,22 +508,22 @@ export const AudienceGrid = styled(Container)(({ theme }) =>
   }),
 );
 
-export const AudienceCard = styled(Link, {
-  shouldForwardProp: (prop) => prop !== 'tint',
-})<{ tint: string }>(({ theme, tint }) =>
+export const AudienceCard = styled(Link)(({ theme }) =>
   theme.unstable_sx({
     textDecoration: 'none',
     color: 'inherit',
     borderRadius: '26px',
     p: 4,
-    border: '1px solid #E2E8F0',
-    background: `linear-gradient(180deg, #fff, ${tint})`,
+    border: `1px solid ${theme.palette.divider}`,
+    // Theme-derived so the fade stays subtle in both modes (was a hardcoded
+    // light tint that washed out the body text on dark).
+    background: `linear-gradient(180deg, ${theme.palette.background.paper}, ${theme.palette.brand.tint})`,
     cursor: 'pointer',
     transition: 'transform 0.18s, box-shadow 0.18s, border-color 0.18s',
     '&:hover': {
       transform: 'translateY(-3px)',
       boxShadow: '0 12px 40px rgba(27,52,97,0.12), 0 2px 8px rgba(27,52,97,0.06)',
-      borderColor: '#D8E4F0',
+      borderColor: 'brand.tint',
     },
   }),
 );
@@ -529,7 +533,7 @@ export const AudienceIconBadge = styled(Box)(({ theme }) =>
     width: 56,
     height: 56,
     borderRadius: '16px',
-    bgcolor: '#2B4C7E',
+    bgcolor: 'primary.main',
     color: '#fff',
     display: 'inline-flex',
     alignItems: 'center',
@@ -561,7 +565,7 @@ export const AudienceCta = styled(Box)(({ theme }) =>
     gap: 0.9,
     mt: 2.5,
     fontWeight: 700,
-    color: '#1D3461',
+    color: 'brand.tintText',
     fontSize: '0.9375rem',
   }),
 );
@@ -622,8 +626,8 @@ export const SpecialtyTile = styled(Link)(({ theme }) =>
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 1.25,
-    bgcolor: '#fff',
-    border: '1px solid #E2E8F0',
+    bgcolor: 'background.paper',
+    border: `1px solid ${theme.palette.divider}`,
     borderRadius: '12px',
     px: 2.25,
     py: 2,
@@ -633,9 +637,9 @@ export const SpecialtyTile = styled(Link)(({ theme }) =>
     textDecoration: 'none',
     transition: 'all 0.14s',
     '&:hover': {
-      borderColor: '#2B4C7E',
-      bgcolor: '#EDF2F9',
-      color: '#1D3461',
+      borderColor: 'primary.main',
+      bgcolor: 'brand.tint',
+      color: 'brand.tintText',
     },
   }),
 );
@@ -645,7 +649,7 @@ export const SpecialtyName = styled(Typography)(({ theme }) =>
 ) as typeof Typography;
 
 export const SpecialtyArrow = styled(ArrowForwardRoundedIcon)(({ theme }) =>
-  theme.unstable_sx({ fontSize: 16, color: '#8896A6' }),
+  theme.unstable_sx({ fontSize: 16, color: 'brand.muted' }),
 );
 
 /* ------------------------------------------------------------------ */
@@ -703,8 +707,8 @@ export const CtaActions = styled(Box)(({ theme }) =>
 
 export const CtaPrimaryButton = styled(Button)(({ theme }) =>
   theme.unstable_sx({
-    bgcolor: '#fff',
-    color: '#1D3461',
+    bgcolor: 'background.paper',
+    color: 'brand.tintText',
     fontWeight: 700,
     '&:hover': { bgcolor: 'rgba(255,255,255,0.9)' },
   }),

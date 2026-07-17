@@ -28,7 +28,9 @@ export const EmptyBox = styled(Box)(({ theme }) =>
 );
 
 export const CertListItem = styled(ListItem)(({ theme }) =>
-  theme.unstable_sx({ px: 0, py: 1.25, borderBottom: '1px solid', borderColor: 'divider', '&:last-child': { borderBottom: 'none' } }),
+  // pl:0 keeps the row flush-left; pr reserves room for the absolute delete
+  // button so long titles never run under it.
+  theme.unstable_sx({ pl: 0, pr: 6, py: 1.25, borderBottom: '1px solid', borderColor: 'divider', '&:last-child': { borderBottom: 'none' } }),
 );
 
 export const CertListItemIcon = styled(ListItemIcon)(({ theme }) =>

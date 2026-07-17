@@ -17,7 +17,7 @@ export const Root = styled(Box)(({ theme }) =>
 
 export const Input = styled(TextField)(({ theme }) =>
   theme.unstable_sx({
-    '& .MuiOutlinedInput-root': { borderRadius: 3, bgcolor: '#F8FAFC' },
+    '& .MuiOutlinedInput-root': { borderRadius: 3, bgcolor: 'brand.hover' },
   }),
 );
 

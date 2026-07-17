@@ -42,7 +42,7 @@ export const Bubble = styled(Box, {
     borderRadius: 3,
     borderBottomRightRadius: mine ? 6 : 24,
     borderBottomLeftRadius: mine ? 24 : 6,
-    bgcolor: mine ? 'primary.main' : '#F1F5F9',
+    bgcolor: mine ? 'primary.main' : 'brand.tint',
     color: mine ? '#fff' : 'text.primary',
     opacity: pending ? 0.6 : 1,
     transition: 'opacity 0.15s ease-in-out',

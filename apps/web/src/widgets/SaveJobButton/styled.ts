@@ -11,6 +11,6 @@ export const SaveIconButton = styled(IconButton, {
     border: '1px solid',
     borderColor: saved ? 'primary.light' : 'divider',
     color: saved ? 'primary.main' : 'text.secondary',
-    '&:hover': { bgcolor: '#F6F8FB', color: 'primary.main' },
+    '&:hover': { bgcolor: 'brand.canvas', color: 'primary.main' },
   }),
 );

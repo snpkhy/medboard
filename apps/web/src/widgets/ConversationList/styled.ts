@@ -52,7 +52,7 @@ export const Row = styled(Box)(({ theme }) =>
     borderBottom: '1px solid',
     borderColor: 'divider',
     transition: 'background 0.14s',
-    '&:hover': { bgcolor: '#F8FAFC' },
+    '&:hover': { bgcolor: 'brand.hover' },
   }),
 ) as typeof Box;
 
@@ -60,8 +60,8 @@ export const CounterpartAvatar = styled(Avatar)(({ theme }) =>
   theme.unstable_sx({
     width: 44,
     height: 44,
-    bgcolor: '#EDF2F9',
-    color: '#1D3461',
+    bgcolor: 'brand.tint',
+    color: 'brand.tintText',
     fontWeight: 700,
     fontSize: 15,
   }),

@@ -48,7 +48,7 @@ export const AgreeLabel = styled(Box)(({ theme }) =>
 export const AgreeCheckbox = styled(Checkbox)(({ theme }) =>
   theme.unstable_sx({
     p: '6px',
-    color: '#D1D5DB',
+    color: 'brand.borderStrong',
     '&.Mui-checked': {
       color: 'primary.main',
     },

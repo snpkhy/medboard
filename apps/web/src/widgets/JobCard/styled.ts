@@ -55,7 +55,7 @@ export const EmployerAvatar = styled(Avatar)(({ theme }) =>
   theme.unstable_sx({
     width: 52,
     height: 52,
-    bgcolor: '#EDF2F9',
+    bgcolor: 'brand.tint',
     color: 'primary.main',
     fontWeight: 800,
     fontSize: '1.25rem',
@@ -88,7 +88,7 @@ export const MetaChip = styled(Chip)(({ theme }) =>
 
 export const RemoteChip = styled(Chip)(({ theme }) =>
   theme.unstable_sx({
-    bgcolor: '#EDF2F9',
+    bgcolor: 'brand.tint',
     color: 'primary.dark',
     fontWeight: 750,
     border: 'none',
@@ -97,17 +97,17 @@ export const RemoteChip = styled(Chip)(({ theme }) =>
 
 export const UrgentChip = styled(Chip)(({ theme }) =>
   theme.unstable_sx({
-    bgcolor: '#FBE9E7',
-    color: '#C45C3A',
+    bgcolor: 'error.light',
+    color: 'error.main',
     fontWeight: 750,
     border: 'none',
-    '& .MuiChip-icon': { fontSize: 16, color: '#C45C3A' },
+    '& .MuiChip-icon': { fontSize: 16, color: 'error.main' },
   }),
 );
 
 export const SpecializationChip = styled(Chip)(({ theme }) =>
   theme.unstable_sx({
-    bgcolor: '#EDF2F9',
+    bgcolor: 'brand.tint',
     color: 'primary.dark',
     fontWeight: 700,
     border: 'none',

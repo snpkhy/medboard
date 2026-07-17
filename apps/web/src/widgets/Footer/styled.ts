@@ -24,14 +24,14 @@ export const Inner = styled(Container)(({ theme }) =>
 );
 
 export const Copyright = styled(Typography)(({ theme }) =>
-  theme.unstable_sx({ color: '#8896A6', fontSize: 13 }),
+  theme.unstable_sx({ color: 'brand.muted', fontSize: 13 }),
 );
 
 export const LinkRow = styled(Box)(({ theme }) =>
   theme.unstable_sx({
     display: 'flex',
     gap: 2,
-    color: '#8896A6',
+    color: 'brand.muted',
     fontSize: 13,
     fontWeight: 600,
   }),
