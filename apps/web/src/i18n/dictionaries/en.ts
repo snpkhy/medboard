@@ -85,7 +85,6 @@ export const en = {
     createAccount: 'Create an account',
     passwordUpdated: 'Your password has been updated — sign in with your new password.',
     emailConfirmed: 'Your email is confirmed — sign in to continue.',
-    invalidCredentials: 'Invalid login credentials',
     backToHome: 'Back to home',
     brandLoginHeadline: 'Welcome back to Medboard.',
     brandLoginDesc:
@@ -96,6 +95,9 @@ export const en = {
     credentialsVerified: 'Credentials verified · HIPAA-aware',
     availableNow: 'Available now',
     unexpectedError: 'An unexpected error occurred. Please try again.',
+    signedInRedirect: 'Successfully signed in! Redirecting…',
+    accountCreatedRedirect: 'Account created! Taking you to your profile…',
+    resendSuccess: 'Confirmation email sent again — give it a minute and check spam too.',
     showPassword: 'Show password',
     hidePassword: 'Hide password',
     signUpTitle: 'Create your account',
@@ -154,6 +156,25 @@ export const en = {
     didntGetItPrefix: "Didn't get it? Check your spam folder, or",
     didntGetItSuffix: "if you've already confirmed.",
     signInLower: 'sign in',
+  },
+  authErrors: {
+    invalidCredentials: 'The email or password is incorrect. Please check and try again.',
+    emailNotConfirmed:
+      'Please confirm your email first — open the link we sent to your inbox (check spam too).',
+    emailExists: 'This email is already registered. Try signing in instead.',
+    weakPassword: 'Please choose a stronger password — at least 6 characters.',
+    invalidEmail: "That email address doesn't look right. Please double-check it.",
+    rateLimited: 'Too many attempts. Please wait a moment and try again.',
+    emailSendRateLimited:
+      "You've requested this a few times. Please wait a minute before trying again.",
+    samePassword: 'Your new password must be different from your current one.',
+    expiredLink: 'This link has expired or was already used. Please request a new one.',
+    sessionMissing: 'Your session has expired. Please sign in again.',
+    network: "Can't reach the server. Check your internet connection and try again.",
+    generic: 'Something went wrong. Please try again.',
+    signInFailed: 'Could not sign you in. Please check your details and try again.',
+    signUpFailed: 'Could not create your account. Please try again.',
+    resendFailed: 'Could not resend the email. Please try again.',
   },
   jobs: {
     openPositions: 'Open positions',

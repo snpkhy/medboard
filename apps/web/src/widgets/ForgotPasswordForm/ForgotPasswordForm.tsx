@@ -10,6 +10,7 @@ import {
   type ForgotPasswordValues,
 } from '../../domain/auth/credentials.schema';
 import { useI18n } from '../../i18n/I18nProvider';
+import { authErrorKey } from '../../lib/auth-errors';
 import { createClient } from '../../lib/supabase/client';
 import { AuthSubmitButton } from '../../ui-kit/AuthSubmitButton';
 import { AuthTextField } from '../../ui-kit/AuthTextField';
@@ -49,7 +50,7 @@ export default function ForgotPasswordForm() {
         redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
       });
       if (error) {
-        setErrorMessage(error.message);
+        setErrorMessage(t(authErrorKey(error)));
         return;
       }
       setSentTo(email);

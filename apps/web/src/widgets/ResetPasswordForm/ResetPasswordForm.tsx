@@ -11,6 +11,7 @@ import {
   type ResetPasswordValues,
 } from '../../domain/auth/credentials.schema';
 import { useI18n } from '../../i18n/I18nProvider';
+import { authErrorKey } from '../../lib/auth-errors';
 import { createClient } from '../../lib/supabase/client';
 import { AuthPasswordField } from '../../ui-kit/AuthPasswordField';
 import { AuthSubmitButton } from '../../ui-kit/AuthSubmitButton';
@@ -93,7 +94,7 @@ export default function ResetPasswordForm() {
       const supabase = createClient();
       const { error } = await supabase.auth.updateUser({ password });
       if (error) {
-        setErrorMessage(error.message);
+        setErrorMessage(t(authErrorKey(error)));
         return;
       }
       // Drop the recovery session and let the user sign in with the new password.
