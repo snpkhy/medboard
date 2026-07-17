@@ -1,0 +1,16 @@
+---
+description: Architecture boundaries — DDD (api) + Feature-Sliced (web), inward dependencies, bounded contexts
+alwaysApply: true
+---
+
+## API — NestJS, DDD
+- Layout: `apps/api/src/modules/<context>/{domain,application,infrastructure,presentation}` + `apps/api/src/shared`.
+- Dependencies point INWARD: presentation → application → domain. Infrastructure implements domain interfaces.
+- NEVER import Prisma, Nest, or GraphQL types into `domain/`. Domain stays framework-free.
+- Repositories: define an interface + DI token in `domain/`; put the Prisma implementation in `infrastructure/`; wire it in `<context>.module.ts`.
+- Bounded contexts communicate ONLY via their repository/application API. Never import another context's entity — pass an `id`.
+
+## Web — Next.js App Router, Feature-Sliced
+- Layers: `apps/web/src/{app,widgets,ui-kit,application,domain,lib,i18n,theme}`.
+- `ui-kit` holds leaf primitives and must NOT import from `widgets` or `app`.
+- Keep dependencies flowing from composition (`app`/`widgets`) down to primitives/utilities, not the reverse.

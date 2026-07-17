@@ -1,0 +1,15 @@
+---
+description: Security rules for MedBoard — OWASP Top 10:2025 condensed into enforceable checks
+alwaysApply: true
+---
+
+- Broken Access Control (#1): every mutation-by-id needs an ownership/role check in the use-case (application layer), not just the resolver. Scrutinize every `@Public()` — justify each one.
+- Secrets: only `NEXT_PUBLIC_*` env vars are browser-safe. NEVER put the Supabase service-role key or JWT secret in `NEXT_PUBLIC_*` or any client bundle.
+- Tokens: live in the httpOnly cookie `sb-access-token`. Never store auth tokens in localStorage.
+- File uploads: validate on the server (type + size). API allows PDF/JPEG/PNG/WebP, max 10MB. Do not trust client-side checks.
+- Injection: Prisma parameterizes queries — flag only `$queryRawUnsafe`. Bound/escape any `new RegExp(userInput)` to prevent ReDoS.
+- XSS: React escapes by default — the risk vector is `dangerouslySetInnerHTML`; avoid it or sanitize.
+- CORS: a specific `WEB_ORIGIN` with credentials — never a wildcard.
+- Logging: never log passwords, tokens, or PII.
+- Errors: never leak raw Supabase/GraphQL/infra text to users (see WEB-i18n-and-errors and API-ddd rules).
+- For deep review, follow `.claude/skills/security-review/`.

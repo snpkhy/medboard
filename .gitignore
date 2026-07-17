@@ -15,8 +15,10 @@ apps/web/next-env.d.ts
 !.vscode/settings.json
 .DS_Store
 
-# Claude Code local state
-.claude
+# Claude Code — share agents/skills/commands, keep personal state local
+.claude/settings.local.json
+.claude/*.local.json
+.claude/.credentials.json
 
 # Generated / build artifacts
 next-env.d.ts
