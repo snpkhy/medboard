@@ -1,16 +1,18 @@
 'use client';
 
 import SearchOffRoundedIcon from '@mui/icons-material/SearchOffRounded';
-import { Alert, Box, CircularProgress, Container } from '@mui/material';
+import { CircularProgress } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 
 import { type JobDetail } from '@medboard/shared-types';
 
-import { RoleGuard } from '../../../../components/auth/RoleGuard';
-import { JobForm } from '../../../../components/jobs/JobForm';
-import { AppHeader } from '../../../../components/layout/AppHeader';
-import { EmptyState } from '../../../../components/ui/EmptyState';
 import { fetchJob } from '../../../../lib/api/jobs';
+import { EmptyState } from '../../../../ui-kit';
+import { AppHeader } from '../../../../widgets/AppHeader';
+import { JobForm } from '../../../../widgets/JobForm';
+import { RoleGuard } from '../../../../widgets/RoleGuard';
+
+import { ClosedAlert, EditContainer, LoaderBox } from './styled';
 
 function EditJobPageContent({ id }: { id: string }) {
   const [job, setJob] = useState<JobDetail | null>(null);
@@ -35,9 +37,9 @@ function EditJobPageContent({ id }: { id: string }) {
     return (
       <>
         <AppHeader />
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
+        <LoaderBox>
           <CircularProgress color="primary" />
-        </Box>
+        </LoaderBox>
       </>
     );
   }
@@ -46,7 +48,7 @@ function EditJobPageContent({ id }: { id: string }) {
     return (
       <>
         <AppHeader />
-        <Container maxWidth="lg" sx={{ py: 6 }}>
+        <EditContainer maxWidth="lg">
           <EmptyState
             icon={<SearchOffRoundedIcon />}
             title="Job not found"
@@ -54,7 +56,7 @@ function EditJobPageContent({ id }: { id: string }) {
             actionLabel="Back to dashboard"
             actionHref="/dashboard"
           />
-        </Container>
+        </EditContainer>
       </>
     );
   }
@@ -63,12 +65,12 @@ function EditJobPageContent({ id }: { id: string }) {
     return (
       <>
         <AppHeader />
-        <Container maxWidth="lg" sx={{ py: 6 }}>
-          <Alert severity="warning" sx={{ borderRadius: 3, fontWeight: 600 }}>
+        <EditContainer maxWidth="lg">
+          <ClosedAlert severity="warning">
             This job is {job.status === 'CLOSED' ? 'closed' : 'archived'} and can no longer be
             edited.
-          </Alert>
-        </Container>
+          </ClosedAlert>
+        </EditContainer>
       </>
     );
   }

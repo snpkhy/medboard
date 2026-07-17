@@ -1,18 +1,18 @@
-import { Container, Typography } from '@mui/material';
+import { AppHeader } from '../../widgets/AppHeader';
+import { ConversationList } from '../../widgets/ConversationList';
 
-import { ConversationList } from '../../components/chat/ConversationList';
-import { AppHeader } from '../../components/layout/AppHeader';
+import { MessagesContainer, MessagesTitle } from './styled';
 
 export default function MessagesPage() {
   return (
     <>
       <AppHeader />
-      <Container maxWidth="md" sx={{ py: 5 }}>
-        <Typography variant="h4" component="h1" fontWeight={800} sx={{ letterSpacing: '-0.03em' }} gutterBottom>
+      <MessagesContainer maxWidth="md">
+        <MessagesTitle variant="h4" component="h1" fontWeight={800} gutterBottom>
           Messages
-        </Typography>
+        </MessagesTitle>
         <ConversationList />
-      </Container>
+      </MessagesContainer>
     </>
   );
 }

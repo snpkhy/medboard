@@ -1,8 +1,8 @@
 'use client';
 
-import { RoleGuard } from '../../../components/auth/RoleGuard';
-import { JobForm } from '../../../components/jobs/JobForm';
-import { AppHeader } from '../../../components/layout/AppHeader';
+import { AppHeader } from '../../../widgets/AppHeader';
+import { JobForm } from '../../../widgets/JobForm';
+import { RoleGuard } from '../../../widgets/RoleGuard';
 
 export default function NewJobPage() {
   return (

@@ -6,21 +6,11 @@ import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import {
-  Alert,
-  Box,
   Button,
-  Card,
-  CardContent,
-  Chip,
   CircularProgress,
-  Container,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogContentText,
-  DialogTitle,
-  Divider,
-  Skeleton,
   Stack,
   Typography,
 } from '@mui/material';
@@ -28,14 +18,34 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 
-import { RoleGuard } from '../../components/auth/RoleGuard';
-import { useToast } from '../../components/feedback/SnackbarProvider';
-import { AppHeader } from '../../components/layout/AppHeader';
-import { EmptyState } from '../../components/ui/EmptyState';
 import { type ApplicationView, fetchMyApplications, withdrawApplication } from '../../lib/api/applications';
 import { startConversation } from '../../lib/api/chats';
 import { getErrorMessage } from '../../lib/errors';
 import { getAppStatusStyle } from '../../lib/format';
+import { EmptyState } from '../../ui-kit/EmptyState';
+import { useToast } from '../../ui-kit/SnackbarProvider';
+import { AppHeader } from '../../widgets/AppHeader';
+import { RoleGuard } from '../../widgets/RoleGuard';
+
+import {
+  ApplicationCard,
+  ApplicationCardContent,
+  CardDivider,
+  CardHeaderRow,
+  CardSkeleton,
+  ErrorAlert,
+  JobTitleLink,
+  MetaChip,
+  MetaChipRow,
+  PageContainer,
+  PageIntro,
+  PageTitle,
+  PillButton,
+  StatusChip,
+  TitleBlock,
+  WithdrawDialogActions,
+  WithdrawDialogTitle,
+} from './styled';
 
 function DoctorApplicationsContent() {
   const router = useRouter();
@@ -94,25 +104,24 @@ function DoctorApplicationsContent() {
   return (
     <>
       <AppHeader />
-      <Container maxWidth="md" sx={{ py: 5 }}>
-        <Box sx={{ mb: 4 }}>
-          <Typography variant="h4" fontWeight={850} sx={{ letterSpacing: '-0.03em', mb: 1 }}>
+      <PageContainer maxWidth="md">
+        <PageIntro>
+          <PageTitle variant="h4" fontWeight={850}>
             My applications
-          </Typography>
+          </PageTitle>
           <Typography variant="body1" color="text.secondary">
             Here you can track the status of every application you&apos;ve submitted.
           </Typography>
-        </Box>
+        </PageIntro>
 
         {loading ? (
           <Stack spacing={3}>
-            <Skeleton variant="rounded" height={190} sx={{ borderRadius: 3.5 }} />
-            <Skeleton variant="rounded" height={190} sx={{ borderRadius: 3.5 }} />
+            <CardSkeleton variant="rounded" height={190} />
+            <CardSkeleton variant="rounded" height={190} />
           </Stack>
         ) : error ? (
-          <Alert
+          <ErrorAlert
             severity="error"
-            sx={{ borderRadius: 3 }}
             action={
               <Button color="inherit" size="small" onClick={loadApplications}>
                 Retry
@@ -120,7 +129,7 @@ function DoctorApplicationsContent() {
             }
           >
             {error}
-          </Alert>
+          </ErrorAlert>
         ) : applications.length === 0 ? (
           <EmptyState
             icon={<WorkOutlineIcon />}
@@ -138,81 +147,65 @@ function DoctorApplicationsContent() {
               const isWithdrawDisabled = ['OFFER', 'REJECTED', 'WITHDRAWN'].includes(app.status);
 
               return (
-                <Card key={app.id} variant="outlined" sx={{ borderRadius: 3.5 }}>
-                  <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
-                    <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} sx={{ mb: 2 }} gap={2}>
-                      <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <Typography
+                <ApplicationCard key={app.id} variant="outlined">
+                  <ApplicationCardContent>
+                    <CardHeaderRow direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} gap={2}>
+                      <TitleBlock>
+                        <JobTitleLink
                           component={Link}
                           href={`/jobs/${job.id}`}
                           variant="h6"
                           fontWeight={800}
                           color="primary.dark"
-                          sx={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 1,
-                            textDecoration: 'none',
-                            lineHeight: 1.2,
-                            mb: 0.5,
-                            '&:hover': { color: 'primary.main', textDecoration: 'underline' },
-                          }}
                         >
                           {job.title}
-                          <LaunchIcon sx={{ fontSize: 16 }} />
-                        </Typography>
+                          <LaunchIcon />
+                        </JobTitleLink>
                         <Typography variant="body2" color="text.secondary" fontWeight={650}>
                           {job.employerName || 'Medical employer'}
                         </Typography>
-                      </Box>
-                      <Chip
-                        label={stat.label}
-                        color={stat.color}
-                        sx={{ fontWeight: 750 }}
-                      />
-                    </Stack>
+                      </TitleBlock>
+                      <StatusChip label={stat.label} color={stat.color} />
+                    </CardHeaderRow>
 
-                    <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 2.5 }}>
+                    <MetaChipRow direction="row" spacing={1} useFlexGap flexWrap="wrap">
                       {(job.city || job.country) && (
-                        <Chip
-                          icon={<LocationOnOutlinedIcon sx={{ fontSize: '16px !important' }} />}
+                        <MetaChip
+                          icon={<LocationOnOutlinedIcon />}
                           label={[job.city, job.country].filter(Boolean).join(', ')}
                           size="small"
                           variant="outlined"
-                          sx={{ fontWeight: 650, color: 'text.secondary' }}
                         />
                       )}
-                      <Chip
+                      <MetaChip
                         label={`Applied: ${new Date(app.createdAt).toLocaleDateString('en-US')}`}
                         size="small"
                         variant="outlined"
-                        sx={{ fontWeight: 650, color: 'text.secondary' }}
                       />
-                    </Stack>
+                    </MetaChipRow>
 
-                    <Divider sx={{ my: 2 }} />
+                    <CardDivider />
 
                     <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} gap={2}>
 
                       {!isWithdrawDisabled ? (
-                        <Button
+                        <PillButton
                           variant="outlined"
                           color="error"
                           size="small"
                           disabled={isWithdrawing}
                           onClick={() => setWithdrawTarget(app.id)}
                           startIcon={isWithdrawing ? <CircularProgress size={12} color="error" /> : <RemoveCircleOutlineIcon />}
-                          sx={{ borderRadius: 999 }}
                         >
                           {isWithdrawing ? 'Withdrawing...' : 'Withdraw application'}
-                        </Button>
+                        </PillButton>
                       ) : (
                         <Typography variant="caption" color="text.secondary" fontWeight={600}>
                           This action is unavailable for the current status
                         </Typography>
                       )}
 
-                      <Button
+                      <PillButton
                         variant="outlined"
                         size="small"
                         disabled={actionLoading === `chat-${app.id}` || app.status === 'WITHDRAWN'}
@@ -224,27 +217,26 @@ function DoctorApplicationsContent() {
                             <ChatBubbleOutlineIcon />
                           )
                         }
-                        sx={{ borderRadius: 999 }}
                       >
                         Message
-                      </Button>
+                      </PillButton>
                     </Stack>
-                  </CardContent>
-                </Card>
+                  </ApplicationCardContent>
+                </ApplicationCard>
               );
             })}
           </Stack>
         )}
 
         <Dialog open={!!withdrawTarget} onClose={() => setWithdrawTarget(null)} maxWidth="xs" fullWidth>
-          <DialogTitle sx={{ fontWeight: 800 }}>Withdraw application?</DialogTitle>
+          <WithdrawDialogTitle>Withdraw application?</WithdrawDialogTitle>
           <DialogContent>
             <DialogContentText>
               The employer will no longer see your application. You can re-apply to this job later
               if you change your mind.
             </DialogContentText>
           </DialogContent>
-          <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
+          <WithdrawDialogActions>
             <Button variant="outlined" onClick={() => setWithdrawTarget(null)}>
               Keep application
             </Button>
@@ -255,9 +247,9 @@ function DoctorApplicationsContent() {
             >
               Withdraw
             </Button>
-          </DialogActions>
+          </WithdrawDialogActions>
         </Dialog>
-      </Container>
+      </PageContainer>
     </>
   );
 }

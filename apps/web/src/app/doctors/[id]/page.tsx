@@ -3,27 +3,31 @@ import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import VerifiedRoundedIcon from '@mui/icons-material/VerifiedRounded';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
-import {
-  Avatar,
-  Box,
-  Button,
-  Chip,
-  Container,
-  Link as MuiLink,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Paper,
-  Stack,
-  Typography,
-} from '@mui/material';
+import { List, ListItemText, Stack, Typography } from '@mui/material';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 
-import { AppHeader } from '../../../components/layout/AppHeader';
 import { fetchDoctorPublicProfile } from '../../../lib/api/users';
 import { createServerGqlClient } from '../../../lib/graphql/server';
+import { AppHeader } from '../../../widgets/AppHeader';
+
+import {
+  BackButton,
+  BioText,
+  CertificateIcon,
+  CertificateItem,
+  CertificateLink,
+  DoctorAvatar,
+  DoctorName,
+  IdentityBody,
+  IdentityCard,
+  MetaIconWrap,
+  MetaRow,
+  PageContainer,
+  SectionCard,
+  SectionTitle,
+  VerifiedChip,
+} from './styled';
 
 function formatDate(value?: string | null): string | null {
   if (!value) return null;
@@ -51,38 +55,24 @@ export default async function DoctorPublicProfilePage({ params }: { params: { id
   return (
     <>
       <AppHeader />
-      <Container maxWidth="md" sx={{ py: 5 }}>
-        <Button
-          component={Link}
-          href="/dashboard"
-          startIcon={<ArrowBackIcon />}
-          sx={{ mb: 3, fontWeight: 700, color: 'text.secondary' }}
-        >
+      <PageContainer maxWidth="md">
+        <BackButton component={Link} href="/dashboard" startIcon={<ArrowBackIcon />}>
           Back to dashboard
-        </Button>
+        </BackButton>
 
-        <Paper variant="outlined" sx={{ p: { xs: 3, md: 4 }, borderRadius: 4, mb: 3 }}>
+        <IdentityCard variant="outlined">
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} alignItems={{ sm: 'center' }}>
-            <Avatar
-              sx={{
-                width: 72,
-                height: 72,
-                bgcolor: 'primary.light',
-                color: 'primary.contrastText',
-                fontWeight: 800,
-                fontSize: '1.5rem',
-              }}
-            >
-              {initials}
-            </Avatar>
-            <Box sx={{ flex: 1 }}>
-              <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: '-0.02em' }}>
+            <DoctorAvatar>{initials}</DoctorAvatar>
+            <IdentityBody>
+              <DoctorName variant="h4" fontWeight={800}>
                 {fullName}
-              </Typography>
-              <Stack direction="row" spacing={2} flexWrap="wrap" sx={{ mt: 1 }}>
+              </DoctorName>
+              <MetaRow direction="row" spacing={2} flexWrap="wrap">
                 {profile?.specialization && (
                   <Stack direction="row" spacing={0.75} alignItems="center">
-                    <WorkOutlineOutlinedIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                    <MetaIconWrap>
+                      <WorkOutlineOutlinedIcon />
+                    </MetaIconWrap>
                     <Typography color="text.secondary" fontWeight={650}>
                       {profile.specialization}
                       {profile.yearsOfExp != null && ` · ${profile.yearsOfExp} yrs experience`}
@@ -91,27 +81,25 @@ export default async function DoctorPublicProfilePage({ params }: { params: { id
                 )}
                 {location && (
                   <Stack direction="row" spacing={0.75} alignItems="center">
-                    <LocationOnOutlinedIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                    <MetaIconWrap>
+                      <LocationOnOutlinedIcon />
+                    </MetaIconWrap>
                     <Typography color="text.secondary" fontWeight={650}>
                       {location}
                     </Typography>
                   </Stack>
                 )}
-              </Stack>
-            </Box>
+              </MetaRow>
+            </IdentityBody>
           </Stack>
 
-          {profile?.bio && (
-            <Typography sx={{ mt: 3, lineHeight: 1.6, whiteSpace: 'pre-line' }}>
-              {profile.bio}
-            </Typography>
-          )}
-        </Paper>
+          {profile?.bio && <BioText>{profile.bio}</BioText>}
+        </IdentityCard>
 
-        <Paper variant="outlined" sx={{ p: { xs: 3, md: 4 }, borderRadius: 4 }}>
-          <Typography variant="h6" fontWeight={750} sx={{ mb: 2 }}>
+        <SectionCard variant="outlined">
+          <SectionTitle variant="h6" fontWeight={750}>
             Certificates & licenses
-          </Typography>
+          </SectionTitle>
 
           {certificates.length === 0 ? (
             <Typography color="text.secondary" fontWeight={600}>
@@ -130,52 +118,40 @@ export default async function DoctorPublicProfilePage({ params }: { params: { id
                   .filter(Boolean)
                   .join(' · ');
                 return (
-                  <ListItem
-                    key={cert.id}
-                    sx={{
-                      px: 0,
-                      py: 1.25,
-                      borderBottom: '1px solid',
-                      borderColor: 'divider',
-                      '&:last-child': { borderBottom: 'none' },
-                    }}
-                  >
-                    <ListItemIcon sx={{ minWidth: 40 }}>
+                  <CertificateItem key={cert.id}>
+                    <CertificateIcon>
                       <DescriptionOutlinedIcon color="action" />
-                    </ListItemIcon>
+                    </CertificateIcon>
                     <ListItemText
                       primary={
                         <Stack direction="row" spacing={1} alignItems="center">
-                          <MuiLink
+                          <CertificateLink
                             href={cert.fileUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            fontWeight={700}
                             underline="hover"
-                            color="text.primary"
                           >
                             {cert.title}
-                          </MuiLink>
+                          </CertificateLink>
                           {cert.verified && (
-                            <Chip
+                            <VerifiedChip
                               icon={<VerifiedRoundedIcon />}
                               label="Verified"
                               size="small"
                               color="primary"
-                              sx={{ fontWeight: 700 }}
                             />
                           )}
                         </Stack>
                       }
                       secondary={meta || cert.fileName}
                     />
-                  </ListItem>
+                  </CertificateItem>
                 );
               })}
             </List>
           )}
-        </Paper>
-      </Container>
+        </SectionCard>
+      </PageContainer>
     </>
   );
 }

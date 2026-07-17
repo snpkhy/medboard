@@ -1,12 +1,14 @@
-import { Alert, Box, Container, Typography } from '@mui/material';
+import { Typography } from '@mui/material';
 import { redirect } from 'next/navigation';
 
-import { AppHeader } from '../../components/layout/AppHeader';
-import { CertificatesSection } from '../../components/profile/CertificatesSection';
 import { getMe } from '../../lib/api/users';
 import { createServerGqlClient } from '../../lib/graphql/server';
+import { AppHeader } from '../../widgets/AppHeader';
+import { CertificatesSection } from '../../widgets/CertificatesSection';
+import ProfileForm from '../../widgets/ProfileForm';
+import { ProfileHeaderCard } from '../../widgets/ProfileHeaderCard';
 
-import ProfileForm from './ProfileForm';
+import { IncompleteProfileAlert, ProfileContainer, ProfileIntro, ProfileTitle } from './styled';
 
 export default async function ProfilePage() {
   try {
@@ -20,22 +22,24 @@ export default async function ProfilePage() {
     return (
       <>
         <AppHeader />
-        <Container maxWidth="md" sx={{ py: 5 }}>
-          <Box sx={{ mb: 4 }}>
-            <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: '-0.03em', mb: 1 }}>
+        <ProfileContainer maxWidth="md">
+          <ProfileIntro>
+            <ProfileTitle variant="h4" fontWeight={800}>
               My profile
-            </Typography>
+            </ProfileTitle>
             <Typography variant="body1" color="text.secondary">
               {user.role === 'DOCTOR'
                 ? 'Keep your professional details up to date — employers see them with your applications.'
                 : 'Your company details are shown to candidates on your job postings.'}
             </Typography>
-          </Box>
+          </ProfileIntro>
+
+          <ProfileHeaderCard user={user} />
 
           {isProfileEmpty && (
-            <Alert severity="warning" sx={{ mb: 3, borderRadius: 3, fontWeight: 600 }}>
+            <IncompleteProfileAlert severity="warning">
               Please complete your profile to unlock all features.
-            </Alert>
+            </IncompleteProfileAlert>
           )}
 
           <ProfileForm user={user} />
@@ -43,7 +47,7 @@ export default async function ProfilePage() {
           {user.role === 'DOCTOR' && user.doctorProfile && (
             <CertificatesSection certificates={user.doctorProfile.certificates ?? []} />
           )}
-        </Container>
+        </ProfileContainer>
       </>
     );
   } catch (error) {

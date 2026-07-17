@@ -1,5 +1,5 @@
-import { ChatWindow } from '../../../components/chat/ChatWindow';
-import { AppHeader } from '../../../components/layout/AppHeader';
+import { AppHeader } from '../../../widgets/AppHeader';
+import { ChatWindow } from '../../../widgets/ChatWindow';
 
 export default function ConversationPage({ params }: { params: { id: string } }) {
   return (

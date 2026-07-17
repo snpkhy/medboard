@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import React from 'react';
 
-import AuthFormContainer from '../../../components/auth/AuthFormContainer';
-import AuthLayout from '../../../components/auth/AuthLayout';
-import SignInForm from '../../../components/auth/SignInForm';
+import { AuthFormContainer, AuthLayout } from '../../../widgets/AuthLayout';
+import SignInForm from '../../../widgets/SignInForm';
 
 export const metadata: Metadata = {
   title: 'Sign In - Medboard',

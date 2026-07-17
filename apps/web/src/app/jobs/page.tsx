@@ -1,13 +1,15 @@
-import { Alert, Box, Container, Stack, Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 
 import { type EmploymentType, type JobFilter, type JobSortOrder, type Shift } from '@medboard/shared-types';
 
-import { JobFilters } from '../../components/jobs/JobFilters';
-import { JobList } from '../../components/jobs/JobList';
-import { JobSortSelect } from '../../components/jobs/JobSortSelect';
-import { JobsPagination } from '../../components/jobs/JobsPagination';
-import { AppHeader } from '../../components/layout/AppHeader';
 import { fetchJobs } from '../../lib/api/jobs';
+import { AppHeader } from '../../widgets/AppHeader';
+import { JobFilters } from '../../widgets/JobFilters';
+import { JobList } from '../../widgets/JobList';
+import { JobSortSelect } from '../../widgets/JobSortSelect';
+import { JobsPagination } from '../../widgets/JobsPagination';
+
+import { PageContainer, PageTitle, ResultsColumn, ResultsHeader, RoundedAlert } from './styled';
 
 const PAGE_SIZE = 12;
 
@@ -25,13 +27,16 @@ function buildFilter(sp: SearchParams): JobFilter {
     return values.length > 0 ? values : undefined;
   };
   const page = parsePage(sp);
+  const salaryMinRaw = parseInt(one('salaryMin') ?? '', 10);
   return {
     query: one('query'),
     specializations: many('specializations'),
     employmentTypes: many('employmentTypes') as EmploymentType[] | undefined,
     shifts: many('shifts') as Shift[] | undefined,
+    city: one('city'),
     remote: sp.remote === 'true' ? true : undefined,
     urgent: sp.urgent === 'true' ? true : undefined,
+    salaryMin: Number.isFinite(salaryMinRaw) && salaryMinRaw > 0 ? salaryMinRaw : undefined,
     sort: one('sort') as JobSortOrder | undefined,
     limit: PAGE_SIZE,
     offset: (page - 1) * PAGE_SIZE,
@@ -46,38 +51,37 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
   return (
     <>
       <AppHeader />
-      <Container maxWidth="lg" sx={{ py: 6 }}>
-        <Typography variant="h4" component="h1" fontWeight={800} sx={{ letterSpacing: '-0.03em' }} gutterBottom>
+      <PageContainer maxWidth="lg">
+        <PageTitle variant="h4" component="h1" fontWeight={800} gutterBottom>
           Open positions
-        </Typography>
+        </PageTitle>
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={4} alignItems="flex-start">
           <JobFilters />
-          <Box sx={{ flex: 1, width: '100%' }}>
+          <ResultsColumn>
             {data === null ? (
-              <Alert severity="error" sx={{ borderRadius: 3 }}>
+              <RoundedAlert severity="error">
                 We couldn&apos;t load job listings right now. Please refresh the page or try again
                 in a moment.
-              </Alert>
+              </RoundedAlert>
             ) : (
               <>
-                <Stack
+                <ResultsHeader
                   direction="row"
                   justifyContent="space-between"
                   alignItems="center"
-                  sx={{ mb: 2 }}
                 >
                   <Typography variant="body1" color="text.secondary" fontWeight={650}>
                     {data.total} {data.total === 1 ? 'job' : 'jobs'} found
                   </Typography>
                   <JobSortSelect />
-                </Stack>
+                </ResultsHeader>
                 <JobList jobs={data.items} />
                 <JobsPagination count={Math.ceil(data.total / PAGE_SIZE)} page={page} />
               </>
             )}
-          </Box>
+          </ResultsColumn>
         </Stack>
-      </Container>
+      </PageContainer>
     </>
   );
 }

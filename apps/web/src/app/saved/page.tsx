@@ -1,16 +1,18 @@
 'use client';
 
-import { Box, Container, Skeleton, Typography } from '@mui/material';
+import { Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 
 import { type JobSummary } from '@medboard/shared-types';
 
 import { invalidateSavedJobs } from '../../application/jobs/useSavedJobs';
-import { RoleGuard } from '../../components/auth/RoleGuard';
-import { JobList } from '../../components/jobs/JobList';
-import { AppHeader } from '../../components/layout/AppHeader';
-import { EmptyState } from '../../components/ui/EmptyState';
 import { fetchSavedJobs } from '../../lib/api/jobs';
+import { EmptyState } from '../../ui-kit';
+import { AppHeader } from '../../widgets/AppHeader';
+import { JobList } from '../../widgets/JobList';
+import { RoleGuard } from '../../widgets/RoleGuard';
+
+import { CardSkeleton, PageIntro, PageTitle, SavedContainer, SkeletonGrid } from './styled';
 
 function SavedJobsContent() {
   const [jobs, setJobs] = useState<JobSummary[] | null>(null);
@@ -27,15 +29,15 @@ function SavedJobsContent() {
   return (
     <>
       <AppHeader />
-      <Container maxWidth="md" sx={{ py: 5 }}>
-        <Box sx={{ mb: 4 }}>
-          <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: '-0.03em', mb: 1 }}>
+      <SavedContainer maxWidth="md">
+        <PageIntro>
+          <PageTitle variant="h4" fontWeight={800}>
             Saved jobs
-          </Typography>
+          </PageTitle>
           <Typography variant="body1" color="text.secondary">
             Roles you bookmarked while browsing. Un-save a job by tapping its bookmark.
           </Typography>
-        </Box>
+        </PageIntro>
 
         {error ? (
           <EmptyState
@@ -43,11 +45,11 @@ function SavedJobsContent() {
             description="Something went wrong. Please refresh the page to try again."
           />
         ) : jobs === null ? (
-          <Box sx={{ display: 'grid', gap: 2.5 }}>
+          <SkeletonGrid>
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} variant="rounded" height={180} sx={{ borderRadius: 4 }} />
+              <CardSkeleton key={i} variant="rounded" height={180} />
             ))}
-          </Box>
+          </SkeletonGrid>
         ) : jobs.length === 0 ? (
           <EmptyState
             title="No saved jobs yet"
@@ -58,7 +60,7 @@ function SavedJobsContent() {
         ) : (
           <JobList jobs={jobs} />
         )}
-      </Container>
+      </SavedContainer>
     </>
   );
 }

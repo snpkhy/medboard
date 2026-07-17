@@ -22,6 +22,7 @@ const ME_QUERY = gql`
   query Me {
     me {
       id
+      email
       role
       firstName
       lastName
@@ -29,6 +30,7 @@ const ME_QUERY = gql`
         id
         specialization
         yearsOfExp
+        licenseNumber
         city
         country
         bio
@@ -54,6 +56,7 @@ const UPDATE_DOCTOR_PROFILE_MUTATION = gql`
       id
       specialization
       yearsOfExp
+      licenseNumber
       city
       country
       bio
@@ -91,6 +94,7 @@ export interface DoctorProfile {
   id: string;
   specialization?: string;
   yearsOfExp?: number;
+  licenseNumber?: string | null;
   city?: string;
   country?: string;
   bio?: string;
@@ -108,6 +112,7 @@ export interface EmployerProfile {
 
 export interface User {
   id: string;
+  email?: string;
   role: 'DOCTOR' | 'EMPLOYER';
   firstName?: string;
   lastName?: string;
@@ -127,6 +132,7 @@ export async function getMe(client: GraphQLClient = gqlClient): Promise<User> {
 export interface UpdateDoctorProfileInput {
   specialization?: string;
   yearsOfExp?: number;
+  licenseNumber?: string;
   city?: string;
   country?: string;
   bio?: string;

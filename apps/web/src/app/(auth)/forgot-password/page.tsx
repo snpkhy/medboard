@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import React from 'react';
 
-import AuthFormContainer from '../../../components/auth/AuthFormContainer';
-import AuthLayout from '../../../components/auth/AuthLayout';
-import ForgotPasswordForm from '../../../components/auth/ForgotPasswordForm';
+import { AuthFormContainer, AuthLayout } from '../../../widgets/AuthLayout';
+import ForgotPasswordForm from '../../../widgets/ForgotPasswordForm';
 
 export const metadata: Metadata = {
   title: 'Forgot password - Medboard',
