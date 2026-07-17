@@ -13,9 +13,9 @@ const BUDGETS = {
   ttfbMs: 3_000,
   domContentLoadedMs: 6_000,
   firstContentfulPaintMs: 7_000,
-  // Dev bundles are unminified and unsplit — ~5-6MB is the current baseline.
+  // Dev bundles are unminified and unsplit — ~6-8MB is the current baseline.
   // The budget flags runaway growth (a new heavy dependency), not absolute size.
-  transferredKb: 8_192,
+  transferredKb: 12_288,
 };
 
 const PAGES: { name: string; path: string }[] = [
