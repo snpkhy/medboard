@@ -1,12 +1,12 @@
 import { Inject } from '@nestjs/common';
 import { Args, ID, Mutation, Parent, Query, ResolveField, Resolver } from '@nestjs/graphql';
 
-import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
 import { CurrentUser } from '../../../auth/presentation/decorators/current-user.decorator';
 import { Roles } from '../../../auth/presentation/decorators/roles.decorator';
 import { CERTIFICATE_STORAGE, CertificateStorage } from '../../application/ports/certificate-storage';
 import { AddCertificateUseCase } from '../../application/use-cases/add-certificate.use-case';
 import { DeleteCertificateUseCase } from '../../application/use-cases/delete-certificate.use-case';
+import { GetCertificatesUseCase } from '../../application/use-cases/get-certificates.use-case';
 import { GetDoctorPublicProfileUseCase } from '../../application/use-cases/get-doctor-public-profile.use-case';
 
 import { AddCertificateInput } from './add-certificate.input';
@@ -18,14 +18,11 @@ const SIGNED_URL_TTL_SECONDS = 60 * 60;
 
 @Resolver(() => DoctorProfileType)
 export class DoctorProfileCertificatesResolver {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly getCertificates: GetCertificatesUseCase) {}
 
   @ResolveField(() => [CertificateType])
   certificates(@Parent() profile: { id: string }): Promise<CertificateType[]> {
-    return this.prisma.certificate.findMany({
-      where: { doctorProfileId: profile.id },
-      orderBy: { createdAt: 'desc' },
-    }) as Promise<CertificateType[]>;
+    return this.getCertificates.execute(profile.id) as Promise<CertificateType[]>;
   }
 }
 

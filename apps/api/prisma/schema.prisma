@@ -120,6 +120,7 @@ model SavedJob {
   job    Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
   @@unique([doctorId, jobId])
+  @@index([jobId])
   @@map("saved_jobs")
 }
 

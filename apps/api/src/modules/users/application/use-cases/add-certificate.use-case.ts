@@ -57,17 +57,24 @@ export class AddCertificateUseCase {
 
     await this.storage.upload(filePath, data, command.mimeType);
 
-    return this.prisma.certificate.create({
-      data: {
-        doctorProfileId: profile.id,
-        title: command.title,
-        issuer: command.issuer ?? null,
-        issuedAt: command.issuedAt ?? null,
-        expiresAt: command.expiresAt ?? null,
-        filePath,
-        fileName: command.fileName,
-        mimeType: command.mimeType,
-      },
-    });
+    try {
+      return await this.prisma.certificate.create({
+        data: {
+          doctorProfileId: profile.id,
+          title: command.title,
+          issuer: command.issuer ?? null,
+          issuedAt: command.issuedAt ?? null,
+          expiresAt: command.expiresAt ?? null,
+          filePath,
+          fileName: command.fileName,
+          mimeType: command.mimeType,
+        },
+      });
+    } catch (err) {
+      // Row creation failed after the file landed in storage — remove the
+      // orphaned upload so the two stay consistent, then surface the error.
+      await this.storage.remove(filePath).catch(() => undefined);
+      throw err;
+    }
   }
 }

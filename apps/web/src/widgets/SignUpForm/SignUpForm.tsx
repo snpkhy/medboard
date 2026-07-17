@@ -30,8 +30,11 @@ import {
   PolicyLink,
 } from './styled';
 
-// Draft of the non-sensitive fields survives navigation/reload (password never stored).
+// Draft survives navigation/reload (password never stored). It holds PII
+// (name/email), so it expires after DRAFT_TTL_MS and is cleared on load if stale
+// — a later user on a shared tab won't inherit it.
 const DRAFT_KEY = 'medboard-signup-draft';
+const DRAFT_TTL_MS = 30 * 60 * 1000;
 
 export default function SignUpForm() {
   const { t } = useI18n();
@@ -57,7 +60,11 @@ export default function SignUpForm() {
     try {
       const raw = sessionStorage.getItem(DRAFT_KEY);
       if (!raw) return;
-      const draft = JSON.parse(raw) as Partial<SignUpCredentials>;
+      const draft = JSON.parse(raw) as Partial<SignUpCredentials> & { savedAt?: number };
+      if (!draft.savedAt || Date.now() - draft.savedAt > DRAFT_TTL_MS) {
+        sessionStorage.removeItem(DRAFT_KEY);
+        return;
+      }
       reset({
         role: draft.role === 'EMPLOYER' ? 'EMPLOYER' : 'DOCTOR',
         fullName: draft.fullName ?? '',
@@ -74,7 +81,10 @@ export default function SignUpForm() {
   useEffect(() => {
     const subscription = watch(({ role, fullName, detail, email }) => {
       try {
-        sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ role, fullName, detail, email }));
+        sessionStorage.setItem(
+          DRAFT_KEY,
+          JSON.stringify({ role, fullName, detail, email, savedAt: Date.now() }),
+        );
       } catch {
         // Storage unavailable (private mode quota etc.) — draft just won't persist.
       }

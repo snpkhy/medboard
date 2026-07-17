@@ -24,9 +24,9 @@ describe('AddCertificateUseCase', () => {
       certificate: { create: jest.fn() },
     };
     storage = {
-      upload: jest.fn(),
+      upload: jest.fn().mockResolvedValue(undefined),
       createSignedUrl: jest.fn(),
-      remove: jest.fn(),
+      remove: jest.fn().mockResolvedValue(undefined),
     };
     useCase = new AddCertificateUseCase(prisma as unknown as PrismaService, storage);
   });
@@ -51,6 +51,16 @@ describe('AddCertificateUseCase', () => {
       }),
     });
     expect(result).toEqual({ id: 'cert-1' });
+  });
+
+  it('removes the uploaded file when the DB row creation fails', async () => {
+    prisma.doctorProfile.findUnique.mockResolvedValue({ id: 'profile-1' });
+    prisma.certificate.create.mockRejectedValue(new Error('db down'));
+
+    await expect(useCase.execute(validCommand)).rejects.toThrow('db down');
+
+    expect(storage.upload).toHaveBeenCalled();
+    expect(storage.remove).toHaveBeenCalledWith(expect.stringMatching(/^profile-1\//));
   });
 
   it('rejects disallowed mime types', async () => {

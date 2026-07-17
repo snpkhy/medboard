@@ -26,9 +26,10 @@ async function bootstrap() {
   });
 
   app.use(cookieParser());
-  // Certificate uploads arrive as base64 in GraphQL mutations; the express
-  // default of 100kb would reject them.
-  app.use(json({ limit: '15mb' }));
+  // Certificate uploads arrive as base64 in GraphQL mutations. Raise the body
+  // limit only for /graphql so other routes (and the webhook's raw body) keep
+  // the small default and can't be forced to buffer large payloads.
+  app.use('/graphql', json({ limit: '15mb' }));
 
   app.setGlobalPrefix('api');
   app.useGlobalPipes(

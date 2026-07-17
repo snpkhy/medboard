@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { CERTIFICATE_STORAGE } from './application/ports/certificate-storage';
 import { AddCertificateUseCase } from './application/use-cases/add-certificate.use-case';
 import { DeleteCertificateUseCase } from './application/use-cases/delete-certificate.use-case';
+import { GetCertificatesUseCase } from './application/use-cases/get-certificates.use-case';
 import { GetDoctorPublicProfileUseCase } from './application/use-cases/get-doctor-public-profile.use-case';
 import { GetUserUseCase } from './application/use-cases/get-user.use-case';
 import { RegisterUserUseCase } from './application/use-cases/register-user.use-case';
@@ -25,6 +26,7 @@ import { UsersResolver } from './presentation/graphql/users.resolver';
     UpdateEmployerProfileUseCase,
     AddCertificateUseCase,
     DeleteCertificateUseCase,
+    GetCertificatesUseCase,
     GetDoctorPublicProfileUseCase,
     UsersResolver,
     CertificatesResolver,

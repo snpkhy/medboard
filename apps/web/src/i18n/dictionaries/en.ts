@@ -307,6 +307,8 @@ export const en = {
     updateFailed: 'Failed to update profile. Please try again.',
   },
   certificates: {
+    deleteConfirmTitle: 'Delete certificate?',
+    deleteConfirmBody: 'This permanently removes the certificate and its file. This action cannot be undone.',
     title: 'Certificates & licenses',
     subtitle: 'Certificates are visible to employers reviewing your applications.',
     add: 'Add certificate',

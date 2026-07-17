@@ -15,7 +15,12 @@ export default async function DoctorPublicProfilePage({ params }: { params: { id
     if (message.includes('401') || message.includes('Unauthorized') || message.includes('JWT')) {
       redirect(`/login?next=/doctors/${params.id}`);
     }
-    notFound();
+    // Only a genuine "not found" becomes a 404. Network/GraphQL failures rethrow
+    // to the error boundary instead of masquerading as a missing doctor.
+    if (message.includes('not found') || message.includes('404') || message.includes('NOT_FOUND')) {
+      notFound();
+    }
+    throw error;
   }
 
   return (

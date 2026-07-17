@@ -79,6 +79,7 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
 
   const resetForm = () => {
     setTitle('');
@@ -133,6 +134,7 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
   };
 
   const handleDelete = async (id: string) => {
+    setConfirmId(null);
     setDeletingId(id);
     try {
       await deleteCertificate(id);
@@ -189,7 +191,7 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
                     edge="end"
                     aria-label={t('certificates.deleteAria', { title: cert.title })}
                     disabled={deletingId === cert.id}
-                    onClick={() => handleDelete(cert.id)}
+                    onClick={() => setConfirmId(cert.id)}
                   >
                     {deletingId === cert.id ? (
                       <CircularProgress size={18} />
@@ -293,6 +295,23 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
             onClick={handleSubmit}
           >
             {submitting ? t('certificates.uploading') : t('certificates.saveCertificate')}
+          </Button>
+        </AddDialogActions>
+      </Dialog>
+
+      <Dialog open={confirmId !== null} onClose={() => setConfirmId(null)} fullWidth maxWidth="xs">
+        <AddDialogTitle>{t('certificates.deleteConfirmTitle')}</AddDialogTitle>
+        <DialogContent>
+          <Typography color="text.secondary">{t('certificates.deleteConfirmBody')}</Typography>
+        </DialogContent>
+        <AddDialogActions>
+          <Button onClick={() => setConfirmId(null)}>{t('common.cancel')}</Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={() => confirmId && handleDelete(confirmId)}
+          >
+            {t('common.delete')}
           </Button>
         </AddDialogActions>
       </Dialog>
