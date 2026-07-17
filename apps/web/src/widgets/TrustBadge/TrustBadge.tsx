@@ -1,8 +1,13 @@
+'use client';
+
 import React from 'react';
+
+import { useI18n } from '../../i18n/I18nProvider';
 
 import { BadgeText, Root } from './styled';
 
 export default function TrustBadge() {
+  const { t } = useI18n();
   return (
     <Root>
       <svg
@@ -28,7 +33,7 @@ export default function TrustBadge() {
           strokeLinejoin="round"
         />
       </svg>
-      <BadgeText variant="body2">Credentials verified - HIPAA-aware</BadgeText>
+      <BadgeText variant="body2">{t('auth.credentialsVerified')}</BadgeText>
     </Root>
   );
 }

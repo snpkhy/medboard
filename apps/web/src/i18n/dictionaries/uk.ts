@@ -88,6 +88,14 @@ export const uk: Dictionary = {
     emailConfirmed: 'Вашу пошту підтверджено — увійдіть, щоб продовжити.',
     invalidCredentials: 'Невірні дані для входу',
     backToHome: 'На головну',
+    brandLoginHeadline: 'З поверненням на Medboard.',
+    brandLoginDesc:
+      'Продовжуйте з того місця, де зупинились — ваші збіги, повідомлення та заявки чекають.',
+    brandRegisterHeadline: 'Тут починається медична кар’єра.',
+    brandRegisterDesc:
+      'Приєднуйтесь до 46 000+ перевірених фахівців і 2 400+ клінік, які наймають прозоро.',
+    credentialsVerified: 'Документи перевірено · HIPAA',
+    availableNow: 'Доступний зараз',
     unexpectedError: 'Сталася неочікувана помилка. Спробуйте ще раз.',
     showPassword: 'Показати пароль',
     hidePassword: 'Приховати пароль',

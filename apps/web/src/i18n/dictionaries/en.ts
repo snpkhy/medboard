@@ -87,6 +87,14 @@ export const en = {
     emailConfirmed: 'Your email is confirmed — sign in to continue.',
     invalidCredentials: 'Invalid login credentials',
     backToHome: 'Back to home',
+    brandLoginHeadline: 'Welcome back to Medboard.',
+    brandLoginDesc:
+      'Pick up right where you left off — your matches, messages, and applications are waiting.',
+    brandRegisterHeadline: 'Where healthcare careers begin.',
+    brandRegisterDesc:
+      'Join 46,000+ verified clinicians and 2,400+ clinics hiring with transparency.',
+    credentialsVerified: 'Credentials verified · HIPAA-aware',
+    availableNow: 'Available now',
     unexpectedError: 'An unexpected error occurred. Please try again.',
     showPassword: 'Show password',
     hidePassword: 'Hide password',

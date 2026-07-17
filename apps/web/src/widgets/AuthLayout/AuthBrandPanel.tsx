@@ -1,5 +1,8 @@
+'use client';
+
 import React from 'react';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import HeroCards from '../HeroCards';
 import TrustBadge from '../TrustBadge';
 
@@ -18,25 +21,16 @@ import {
 
 export type AuthMode = 'login' | 'register';
 
-const BRAND_COPY: Record<AuthMode, { headline: string; description: string }> = {
-  login: {
-    headline: 'Welcome back to Medboard.',
-    description:
-      'Pick up right where you left off — your matches, messages, and applications are waiting.',
-  },
-  register: {
-    headline: 'Where healthcare careers begin.',
-    description:
-      'Join 46,000+ verified clinicians and 2,400+ clinics hiring with transparency.',
-  },
-};
-
 interface AuthBrandPanelProps {
   mode?: AuthMode;
 }
 
 export default function AuthBrandPanel({ mode = 'login' }: AuthBrandPanelProps) {
-  const copy = BRAND_COPY[mode];
+  const { t } = useI18n();
+  const copy =
+    mode === 'register'
+      ? { headline: t('auth.brandRegisterHeadline'), description: t('auth.brandRegisterDesc') }
+      : { headline: t('auth.brandLoginHeadline'), description: t('auth.brandLoginDesc') };
   return (
     <PanelRoot>
       <GlowTop />
