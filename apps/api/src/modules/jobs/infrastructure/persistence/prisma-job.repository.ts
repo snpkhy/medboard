@@ -38,8 +38,8 @@ export class PrismaJobRepository implements JobRepository {
       ...(criteria.shifts?.length
         ? { shift: { in: criteria.shifts as unknown as PrismaShift[] } }
         : {}),
-      ...(criteria.city ? { city: criteria.city } : {}),
-      ...(criteria.country ? { country: criteria.country } : {}),
+      ...(criteria.city ? { city: { contains: criteria.city, mode: 'insensitive' } } : {}),
+      ...(criteria.country ? { country: { contains: criteria.country, mode: 'insensitive' } } : {}),
       ...(criteria.remote != null ? { remote: criteria.remote } : {}),
       ...(criteria.urgent != null ? { urgent: criteria.urgent } : {}),
       ...(criteria.salaryMin != null ? { salaryMax: { gte: criteria.salaryMin } } : {}),
@@ -48,6 +48,13 @@ export class PrismaJobRepository implements JobRepository {
             OR: [
               { title: { contains: criteria.query, mode: 'insensitive' } },
               { specialization: { contains: criteria.query, mode: 'insensitive' } },
+              {
+                employer: {
+                  employerProfile: {
+                    companyName: { contains: criteria.query, mode: 'insensitive' },
+                  },
+                },
+              },
             ],
           }
         : {}),
