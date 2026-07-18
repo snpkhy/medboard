@@ -51,7 +51,7 @@ const CODE_MAP: Record<string, AuthErrorKey> = {
 
 // Ordered substring rules for errors that arrive without a usable `code`.
 // First match wins, so put the most specific patterns first.
-const MESSAGE_RULES: ReadonlyArray<readonly [RegExp, AuthErrorKey]> = [
+const MESSAGE_RULES: readonly (readonly [RegExp, AuthErrorKey])[] = [
   [/invalid login credentials/i, 'authErrors.invalidCredentials'],
   [/email not confirmed/i, 'authErrors.emailNotConfirmed'],
   [/already registered|already been registered|already exists/i, 'authErrors.emailExists'],
