@@ -140,10 +140,15 @@ clear and actionable in both en and uk?"*
 ## 7. CI / production safety
 
 CI (`.github/workflows/`) runs on every PR: **lint · test · build · e2e**, plus
-**security** (dependency audit, secret scan, dependency review) and **CodeQL**.
-Keep them green. If you add a package, run `pnpm install` so the lockfile stays
-in sync (`--frozen-lockfile` is enforced). Never weaken a security gate to make a
-PR pass — fix the finding or justify it in the PR.
+**security** (TruffleHog secret scan + advisory `pnpm audit`). Dependabot
+(alerts + security updates) runs from repo settings. Keep them green. If you add a
+package, run `pnpm install` so the lockfile stays in sync (`--frozen-lockfile` is
+enforced). Never weaken a security gate to make a PR pass — fix the finding or
+justify it in the PR.
+
+> CodeQL and GitHub's dependency-review need GitHub Advanced Security, which
+> isn't available on this private personal repo — re-add them if the repo moves
+> to an org with Advanced Security or goes public.
 
 ---
 

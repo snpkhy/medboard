@@ -15,24 +15,16 @@ concurrency:
 permissions:
   contents: read
 
-jobs:
-  # Fails a PR that introduces a dependency with a known high/critical advisory
-  # or a disallowed license. GitHub-native, PR-only.
-  dependency-review:
-    name: Dependency review
-    runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'pull_request' }}
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v4
-      - name: Review dependencies
-        uses: actions/dependency-review-action@v4
-        with:
-          fail-on-severity: high
-          comment-summary-in-pr: on-failure
+# NOTE: CodeQL and GitHub's dependency-review require GitHub Advanced Security,
+# which is not available on private repos outside an org plan. This repo is a
+# private personal repo, so the free-tier security stack below is used instead:
+#   - secret scanning (TruffleHog, works everywhere)
+#   - dependency audit (pnpm)
+#   - Dependabot alerts + security updates (enable in Settings → Code security)
+# If the repo later moves to an org with Advanced Security (or goes public),
+# re-add a codeql.yml and a dependency-review job here.
 
+jobs:
   # Scans the working tree for committed secrets (API keys, tokens, private keys).
   # Filesystem mode avoids base/head edge cases and works on every event.
   secret-scan:
