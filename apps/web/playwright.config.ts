@@ -12,6 +12,10 @@ const baseURL = `http://localhost:${PORT}`;
  */
 export default defineConfig({
   testDir: './e2e',
+  // perf.spec.ts is a local benchmark (run via `pnpm perf:web`, which sets
+  // RUN_PERF); its budgets depend on a full stack + machine, so it's excluded
+  // from the functional e2e run that CI executes.
+  testIgnore: process.env.RUN_PERF ? [] : ['**/perf.spec.ts'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

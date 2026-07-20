@@ -1,6 +1,6 @@
-import { gql } from 'graphql-request';
+import { gql, type GraphQLClient } from 'graphql-request';
 
-import { type JobDetail, type JobFilter, type JobSummary } from '@medboard/shared-types';
+import { type JobDetail, type JobFilter, type JobsPage, type JobSummary } from '@medboard/shared-types';
 
 import { gqlClient } from '../graphql/client';
 
@@ -27,22 +27,25 @@ export interface CreateJobInput {
 const JOBS_QUERY = gql`
   query Jobs($filter: JobFilterInput) {
     jobs(filter: $filter) {
-      id
-      title
-      employerName
-      summary
-      specialization
-      employmentType
-      shift
-      city
-      country
-      remote
-      urgent
-      salaryMin
-      salaryMax
-      salaryPeriod
-      currency
-      publishedAt
+      items {
+        id
+        title
+        employerName
+        summary
+        specialization
+        employmentType
+        shift
+        city
+        country
+        remote
+        urgent
+        salaryMin
+        salaryMax
+        salaryPeriod
+        currency
+        publishedAt
+      }
+      total
     }
   }
 `;
@@ -77,9 +80,9 @@ const JOB_QUERY = gql`
   }
 `;
 
-export async function fetchJobs(filter: JobFilter = {}): Promise<JobSummary[] | null> {
+export async function fetchJobs(filter: JobFilter = {}): Promise<JobsPage | null> {
   try {
-    const data = await gqlClient.request<{ jobs: JobSummary[] }>(JOBS_QUERY, { filter });
+    const data = await gqlClient.request<{ jobs: JobsPage }>(JOBS_QUERY, { filter });
     return data.jobs;
   } catch (err) {
     console.error('FETCH JOBS ERROR:', err);
@@ -99,6 +102,12 @@ export async function fetchJob(id: string): Promise<JobDetail | null> {
 const CREATE_JOB_MUTATION = gql`
   mutation CreateJob($input: CreateJobInputType!) {
     createJob(input: $input)
+  }
+`;
+
+const UPDATE_JOB_MUTATION = gql`
+  mutation UpdateJob($input: UpdateJobInputType!) {
+    updateJob(input: $input)
   }
 `;
 
@@ -149,6 +158,13 @@ export async function createJob(input: CreateJobInput): Promise<string> {
   return data.createJob;
 }
 
+export async function updateJob(input: CreateJobInput & { id: string }): Promise<string> {
+  const data = await gqlClient.request<{ updateJob: string }>(UPDATE_JOB_MUTATION, {
+    input,
+  });
+  return data.updateJob;
+}
+
 export async function publishJob(id: string): Promise<string> {
   const data = await gqlClient.request<{ publishJob: string }>(PUBLISH_JOB_MUTATION, { id });
   return data.publishJob;
@@ -164,3 +180,64 @@ export async function fetchMyJobs(): Promise<JobDetail[]> {
   return data.myJobs;
 }
 
+
+const SAVED_JOBS_QUERY = gql`
+  query SavedJobs {
+    savedJobs {
+      id
+      title
+      employerName
+      summary
+      specialization
+      employmentType
+      shift
+      city
+      country
+      remote
+      urgent
+      salaryMin
+      salaryMax
+      salaryPeriod
+      currency
+      publishedAt
+    }
+  }
+`;
+
+const SAVED_JOB_IDS_QUERY = gql`
+  query SavedJobIds {
+    savedJobIds
+  }
+`;
+
+const SAVE_JOB_MUTATION = gql`
+  mutation SaveJob($jobId: ID!) {
+    saveJob(jobId: $jobId)
+  }
+`;
+
+const UNSAVE_JOB_MUTATION = gql`
+  mutation UnsaveJob($jobId: ID!) {
+    unsaveJob(jobId: $jobId)
+  }
+`;
+
+export async function fetchSavedJobs(client: GraphQLClient = gqlClient): Promise<JobSummary[]> {
+  const data = await client.request<{ savedJobs: JobSummary[] }>(SAVED_JOBS_QUERY);
+  return data.savedJobs;
+}
+
+export async function fetchSavedJobIds(): Promise<string[]> {
+  const data = await gqlClient.request<{ savedJobIds: string[] }>(SAVED_JOB_IDS_QUERY);
+  return data.savedJobIds;
+}
+
+export async function saveJob(jobId: string): Promise<string> {
+  const data = await gqlClient.request<{ saveJob: string }>(SAVE_JOB_MUTATION, { jobId });
+  return data.saveJob;
+}
+
+export async function unsaveJob(jobId: string): Promise<string> {
+  const data = await gqlClient.request<{ unsaveJob: string }>(UNSAVE_JOB_MUTATION, { jobId });
+  return data.unsaveJob;
+}

@@ -2,6 +2,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
+import { json } from 'express';
 
 import { AppModule } from './app.module';
 import { DomainExceptionFilter } from './shared/presentation/domain-exception.filter';
@@ -25,6 +26,10 @@ async function bootstrap() {
   });
 
   app.use(cookieParser());
+  // Certificate uploads arrive as base64 in GraphQL mutations. Raise the body
+  // limit only for /graphql so other routes (and the webhook's raw body) keep
+  // the small default and can't be forced to buffer large payloads.
+  app.use('/graphql', json({ limit: '15mb' }));
 
   app.setGlobalPrefix('api');
   app.useGlobalPipes(

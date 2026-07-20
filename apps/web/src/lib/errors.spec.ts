@@ -26,6 +26,25 @@ describe('getErrorMessage', () => {
     );
   });
 
+  it('drops technical infrastructure messages and uses the fallback', () => {
+    expect(getErrorMessage(new Error('connect ECONNREFUSED 127.0.0.1:3001'), 'Friendly')).toBe(
+      'Friendly',
+    );
+    expect(getErrorMessage(new Error('Request timed out'), 'Friendly')).toBe('Friendly');
+    expect(
+      getErrorMessage({ response: { errors: [{ message: 'Received status code 500' }] } }, 'Friendly'),
+    ).toBe('Friendly');
+    expect(
+      getErrorMessage(
+        { response: { errors: [{ message: 'Internal server error' }] } },
+        'Friendly',
+      ),
+    ).toBe('Friendly');
+    expect(getErrorMessage(new Error("Cannot read properties of undefined"), 'Friendly')).toBe(
+      'Friendly',
+    );
+  });
+
   it('uses the default fallback for unknown shapes', () => {
     expect(getErrorMessage(undefined)).toBe('Something went wrong. Please try again.');
     expect(getErrorMessage(null)).toBe('Something went wrong. Please try again.');

@@ -1,0 +1,16 @@
+---
+description: NestJS DDD rules for the API — 4 layers, repositories, auth guard, generated schema, prisma
+globs: apps/api/**/*.ts
+alwaysApply: false
+---
+
+- 4 layers per context under `apps/api/src/modules/<context>/`: `domain`, `application`, `infrastructure`, `presentation`. Dependencies point inward (presentation → application → domain); infrastructure implements domain interfaces.
+- `domain/` is framework-free: NEVER import Prisma, Nest, or GraphQL here. Keep entities, value objects, and repository interfaces pure.
+- Repository pattern: interface + DI token declared in `domain/`; Prisma implementation in `infrastructure/`; bound to the token in `<context>.module.ts`.
+- Cross-context access only via that context's repository/application API — never import another context's entity; pass an `id`.
+- Auth is global via `SupabaseAuthGuard`. Use `@Public()` to opt out (scrutinize each use), `@Roles('EMPLOYER')` for role gates, `@CurrentUser()` for the caller.
+- Enforce ownership/role checks for every mutation-by-id inside the use-case (application layer), not just the resolver.
+- `apps/api/src/schema.gql` is GENERATED — never hand-edit; it is produced from resolvers/DTOs.
+- Prisma schema: `apps/api/prisma/schema.prisma`. Apply DB changes via `pnpm prisma:migrate`; never edit committed migrations or the DB by hand.
+- Surface user-meaningful Nest exceptions; hide infra detail inside `InternalServerErrorException`. Never leak raw Supabase/infra text.
+- Tests: supertest + in-memory repo fakes injected via the DI token; `*.spec.ts` beside code.

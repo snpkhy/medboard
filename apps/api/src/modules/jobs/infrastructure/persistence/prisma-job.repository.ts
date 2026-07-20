@@ -25,17 +25,21 @@ export class PrismaJobRepository implements JobRepository {
     return row ? JobMapper.toDomain(row) : null;
   }
 
-  async search(criteria: JobSearchCriteria): Promise<Job[]> {
-    const where: Prisma.JobWhereInput = {
+  private static buildWhere(criteria: JobSearchCriteria): Prisma.JobWhereInput {
+    return {
       ...(criteria.publishedOnly ? { status: PrismaJobStatus.PUBLISHED } : {}),
       ...(criteria.employerId ? { employerId: criteria.employerId } : {}),
-      ...(criteria.specialization ? { specialization: criteria.specialization } : {}),
-      ...(criteria.employmentType
-        ? { employmentType: criteria.employmentType as unknown as PrismaEmploymentType }
+      ...(criteria.specializations?.length
+        ? { specialization: { in: criteria.specializations } }
         : {}),
-      ...(criteria.shift ? { shift: criteria.shift as unknown as PrismaShift } : {}),
-      ...(criteria.city ? { city: criteria.city } : {}),
-      ...(criteria.country ? { country: criteria.country } : {}),
+      ...(criteria.employmentTypes?.length
+        ? { employmentType: { in: criteria.employmentTypes as unknown as PrismaEmploymentType[] } }
+        : {}),
+      ...(criteria.shifts?.length
+        ? { shift: { in: criteria.shifts as unknown as PrismaShift[] } }
+        : {}),
+      ...(criteria.city ? { city: { contains: criteria.city, mode: 'insensitive' } } : {}),
+      ...(criteria.country ? { country: { contains: criteria.country, mode: 'insensitive' } } : {}),
       ...(criteria.remote != null ? { remote: criteria.remote } : {}),
       ...(criteria.urgent != null ? { urgent: criteria.urgent } : {}),
       ...(criteria.salaryMin != null ? { salaryMax: { gte: criteria.salaryMin } } : {}),
@@ -44,18 +48,47 @@ export class PrismaJobRepository implements JobRepository {
             OR: [
               { title: { contains: criteria.query, mode: 'insensitive' } },
               { specialization: { contains: criteria.query, mode: 'insensitive' } },
+              {
+                employer: {
+                  employerProfile: {
+                    companyName: { contains: criteria.query, mode: 'insensitive' },
+                  },
+                },
+              },
             ],
           }
         : {}),
     };
+  }
 
+  private static buildOrderBy(
+    criteria: JobSearchCriteria,
+  ): Prisma.JobOrderByWithRelationInput[] {
+    // `id` is the unique tie-breaker so offset pagination is stable when the
+    // primary sort key (publishedAt / salary) has duplicate values.
+    switch (criteria.sort) {
+      case 'SALARY_DESC':
+        return [{ salaryMax: { sort: 'desc', nulls: 'last' } }, { publishedAt: 'desc' }, { id: 'desc' }];
+      case 'SALARY_ASC':
+        return [{ salaryMin: { sort: 'asc', nulls: 'last' } }, { publishedAt: 'desc' }, { id: 'desc' }];
+      case 'NEWEST':
+      default:
+        return [{ publishedAt: 'desc' }, { id: 'desc' }];
+    }
+  }
+
+  async search(criteria: JobSearchCriteria): Promise<Job[]> {
     const rows = await this.prisma.job.findMany({
-      where,
+      where: PrismaJobRepository.buildWhere(criteria),
       take: criteria.limit ?? 20,
       skip: criteria.offset ?? 0,
-      orderBy: { publishedAt: 'desc' },
+      orderBy: PrismaJobRepository.buildOrderBy(criteria),
     });
     return rows.map(JobMapper.toDomain);
+  }
+
+  async count(criteria: JobSearchCriteria): Promise<number> {
+    return this.prisma.job.count({ where: PrismaJobRepository.buildWhere(criteria) });
   }
 
   async save(job: Job): Promise<void> {

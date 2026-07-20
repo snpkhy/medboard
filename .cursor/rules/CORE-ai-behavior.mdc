@@ -1,0 +1,14 @@
+---
+description: How the assistant should behave in the MedBoard repo — style, diffs, verification, generated files
+alwaysApply: true
+---
+
+- Canonical guide is the root `AGENTS.md`. Read it and follow it; these rules cross-reference it rather than duplicate it.
+- Match the surrounding code: mirror existing naming, structure, and patterns in the file/module you touch.
+- Keep diffs small and focused on the task. Don't refactor, rename, or reformat unrelated code.
+- Before considering any change done, run `pnpm lint && pnpm test && pnpm build` (Nx monorepo, pnpm 9, Node 22).
+- NEVER hand-edit generated files: `apps/api/src/schema.gql` (GraphQL schema) and committed Prisma migrations. Regenerate them through the proper tooling.
+- DB schema changes go through `pnpm prisma:migrate`. Never edit the database or committed migrations by hand.
+- Ask before large or cross-cutting architectural changes (new bounded context, changing layer boundaries, new shared abstractions).
+- Prefer editing existing files over creating new ones; don't add docs/README files unless asked.
+- Respect lint conventions: named exports, type-only imports (`import { type X }`), alphabetized `import/order` groups, no `console.log` (warn/error only), `eqeqeq`, no `var`, `prefer-const`.

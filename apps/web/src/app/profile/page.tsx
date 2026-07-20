@@ -1,11 +1,15 @@
-import { Alert, Box, Container, Typography } from '@mui/material';
 import { redirect } from 'next/navigation';
 
-import { AppHeader } from '../../components/layout/AppHeader';
 import { getMe } from '../../lib/api/users';
 import { createServerGqlClient } from '../../lib/graphql/server';
+import { AppHeader } from '../../widgets/AppHeader';
+import { CertificatesSection } from '../../widgets/CertificatesSection';
+import ProfileForm from '../../widgets/ProfileForm';
+import { ProfileHeaderCard } from '../../widgets/ProfileHeaderCard';
 
-import ProfileForm from './ProfileForm';
+import { IncompleteProfileNotice } from './IncompleteProfileNotice';
+import { ProfileHeading } from './ProfileHeading';
+import { ProfileContainer } from './styled';
 
 export default async function ProfilePage() {
   try {
@@ -19,26 +23,19 @@ export default async function ProfilePage() {
     return (
       <>
         <AppHeader />
-        <Container maxWidth="md" sx={{ py: 5 }}>
-          <Box sx={{ mb: 4 }}>
-            <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: '-0.03em', mb: 1 }}>
-              My profile
-            </Typography>
-            <Typography variant="body1" color="text.secondary">
-              {user.role === 'DOCTOR'
-                ? 'Keep your professional details up to date — employers see them with your applications.'
-                : 'Your company details are shown to candidates on your job postings.'}
-            </Typography>
-          </Box>
+        <ProfileContainer maxWidth="md">
+          <ProfileHeading role={user.role} />
 
-          {isProfileEmpty && (
-            <Alert severity="warning" sx={{ mb: 3, borderRadius: 3, fontWeight: 600 }}>
-              Please complete your profile to unlock all features.
-            </Alert>
-          )}
+          <ProfileHeaderCard user={user} />
+
+          {isProfileEmpty && <IncompleteProfileNotice />}
 
           <ProfileForm user={user} />
-        </Container>
+
+          {user.role === 'DOCTOR' && user.doctorProfile && (
+            <CertificatesSection certificates={user.doctorProfile.certificates ?? []} />
+          )}
+        </ProfileContainer>
       </>
     );
   } catch (error) {

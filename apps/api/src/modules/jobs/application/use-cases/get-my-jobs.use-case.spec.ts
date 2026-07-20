@@ -10,7 +10,8 @@ describe('GetMyJobsUseCase', () => {
   let useCase: GetMyJobsUseCase;
 
   beforeEach(() => {
-    jobs = { findById: jest.fn(), search: jest.fn(), save: jest.fn(), delete: jest.fn() };
+    jobs = { findById: jest.fn(), search: jest.fn(),
+      count: jest.fn(), save: jest.fn(), delete: jest.fn() };
     employers = { getCompanyNames: jest.fn() };
     jobs.search.mockResolvedValue([]);
     employers.getCompanyNames.mockResolvedValue(new Map());

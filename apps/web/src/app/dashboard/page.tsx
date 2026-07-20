@@ -5,27 +5,18 @@ import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CloseIcon from '@mui/icons-material/Close';
 import DraftsOutlinedIcon from '@mui/icons-material/DraftsOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import PublicIcon from '@mui/icons-material/Public';
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import {
-  Alert,
   Box,
   Button,
-  Card,
-  CardContent,
-  Chip,
   CircularProgress,
-  Container,
-  Divider,
   Grid,
   MenuItem,
-  Select,
-  Skeleton,
   Stack,
   Typography,
-  Paper,
-  Avatar,
   FormControl,
 } from '@mui/material';
 import Link from 'next/link';
@@ -34,15 +25,61 @@ import React, { useState, useEffect, useMemo } from 'react';
 
 import { type JobDetail } from '@medboard/shared-types';
 
-import { RoleGuard } from '../../components/auth/RoleGuard';
-import { useToast } from '../../components/feedback/SnackbarProvider';
-import { AppHeader } from '../../components/layout/AppHeader';
-import { EmptyState } from '../../components/ui/EmptyState';
+import { useI18n } from '../../i18n/I18nProvider';
 import { type JobApplicationRow, fetchJobApplications, updateApplicationStatus } from '../../lib/api/applications';
 import { startConversation } from '../../lib/api/chats';
 import { fetchMyJobs, publishJob, closeJob } from '../../lib/api/jobs';
 import { getErrorMessage } from '../../lib/errors';
 import { getJobStatusStyle, getAppStatusStyle } from '../../lib/format';
+import { EmptyState, useToast } from '../../ui-kit';
+import { AppHeader } from '../../widgets/AppHeader';
+import { RoleGuard } from '../../widgets/RoleGuard';
+
+import {
+  ApplicantAvatar,
+  ApplicantCard,
+  ApplicantCardContent,
+  ApplicantDivider,
+  ApplicantNameLink,
+  ApplicantStatusCell,
+  ApplicantTopGrid,
+  ApplicantsHeader,
+  BioBox,
+  BoldChip,
+  ColumnTitle,
+  CountChip,
+  CountChipIcon,
+  CoverLetterBox,
+  DashboardContainer,
+  ItalicText,
+  JobCardContent,
+  JobCardDivider,
+  JobCardHeader,
+  JobListCard,
+  JobStatusChip,
+  JobSummaryText,
+  JobTitleBox,
+  MessageButton,
+  MetaRow,
+  PageBackground,
+  PageHeaderStack,
+  PageTitle,
+  PillActionButton,
+  PlaceholderPaper,
+  PostJobButton,
+  RoundedAlert,
+  RoundedSkeleton,
+  SectionCaption,
+  SelectedJobTitle,
+  StatCardPaper,
+  StatIconBox,
+  StatTextBox,
+  StatValue,
+  StatsGrid,
+  StatusSelect,
+  StatusStack,
+  TruncatedTitle,
+} from './styled';
 
 interface StatCardProps {
   icon: React.ReactNode;
@@ -53,38 +90,24 @@ interface StatCardProps {
 
 function StatCard({ icon, label, value, tint }: StatCardProps) {
   return (
-    <Paper
-      variant="outlined"
-      sx={{ p: 2.5, borderRadius: 3, display: 'flex', alignItems: 'center', gap: 2, height: '100%' }}
-    >
-      <Box
-        sx={{
-          width: 46,
-          height: 46,
-          borderRadius: 2.5,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          bgcolor: tint,
-          color: '#fff',
-          flexShrink: 0,
-        }}
-      >
+    <StatCardPaper variant="outlined">
+      <StatIconBox tint={tint}>
         {icon}
-      </Box>
-      <Box sx={{ minWidth: 0 }}>
-        <Typography variant="h5" fontWeight={850} sx={{ lineHeight: 1.1 }}>
+      </StatIconBox>
+      <StatTextBox>
+        <StatValue variant="h5" fontWeight={850}>
           {value}
-        </Typography>
+        </StatValue>
         <Typography variant="caption" color="text.secondary" fontWeight={650}>
           {label}
         </Typography>
-      </Box>
-    </Paper>
+      </StatTextBox>
+    </StatCardPaper>
   );
 }
 
 function EmployerDashboardContent() {
+  const { t } = useI18n();
   const router = useRouter();
   const { toast } = useToast();
   const [jobs, setJobs] = useState<JobDetail[]>([]);
@@ -107,7 +130,7 @@ function EmployerDashboardContent() {
       }
     } catch (err) {
       console.error('Failed to load my jobs:', err);
-      setJobsError(getErrorMessage(err, 'Failed to load your jobs. Please check your connection and try again.'));
+      setJobsError(getErrorMessage(err, t('dashboard.loadJobsFailed')));
     } finally {
       setLoadingJobs(false);
     }
@@ -128,24 +151,24 @@ function EmployerDashboardContent() {
         setApplications(data);
       } catch (err) {
         console.error('Failed to load applications:', err);
-        setAppsError(getErrorMessage(err, 'Failed to load applications for this job.'));
+        setAppsError(getErrorMessage(err, t('dashboard.loadAppsFailed')));
       } finally {
         setLoadingApps(false);
       }
     };
 
     loadApps();
-  }, [selectedJobId]);
+  }, [selectedJobId, t]);
 
   const handlePublishJob = async (id: string) => {
     try {
       setActionLoading(`publish-${id}`);
       await publishJob(id);
       await loadJobs();
-      toast('Job published — it is now visible to candidates.', 'success');
+      toast(t('dashboard.jobPublished'), 'success');
     } catch (err) {
       console.error(err);
-      toast(getErrorMessage(err, 'Failed to publish the job.'), 'error');
+      toast(getErrorMessage(err, t('dashboard.publishFailed')), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -156,10 +179,10 @@ function EmployerDashboardContent() {
       setActionLoading(`close-${id}`);
       await closeJob(id);
       await loadJobs();
-      toast('Job closed — it no longer accepts applications.', 'success');
+      toast(t('dashboard.jobClosed'), 'success');
     } catch (err) {
       console.error(err);
-      toast(getErrorMessage(err, 'Failed to close the job.'), 'error');
+      toast(getErrorMessage(err, t('dashboard.closeFailed')), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -173,10 +196,10 @@ function EmployerDashboardContent() {
         const data = await fetchJobApplications(selectedJobId);
         setApplications(data);
       }
-      toast('Application status updated.', 'success');
+      toast(t('dashboard.statusUpdated'), 'success');
     } catch (err) {
       console.error(err);
-      toast(getErrorMessage(err, 'Failed to update the application status.'), 'error');
+      toast(getErrorMessage(err, t('dashboard.statusUpdateFailed')), 'error');
     } finally {
       setActionLoading(null);
     }
@@ -189,7 +212,7 @@ function EmployerDashboardContent() {
       router.push(`/messages/${conversationId}`);
     } catch (err) {
       console.error('Failed to open conversation:', err);
-      toast(getErrorMessage(err, 'Failed to open the conversation.'), 'error');
+      toast(getErrorMessage(err, t('dashboard.openChatFailed')), 'error');
       setActionLoading(null);
     }
   };
@@ -208,69 +231,66 @@ function EmployerDashboardContent() {
   return (
     <>
       <AppHeader />
-      <Box sx={{ bgcolor: 'background.default', minHeight: 'calc(100vh - 70px)' }}>
-        <Container maxWidth="xl" sx={{ py: 5 }}>
-          <Stack
+      <PageBackground>
+        <DashboardContainer maxWidth="xl">
+          <PageHeaderStack
             direction={{ xs: 'column', sm: 'row' }}
             justifyContent="space-between"
             alignItems={{ xs: 'flex-start', sm: 'center' }}
-            sx={{ mb: 4 }}
             gap={2}
           >
             <Box>
-              <Typography variant="h4" fontWeight={850} sx={{ letterSpacing: '-0.03em' }}>
-                Employer dashboard
-              </Typography>
+              <PageTitle variant="h4" fontWeight={850}>
+                {t('dashboard.title')}
+              </PageTitle>
               <Typography variant="body1" color="text.secondary">
-                Manage your job postings and review candidate applications.
+                {t('dashboard.intro')}
               </Typography>
             </Box>
-            <Button
+            <PostJobButton
               component={Link}
               href="/jobs/new"
               variant="contained"
               color="primary"
               startIcon={<AddIcon />}
-              sx={{ px: 3.5, py: 1.25, fontWeight: 700, borderRadius: 999 }}
             >
-              Post a job
-            </Button>
-          </Stack>
+              {t('nav.postJob')}
+            </PostJobButton>
+          </PageHeaderStack>
 
           {loadingJobs ? (
             <Stack spacing={2}>
-              <Skeleton variant="rounded" height={88} sx={{ borderRadius: 3 }} />
-              <Skeleton variant="rounded" height={180} sx={{ borderRadius: 3 }} />
-              <Skeleton variant="rounded" height={180} sx={{ borderRadius: 3 }} />
+              <RoundedSkeleton variant="rounded" height={88} />
+              <RoundedSkeleton variant="rounded" height={180} />
+              <RoundedSkeleton variant="rounded" height={180} />
             </Stack>
           ) : jobsError ? (
-            <Alert
+            <RoundedAlert
               severity="error"
-              sx={{ borderRadius: 3 }}
               action={
                 <Button color="inherit" size="small" onClick={loadJobs}>
-                  Retry
+                  {t('common.retry')}
                 </Button>
               }
             >
               {jobsError}
-            </Alert>
+            </RoundedAlert>
           ) : jobs.length === 0 ? (
             <EmptyState
               icon={<WorkOutlineIcon />}
-              title="You haven't posted any jobs yet"
-              description="Create your first job posting and start receiving applications."
-              actionLabel="Post a job"
+              title={t('dashboard.emptyTitle')}
+              description={t('dashboard.emptyDesc')}
+              actionLabel={t('nav.postJob')}
               actionHref="/jobs/new"
             />
           ) : (
             <>
 
-              <Grid container spacing={2.5} sx={{ mb: 4 }}>
+              <StatsGrid container spacing={2.5}>
                 <Grid item xs={12} sm={4}>
                   <StatCard
                     icon={<WorkOutlineIcon />}
-                    label="Total jobs"
+                    label={t('dashboard.totalJobs')}
                     value={stats.total}
                     tint="#2B4C7E"
                   />
@@ -278,7 +298,7 @@ function EmployerDashboardContent() {
                 <Grid item xs={12} sm={4}>
                   <StatCard
                     icon={<PublicIcon />}
-                    label="Published"
+                    label={t('dashboard.published')}
                     value={stats.published}
                     tint="#2E7D5B"
                   />
@@ -286,19 +306,19 @@ function EmployerDashboardContent() {
                 <Grid item xs={12} sm={4}>
                   <StatCard
                     icon={<DraftsOutlinedIcon />}
-                    label="Drafts"
+                    label={t('dashboard.drafts')}
                     value={stats.drafts}
                     tint="#B58105"
                   />
                 </Grid>
-              </Grid>
+              </StatsGrid>
 
               <Grid container spacing={4}>
 
                 <Grid item xs={12} md={5}>
-                  <Typography variant="h6" fontWeight={750} sx={{ mb: 2 }}>
-                    Your jobs ({jobs.length})
-                  </Typography>
+                  <ColumnTitle variant="h6" fontWeight={750}>
+                    {t('dashboard.yourJobs', { count: jobs.length })}
+                  </ColumnTitle>
                   <Stack spacing={2}>
                     {jobs.map((job) => {
                       const active = job.id === selectedJobId;
@@ -307,84 +327,66 @@ function EmployerDashboardContent() {
                         actionLoading === `publish-${job.id}` || actionLoading === `close-${job.id}`;
 
                       return (
-                        <Card
+                        <JobListCard
                           key={job.id}
                           variant="outlined"
                           onClick={() => setSelectedJobId(job.id)}
-                          sx={{
-                            cursor: 'pointer',
-                            borderRadius: 3,
-                            borderColor: active ? 'primary.main' : 'divider',
-                            borderWidth: active ? 1.5 : 1,
-                            boxShadow: active ? '0 4px 18px rgba(43,76,126,0.08)' : 'none',
-                            bgcolor: 'background.paper',
-                            transition: 'all 0.15s ease-in-out',
-                            '&:hover': {
-                              borderColor: active ? 'primary.main' : 'grey.400',
-                              boxShadow: '0 4px 14px rgba(43,76,126,0.06)',
-                            },
-                          }}
+                          active={active}
                         >
-                          <CardContent sx={{ p: 2.5 }}>
-                            <Stack
+                          <JobCardContent>
+                            <JobCardHeader
                               direction="row"
                               justifyContent="space-between"
                               alignItems="flex-start"
-                              sx={{ mb: 1.5 }}
                             >
-                              <Box sx={{ minWidth: 0, flex: 1, pr: 1 }}>
-                                <Typography
+                              <JobTitleBox>
+                                <TruncatedTitle
                                   variant="subtitle1"
                                   fontWeight={800}
-                                  sx={{
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    whiteSpace: 'nowrap',
-                                  }}
                                 >
                                   {job.title}
-                                </Typography>
+                                </TruncatedTitle>
                                 <Typography variant="body2" color="text.secondary" fontWeight={600}>
                                   {job.specialization}
                                 </Typography>
-                              </Box>
-                              <Chip
+                              </JobTitleBox>
+                              <JobStatusChip
                                 label={stat.label}
                                 size="small"
-                                sx={{
-                                  bgcolor: stat.bg,
-                                  color: stat.color,
-                                  fontWeight: 750,
-                                  fontSize: '0.75rem',
-                                  height: 24,
-                                }}
+                                chipBg={stat.bg}
+                                chipColor={stat.color}
                               />
-                            </Stack>
+                            </JobCardHeader>
 
-                            <Typography
+                            <JobSummaryText
                               variant="body2"
                               color="text.secondary"
-                              sx={{
-                                mb: 2,
-                                display: { xs: 'none', sm: '-webkit-box' },
-                                WebkitLineClamp: 2,
-                                WebkitBoxOrient: 'vertical',
-                                overflow: 'hidden',
-                              }}
                             >
-                              {job.summary || 'No summary provided.'}
-                            </Typography>
+                              {job.summary || t('dashboard.noSummary')}
+                            </JobSummaryText>
 
-                            <Divider sx={{ my: 1.5 }} />
+                            <JobCardDivider />
 
                             <Stack direction="row" justifyContent="space-between" alignItems="center">
                               <Typography variant="caption" color="text.secondary" fontWeight={650}>
-                                Created {new Date(job.createdAt).toLocaleDateString('en-US')}
+                                {t('dashboard.created', {
+                                  date: new Date(job.createdAt).toLocaleDateString('en-US'),
+                                })}
                               </Typography>
 
                               <Stack direction="row" spacing={1}>
+                                <PillActionButton
+                                  size="small"
+                                  variant="outlined"
+                                  component={Link}
+                                  href={`/jobs/${job.id}/edit`}
+                                  onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                                  startIcon={<EditOutlinedIcon />}
+                                >
+                                  {t('common.edit')}
+                                </PillActionButton>
                                 {job.status === 'DRAFT' && (
-                                  <Button
+                                  <PillActionButton
                                     size="small"
                                     variant="contained"
                                     color="success"
@@ -400,13 +402,12 @@ function EmployerDashboardContent() {
                                         <CheckCircleOutlineIcon />
                                       )
                                     }
-                                    sx={{ py: 0.5, px: 2, borderRadius: 999, fontSize: '0.75rem' }}
                                   >
-                                    Publish
-                                  </Button>
+                                    {t('dashboard.publish')}
+                                  </PillActionButton>
                                 )}
                                 {job.status === 'PUBLISHED' && (
-                                  <Button
+                                  <PillActionButton
                                     size="small"
                                     variant="outlined"
                                     color="error"
@@ -422,15 +423,14 @@ function EmployerDashboardContent() {
                                         <CloseIcon />
                                       )
                                     }
-                                    sx={{ py: 0.5, px: 2, borderRadius: 999, fontSize: '0.75rem' }}
                                   >
-                                    Close
-                                  </Button>
+                                    {t('dashboard.close')}
+                                  </PillActionButton>
                                 )}
                               </Stack>
                             </Stack>
-                          </CardContent>
-                        </Card>
+                          </JobCardContent>
+                        </JobListCard>
                       );
                     })}
                   </Stack>
@@ -439,41 +439,39 @@ function EmployerDashboardContent() {
                 <Grid item xs={12} md={7}>
                   {selectedJob ? (
                     <Box>
-                      <Stack
+                      <ApplicantsHeader
                         direction="row"
                         alignItems="center"
                         justifyContent="space-between"
-                        sx={{ mb: 2 }}
                       >
-                        <Typography variant="h6" fontWeight={750} sx={{ minWidth: 0 }}>
-                          Applicants for &ldquo;{selectedJob.title}&rdquo;
-                        </Typography>
-                        <Chip
-                          icon={<PeopleAltOutlinedIcon sx={{ fontSize: 16 }} />}
+                        <SelectedJobTitle variant="h6" fontWeight={750}>
+                          {t('dashboard.applicantsFor', { title: selectedJob.title })}
+                        </SelectedJobTitle>
+                        <CountChip
+                          icon={<CountChipIcon />}
                           label={applications.length}
                           size="small"
-                          sx={{ fontWeight: 750, bgcolor: '#EDF2F9', color: 'primary.dark' }}
                         />
-                      </Stack>
+                      </ApplicantsHeader>
 
                       {loadingApps ? (
                         <Stack spacing={2}>
-                          <Skeleton variant="rounded" height={200} sx={{ borderRadius: 3 }} />
-                          <Skeleton variant="rounded" height={200} sx={{ borderRadius: 3 }} />
+                          <RoundedSkeleton variant="rounded" height={200} />
+                          <RoundedSkeleton variant="rounded" height={200} />
                         </Stack>
                       ) : appsError ? (
-                        <Alert severity="error" sx={{ borderRadius: 3 }}>
+                        <RoundedAlert severity="error">
                           {appsError}
-                        </Alert>
+                        </RoundedAlert>
                       ) : applications.length === 0 ? (
                         <EmptyState
                           size="compact"
                           icon={<PeopleAltOutlinedIcon />}
-                          title="No applications yet"
+                          title={t('dashboard.noApplicationsTitle')}
                           description={
                             selectedJob.status === 'DRAFT'
-                              ? 'Publish this job to start receiving applications.'
-                              : 'Applications will appear here as candidates apply.'
+                              ? t('dashboard.publishToReceive')
+                              : t('dashboard.willAppear')
                           }
                         />
                       ) : (
@@ -486,123 +484,94 @@ function EmployerDashboardContent() {
                             const appStyle = getAppStatusStyle(app.status);
 
                             return (
-                              <Card
+                              <ApplicantCard
                                 key={app.id}
                                 variant="outlined"
-                                sx={{ borderRadius: 3, overflow: 'visible' }}
                               >
-                                <CardContent sx={{ p: 3 }}>
+                                <ApplicantCardContent>
 
-                                  <Grid container spacing={2} sx={{ mb: 2 }}>
+                                  <ApplicantTopGrid container spacing={2}>
                                     <Grid item xs={12} sm={8}>
                                       <Stack direction="row" spacing={2} alignItems="center">
-                                        <Avatar
-                                          sx={{
-                                            bgcolor: 'primary.light',
-                                            color: 'primary.contrastText',
-                                            width: 48,
-                                            height: 48,
-                                            fontWeight: 700,
-                                          }}
-                                        >
+                                        <ApplicantAvatar>
                                           {doctor.firstName?.charAt(0) || 'D'}
-                                        </Avatar>
+                                        </ApplicantAvatar>
                                         <Box>
-                                          <Typography variant="subtitle1" fontWeight={800}>
+                                          <ApplicantNameLink
+                                            variant="subtitle1"
+                                            fontWeight={800}
+                                            component={Link}
+                                            href={`/doctors/${doctor.id || app.doctorId}`}
+                                          >
                                             {doctor.firstName} {doctor.lastName}
-                                          </Typography>
+                                          </ApplicantNameLink>
                                           <Typography
                                             variant="body2"
                                             color="text.secondary"
                                             fontWeight={600}
                                           >
-                                            {profile.specialization || 'Doctor'} •{' '}
-                                            {profile.yearsOfExp || 0} yrs experience
+                                            {profile.specialization || t('common.doctor')} •{' '}
+                                            {t('dashboard.yrsExperience', { count: profile.yearsOfExp || 0 })}
                                           </Typography>
                                         </Box>
                                       </Stack>
                                     </Grid>
-                                    <Grid
+                                    <ApplicantStatusCell
                                       item
                                       xs={12}
                                       sm={4}
-                                      sx={{
-                                        display: 'flex',
-                                        justifyContent: { xs: 'flex-start', sm: 'flex-end' },
-                                        alignItems: 'center',
-                                      }}
                                     >
-                                      <Chip
+                                      <BoldChip
                                         label={appStyle.label}
                                         color={appStyle.color}
                                         size="small"
-                                        sx={{ fontWeight: 750 }}
                                       />
-                                    </Grid>
-                                  </Grid>
+                                    </ApplicantStatusCell>
+                                  </ApplicantTopGrid>
 
                                   {profile.bio && (
-                                    <Box
-                                      sx={{
-                                        mt: 1.5,
-                                        p: 2,
-                                        bgcolor: 'background.default',
-                                        borderRadius: 2.5,
-                                      }}
-                                    >
-                                      <Typography
+                                    <BioBox>
+                                      <SectionCaption
                                         variant="caption"
                                         color="text.secondary"
                                         fontWeight={700}
                                         display="block"
-                                        sx={{ mb: 0.5, textTransform: 'uppercase' }}
                                       >
-                                        About
-                                      </Typography>
+                                        {t('dashboard.about')}
+                                      </SectionCaption>
                                       <Typography variant="body2" color="text.primary">
                                         {profile.bio}
                                       </Typography>
-                                    </Box>
+                                    </BioBox>
                                   )}
 
                                   {app.coverLetter && (
-                                    <Box
-                                      sx={{
-                                        mt: 1.5,
-                                        p: 2,
-                                        bgcolor: '#EDF2F9',
-                                        borderRadius: 2.5,
-                                        borderLeft: '3px solid',
-                                        borderColor: 'primary.main',
-                                      }}
-                                    >
-                                      <Typography
+                                    <CoverLetterBox>
+                                      <SectionCaption
                                         variant="caption"
                                         color="text.secondary"
                                         fontWeight={700}
                                         display="block"
-                                        sx={{ mb: 0.5, textTransform: 'uppercase' }}
                                       >
-                                        Cover letter
-                                      </Typography>
-                                      <Typography
+                                        {t('dashboard.coverLetter')}
+                                      </SectionCaption>
+                                      <ItalicText
                                         variant="body2"
                                         color="text.primary"
-                                        sx={{ fontStyle: 'italic' }}
                                       >
                                         &ldquo;{app.coverLetter}&rdquo;
-                                      </Typography>
-                                    </Box>
+                                      </ItalicText>
+                                    </CoverLetterBox>
                                   )}
 
-                                  <Box sx={{ mt: 1.5, display: 'flex', gap: 2.5, flexWrap: 'wrap' }}>
+                                  <MetaRow>
                                     {profile.city && (
                                       <Typography
                                         variant="caption"
                                         color="text.secondary"
                                         fontWeight={600}
                                       >
-                                        Location: {profile.city}
+                                        {t('dashboard.locationLabel')}: {profile.city}
                                         {profile.country ? `, ${profile.country}` : ''}
                                       </Typography>
                                     )}
@@ -611,11 +580,13 @@ function EmployerDashboardContent() {
                                       color="text.secondary"
                                       fontWeight={600}
                                     >
-                                      Applied {new Date(app.createdAt).toLocaleDateString('en-US')}
+                                      {t('dashboard.applied', {
+                                        date: new Date(app.createdAt).toLocaleDateString('en-US'),
+                                      })}
                                     </Typography>
-                                  </Box>
+                                  </MetaRow>
 
-                                  <Divider sx={{ my: 2.5 }} />
+                                  <ApplicantDivider />
 
                                   <Stack
                                     direction={{ xs: 'column', sm: 'row' }}
@@ -624,47 +595,45 @@ function EmployerDashboardContent() {
                                     gap={2}
                                   >
 
-                                    <Stack
+                                    <StatusStack
                                       direction="row"
                                       alignItems="center"
                                       spacing={1.5}
-                                      sx={{ minWidth: 240 }}
                                     >
                                       <Typography
                                         variant="caption"
                                         fontWeight={700}
                                         color="text.secondary"
                                       >
-                                        Status:
+                                        {t('dashboard.status')}
                                       </Typography>
                                       <FormControl
                                         size="small"
                                         fullWidth
                                         disabled={isStatusLoad || app.status === 'WITHDRAWN'}
                                       >
-                                        <Select
+                                        <StatusSelect
                                           value={app.status}
                                           onChange={(e) => handleUpdateStatus(app.id, e.target.value)}
-                                          sx={{ borderRadius: 2, fontSize: '0.85rem' }}
                                         >
 
                                           <MenuItem value="SUBMITTED" disabled>
-                                            Submitted
+                                            {t('dashboard.statusSubmitted')}
                                           </MenuItem>
-                                          <MenuItem value="REVIEWING">Reviewing</MenuItem>
-                                          <MenuItem value="INTERVIEW">Interview</MenuItem>
-                                          <MenuItem value="OFFER">Offer</MenuItem>
-                                          <MenuItem value="REJECTED">Rejected</MenuItem>
+                                          <MenuItem value="REVIEWING">{t('dashboard.statusReviewing')}</MenuItem>
+                                          <MenuItem value="INTERVIEW">{t('dashboard.statusInterview')}</MenuItem>
+                                          <MenuItem value="OFFER">{t('dashboard.statusOffer')}</MenuItem>
+                                          <MenuItem value="REJECTED">{t('dashboard.statusRejected')}</MenuItem>
                                           {app.status === 'WITHDRAWN' && (
                                             <MenuItem value="WITHDRAWN" disabled>
-                                              Withdrawn by doctor
+                                              {t('dashboard.statusWithdrawn')}
                                             </MenuItem>
                                           )}
-                                        </Select>
+                                        </StatusSelect>
                                       </FormControl>
-                                    </Stack>
+                                    </StatusStack>
 
-                                    <Button
+                                    <MessageButton
                                       variant="outlined"
                                       size="small"
                                       disabled={isChatLoad || app.status === 'WITHDRAWN'}
@@ -676,31 +645,30 @@ function EmployerDashboardContent() {
                                           <ChatBubbleOutlineIcon />
                                         )
                                       }
-                                      sx={{ borderRadius: 999, whiteSpace: 'nowrap' }}
                                     >
-                                      Message
-                                    </Button>
+                                      {t('dashboard.message')}
+                                    </MessageButton>
                                   </Stack>
-                                </CardContent>
-                              </Card>
+                                </ApplicantCardContent>
+                              </ApplicantCard>
                             );
                           })}
                         </Stack>
                       )}
                     </Box>
                   ) : (
-                    <Paper variant="outlined" sx={{ p: 6, textAlign: 'center', borderRadius: 4 }}>
+                    <PlaceholderPaper variant="outlined">
                       <Typography variant="body1" color="text.secondary">
-                        Select a job on the left to see its applicants.
+                        {t('dashboard.selectJob')}
                       </Typography>
-                    </Paper>
+                    </PlaceholderPaper>
                   )}
                 </Grid>
               </Grid>
             </>
           )}
-        </Container>
-      </Box>
+        </DashboardContainer>
+      </PageBackground>
     </>
   );
 }

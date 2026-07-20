@@ -2,7 +2,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
-import { CanActivate, ExecutionContext, INestApplication, ValidationPipe } from '@nestjs/common';
+import { CanActivate, ExecutionContext, Global, INestApplication, Module, ValidationPipe } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { GraphQLModule } from '@nestjs/graphql';
 import { Test } from '@nestjs/testing';
@@ -13,20 +13,29 @@ import { Job } from '../src/modules/jobs/domain/entities/job.entity';
 import { JOB_REPOSITORY, JobRepository, JobSearchCriteria } from '../src/modules/jobs/domain/repositories/job.repository';
 import { JobStatus } from '../src/modules/jobs/domain/value-objects/job-status.vo';
 import { JobsModule } from '../src/modules/jobs/jobs.module';
+import { PrismaService } from '../src/shared/infrastructure/persistence/prisma.service';
 
 // In-memory JobRepository implementing the same contract as the real one.
 class InMemoryJobRepository implements JobRepository {
   private store = new Map<string, Job>();
+
+  private matching(criteria: JobSearchCriteria): Job[] {
+    let list = [...this.store.values()];
+    if (criteria.employerId) list = list.filter((j) => j.employerId === criteria.employerId);
+    if (criteria.publishedOnly) list = list.filter((j) => j.status === JobStatus.PUBLISHED);
+    return list;
+  }
 
   async findById(id: string): Promise<Job | null> {
     return this.store.get(id) ?? null;
   }
 
   async search(criteria: JobSearchCriteria): Promise<Job[]> {
-    let list = [...this.store.values()];
-    if (criteria.employerId) list = list.filter((j) => j.employerId === criteria.employerId);
-    if (criteria.publishedOnly) list = list.filter((j) => j.status === JobStatus.PUBLISHED);
-    return list;
+    return this.matching(criteria);
+  }
+
+  async count(criteria: JobSearchCriteria): Promise<number> {
+    return this.matching(criteria).length;
   }
 
   async save(job: Job): Promise<void> {
@@ -37,6 +46,15 @@ class InMemoryJobRepository implements JobRepository {
     this.store.delete(id);
   }
 }
+
+// Saved-jobs use-cases inject PrismaService directly; nothing in this suite
+// touches the DB, so a bare global stub keeps Nest from opening a connection.
+@Global()
+@Module({
+  providers: [{ provide: PrismaService, useValue: {} }],
+  exports: [PrismaService],
+})
+class PrismaStubModule {}
 
 class FakeEmployerDirectory implements EmployerDirectoryReader {
   async getCompanyNames(ids: string[]): Promise<Map<string, string>> {
@@ -71,6 +89,7 @@ describe('Jobs GraphQL flow (e2e)', () => {
           sortSchema: true,
           playground: false,
         }),
+        PrismaStubModule,
         JobsModule,
       ],
       providers: [{ provide: APP_GUARD, useClass: FakeAuthGuard }],
@@ -110,16 +129,18 @@ describe('Jobs GraphQL flow (e2e)', () => {
     expect(jobId).toEqual(expect.any(String));
 
     // Before publishing, the public `jobs` query must not return the draft.
-    const draftList = await gql(app, `query { jobs { id } }`);
-    expect(draftList.body.data.jobs).toEqual([]);
+    const draftList = await gql(app, `query { jobs { items { id } total } }`);
+    expect(draftList.body.data.jobs.items).toEqual([]);
+    expect(draftList.body.data.jobs.total).toBe(0);
 
     const publishRes = await gql(app, `mutation Pub($id: ID!) { publishJob(id: $id) }`, { id: jobId });
     expect(publishRes.body.errors).toBeUndefined();
     expect(publishRes.body.data.publishJob).toBe(jobId);
 
-    const list = await gql(app, `query { jobs { id title employerName salaryMin salaryMax } }`);
-    expect(list.body.data.jobs).toHaveLength(1);
-    expect(list.body.data.jobs[0]).toMatchObject({
+    const list = await gql(app, `query { jobs { items { id title employerName salaryMin salaryMax } total } }`);
+    expect(list.body.data.jobs.items).toHaveLength(1);
+    expect(list.body.data.jobs.total).toBe(1);
+    expect(list.body.data.jobs.items[0]).toMatchObject({
       id: jobId,
       title: 'ICU Nurse',
       employerName: 'Company emp-1',

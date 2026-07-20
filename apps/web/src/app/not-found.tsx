@@ -1,41 +1,40 @@
-import { Box, Button, Container, Typography } from '@mui/material';
 import Link from 'next/link';
 
-import { AppHeader } from '../components/layout/AppHeader';
+import { AppHeader } from '../widgets/AppHeader';
+
+import {
+  CenteredPage,
+  NotFoundActions,
+  NotFoundCode,
+  NotFoundTitle,
+  PageLead,
+  WideButton,
+} from './styled';
 
 export default function NotFound() {
   return (
     <>
       <AppHeader />
-      <Container maxWidth="sm" sx={{ py: { xs: 8, md: 14 }, textAlign: 'center' }}>
-        <Typography
-          sx={{
-            fontWeight: 800,
-            fontSize: { xs: 72, md: 96 },
-            letterSpacing: '-0.04em',
-            lineHeight: 1,
-            color: 'primary.main',
-            opacity: 0.25,
-          }}
-        >
+      <CenteredPage maxWidth="sm">
+        <NotFoundCode>
           404
-        </Typography>
-        <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: '-0.02em', mt: 1, mb: 1.5 }}>
+        </NotFoundCode>
+        <NotFoundTitle variant="h4" fontWeight={800}>
           Page not found
-        </Typography>
-        <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+        </NotFoundTitle>
+        <PageLead variant="body1" color="text.secondary">
           The page you are looking for doesn&apos;t exist or may have been removed —
           for example, a job posting that is no longer available.
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Button component={Link} href="/jobs" variant="contained" sx={{ px: 4 }}>
+        </PageLead>
+        <NotFoundActions>
+          <WideButton component={Link} href="/jobs" variant="contained">
             Browse jobs
-          </Button>
-          <Button component={Link} href="/" variant="outlined" sx={{ px: 4 }}>
+          </WideButton>
+          <WideButton component={Link} href="/" variant="outlined">
             Go home
-          </Button>
-        </Box>
-      </Container>
+          </WideButton>
+        </NotFoundActions>
+      </CenteredPage>
     </>
   );
 }

@@ -1,3 +1,30 @@
+/** Canonical specialization dictionary — the single source for the job form,
+ * filters, and landing so free-text values never diverge from filter options. */
+export const SPECIALIZATIONS = [
+  'Registered Nurse',
+  'Emergency Medicine',
+  'Anesthesiology',
+  'Pediatrics',
+  'Family Medicine',
+  'Radiology',
+  'Surgical Tech',
+  'ICU / Critical Care',
+  'Physical Therapy',
+  'Psychiatry',
+  'Cardiology',
+  'Dermatology',
+  'Neurology',
+  'Obstetrics & Gynecology',
+  'Oncology',
+  'Ophthalmology',
+  'Orthopedics',
+  'Urology',
+  'Dentistry',
+  'General Practice',
+] as const;
+
+export type Specialization = (typeof SPECIALIZATIONS)[number];
+
 export type EmploymentType = 'FULL_TIME' | 'PART_TIME' | 'CONTRACT' | 'LOCUM' | 'INTERNSHIP';
 export type JobStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED' | 'ARCHIVED';
 export type Shift = 'DAY' | 'NIGHT' | 'ROTATING' | 'WEEKEND';
@@ -32,16 +59,24 @@ export interface JobDetail extends JobSummary {
   createdAt: string;
 }
 
+export type JobSortOrder = 'NEWEST' | 'SALARY_DESC' | 'SALARY_ASC';
+
 export interface JobFilter {
   query?: string;
-  specialization?: string;
-  employmentType?: EmploymentType;
-  shift?: Shift;
+  specializations?: string[];
+  employmentTypes?: EmploymentType[];
+  shifts?: Shift[];
   city?: string;
   country?: string;
   remote?: boolean;
   urgent?: boolean;
   salaryMin?: number;
+  sort?: JobSortOrder;
   limit?: number;
   offset?: number;
+}
+
+export interface JobsPage {
+  items: JobSummary[];
+  total: number;
 }

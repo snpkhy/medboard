@@ -68,6 +68,7 @@ model User {
   jobsPosted      Job[]            @relation("EmployerJobs")
   applications    JobApplication[]
   messagesSent    Message[]
+  savedJobs       SavedJob[]       @relation("DoctorSavedJobs")
 
   @@map("users")
 }
@@ -84,9 +85,43 @@ model DoctorProfile {
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  certificates Certificate[]
 
   @@map("doctor_profiles")
+}
+
+model Certificate {
+  id              String    @id @default(uuid()) @db.Uuid
+  doctorProfileId String    @map("doctor_profile_id") @db.Uuid
+  title           String
+  issuer          String?
+  issuedAt        DateTime? @map("issued_at") @db.Date
+  expiresAt       DateTime? @map("expires_at") @db.Date
+  filePath        String    @map("file_path")
+  fileName        String    @map("file_name")
+  mimeType        String    @map("mime_type")
+  verified        Boolean   @default(false)
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  doctorProfile DoctorProfile @relation(fields: [doctorProfileId], references: [id], onDelete: Cascade)
+
+  @@index([doctorProfileId])
+  @@map("certificates")
+}
+
+model SavedJob {
+  id        String   @id @default(uuid()) @db.Uuid
+  doctorId  String   @map("doctor_id") @db.Uuid
+  jobId     String   @map("job_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  doctor User @relation("DoctorSavedJobs", fields: [doctorId], references: [id], onDelete: Cascade)
+  job    Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([doctorId, jobId])
+  @@index([jobId])
+  @@map("saved_jobs")
 }
 
 model EmployerProfile {
@@ -133,6 +168,7 @@ model Job {
 
   employer     User             @relation("EmployerJobs", fields: [employerId], references: [id], onDelete: Cascade)
   applications JobApplication[]
+  savedBy      SavedJob[]
 
   @@index([status, publishedAt])
   @@index([specialization])

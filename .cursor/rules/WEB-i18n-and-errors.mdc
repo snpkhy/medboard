@@ -1,0 +1,15 @@
+---
+description: Web i18n and user-facing error handling — dictionaries, useI18n, never show raw errors
+globs: apps/web/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+## i18n
+- NEVER hardcode UI strings. Add keys to `apps/web/src/i18n/dictionaries/en.ts` (source of truth) AND `uk.ts`.
+- Consume with `const { t } = useI18n(); t('section.key')`.
+- `Dictionary` is derived from `en.ts`, so a missing `uk.ts` key is a type error — always add both.
+
+## Errors (never surface raw Supabase/GraphQL/infra text)
+- Auth errors: map via `apps/web/src/lib/auth-errors.ts` — `authErrorKey(err)` → an `authErrors.*` key → `t(key)`.
+- Data/GraphQL errors: use `getErrorMessage(err, t('fallback'))` from `apps/web/src/lib/errors.ts`.
+- Always provide a translated fallback message; never render raw error strings to the user.

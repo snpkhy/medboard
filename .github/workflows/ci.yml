@@ -10,6 +10,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Least privilege: this workflow only needs to read the repo.
+permissions:
+  contents: read
+
 env:
   # NEXT_PUBLIC_* are inlined into the web bundle at build time; placeholders are
   # enough for CI (lint/test/build/e2e never reach a real backend or Supabase).
@@ -38,6 +42,12 @@ jobs:
 
       - name: Generate Prisma client
         run: pnpm prisma:generate
+
+      # Advisory until the tree is fully Prettier-clean (run `pnpm format`).
+      # Flip continue-on-error to false to make formatting a hard gate.
+      - name: Format check (advisory)
+        run: pnpm format:check
+        continue-on-error: true
 
       - name: Lint
         run: pnpm lint

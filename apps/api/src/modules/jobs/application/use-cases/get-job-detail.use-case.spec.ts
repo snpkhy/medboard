@@ -14,7 +14,8 @@ describe('GetJobDetailUseCase', () => {
   let useCase: GetJobDetailUseCase;
 
   beforeEach(() => {
-    jobs = { findById: jest.fn(), search: jest.fn(), save: jest.fn(), delete: jest.fn() };
+    jobs = { findById: jest.fn(), search: jest.fn(),
+      count: jest.fn(), save: jest.fn(), delete: jest.fn() };
     employers = { getCompanyNames: jest.fn() };
     useCase = new GetJobDetailUseCase(jobs, employers);
   });

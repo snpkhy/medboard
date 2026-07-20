@@ -1,0 +1,14 @@
+---
+description: Next.js web rules — FSD layers, component layout, MUI styled, forms, data access, lint
+globs: apps/web/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+- Feature-Sliced layers: `apps/web/src/{app,widgets,ui-kit,application,domain,lib,i18n,theme}`. `ui-kit` (leaf primitives) must NOT import from `widgets` or `app`.
+- Component folder layout: `Component.tsx` + `styled.ts` + `index.ts` (NAMED export) + optional `Component.spec.tsx`. No default exports.
+- Styling: MUI `styled()`; put styled components in the folder's `styled.ts`.
+- Forms: react-hook-form + zod. Keep zod schemas in `apps/web/src/domain`.
+- Data access: graphql-request via `apps/web/src/lib/api/*`. Do not call GraphQL ad hoc from components.
+- Use `'use client'` only where interactivity is actually needed; keep components server-first otherwise.
+- Lint conventions: named exports; type-only imports (`import { type X }`); alphabetized `import/order` groups; no `console.log` (warn/error only); `eqeqeq`; no `var`; `prefer-const`.
+- Never hardcode UI strings and never surface raw errors — see WEB-i18n-and-errors rules.

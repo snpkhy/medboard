@@ -9,10 +9,12 @@ import { GetJobDetailUseCase } from '../../application/use-cases/get-job-detail.
 import { GetMyJobsUseCase } from '../../application/use-cases/get-my-jobs.use-case';
 import { PublishJobUseCase } from '../../application/use-cases/publish-job.use-case';
 import { SearchJobsUseCase } from '../../application/use-cases/search-jobs.use-case';
+import { UpdateJobUseCase } from '../../application/use-cases/update-job.use-case';
 
 import { CreateJobInputType } from './create-job.input';
 import { JobFilterInput } from './job-filter.input';
-import { JobDetailType, JobType } from './job.type';
+import { JobDetailType, JobType, JobsPageType } from './job.type';
+import { UpdateJobInputType } from './update-job.input';
 
 @Resolver(() => JobType)
 export class JobsResolver {
@@ -21,16 +23,17 @@ export class JobsResolver {
     private readonly getJobDetail: GetJobDetailUseCase,
     private readonly getMyJobs: GetMyJobsUseCase,
     private readonly createJobUseCase: CreateJobUseCase,
+    private readonly updateJobUseCase: UpdateJobUseCase,
     private readonly publishJobUseCase: PublishJobUseCase,
     private readonly closeJobUseCase: CloseJobUseCase,
   ) {}
 
   @Public()
-  @Query(() => [JobType], { name: 'jobs' })
+  @Query(() => JobsPageType, { name: 'jobs' })
   jobs(
     @Args('filter', { type: () => JobFilterInput, nullable: true })
     filter?: JobFilterInput,
-  ): Promise<JobType[]> {
+  ): Promise<JobsPageType> {
     return this.searchJobs.execute(filter ?? {});
   }
 
@@ -57,6 +60,16 @@ export class JobsResolver {
     @Args('input') input: CreateJobInputType,
   ): Promise<string> {
     const { id } = await this.createJobUseCase.execute({ ...input, employerId: user.id });
+    return id;
+  }
+
+  @Mutation(() => ID, { name: 'updateJob' })
+  @Roles('EMPLOYER')
+  async updateJob(
+    @CurrentUser() user: { id: string },
+    @Args('input') input: UpdateJobInputType,
+  ): Promise<string> {
+    const { id } = await this.updateJobUseCase.execute({ ...input, employerId: user.id });
     return id;
   }
 

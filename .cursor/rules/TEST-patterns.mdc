@@ -1,0 +1,11 @@
+---
+description: Jest test patterns for web (Testing Library) and api (supertest + repo fakes)
+globs: **/*.spec.{ts,tsx}
+alwaysApply: false
+---
+
+- Framework: jest. Place `*.spec.ts` / `*.spec.tsx` files beside the code under test.
+- Web: use React Testing Library — query by role/text, assert user-visible behavior, avoid implementation details.
+- API: use supertest for endpoint/resolver tests; inject in-memory repository fakes via the domain DI token (never hit a real DB).
+- Cover ownership/role checks for mutations-by-id and error-mapping paths.
+- Keep tests deterministic and isolated; no shared mutable state between specs.

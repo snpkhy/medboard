@@ -13,6 +13,7 @@ describe('SearchJobsUseCase', () => {
     jobs = {
       findById: jest.fn(),
       search: jest.fn(),
+      count: jest.fn(),
       save: jest.fn(),
       delete: jest.fn(),
     };
@@ -22,6 +23,7 @@ describe('SearchJobsUseCase', () => {
 
   it('forces publishedOnly: true regardless of the supplied criteria', async () => {
     jobs.search.mockResolvedValue([]);
+    jobs.count.mockResolvedValue(0);
     employers.getCompanyNames.mockResolvedValue(new Map());
 
     await useCase.execute({ publishedOnly: false, query: 'icu' });
@@ -29,24 +31,30 @@ describe('SearchJobsUseCase', () => {
     expect(jobs.search).toHaveBeenCalledWith(
       expect.objectContaining({ publishedOnly: true, query: 'icu' }),
     );
+    expect(jobs.count).toHaveBeenCalledWith(
+      expect.objectContaining({ publishedOnly: true, query: 'icu' }),
+    );
   });
 
-  it('enriches results with employer names', async () => {
+  it('enriches results with employer names and returns the total', async () => {
     jobs.search.mockResolvedValue([makeJob({ id: 'j1', employerId: 'emp-1' })]);
+    jobs.count.mockResolvedValue(42);
     employers.getCompanyNames.mockResolvedValue(new Map([['emp-1', 'Acme Health']]));
 
     const result = await useCase.execute({});
 
     expect(employers.getCompanyNames).toHaveBeenCalledWith(['emp-1']);
-    expect(result[0].employerName).toBe('Acme Health');
-    expect(result[0].id).toBe('j1');
+    expect(result.items[0].employerName).toBe('Acme Health');
+    expect(result.items[0].id).toBe('j1');
+    expect(result.total).toBe(42);
   });
 
   it('uses null for employers without a directory entry', async () => {
     jobs.search.mockResolvedValue([makeJob({ id: 'j1', employerId: 'emp-x' })]);
+    jobs.count.mockResolvedValue(1);
     employers.getCompanyNames.mockResolvedValue(new Map());
 
     const result = await useCase.execute({});
-    expect(result[0].employerName).toBeNull();
+    expect(result.items[0].employerName).toBeNull();
   });
 });

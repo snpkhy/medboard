@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import React from 'react';
 
-import AuthFormContainer from '../../../components/auth/AuthFormContainer';
-import AuthLayout from '../../../components/auth/AuthLayout';
-import SignUpForm from '../../../components/auth/SignUpForm';
+import { AuthFormContainer, AuthLayout } from '../../../widgets/AuthLayout';
+import SignUpForm from '../../../widgets/SignUpForm';
 
 export const metadata: Metadata = {
   title: 'Create your account - Medboard',
@@ -14,10 +13,10 @@ export default function RegisterPage() {
   return (
     <AuthLayout mode="register">
       <AuthFormContainer
-        title="Create your account"
-        subtitle="Start in under two minutes. Tell us who you are."
-        switchPrompt="Already have an account?"
-        switchLabel="Sign in"
+        titleKey="auth.signUpTitle"
+        subtitleKey="auth.signUpSubtitle"
+        switchPromptKey="auth.haveAccount"
+        switchLabelKey="common.signIn"
         switchHref="/login"
       >
         <SignUpForm />

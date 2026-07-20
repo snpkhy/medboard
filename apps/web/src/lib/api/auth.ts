@@ -5,6 +5,7 @@ import type {
   SignUpResponse,
 } from '../../application/auth/auth.service';
 import type { SignInCredentials, SignUpCredentials } from '../../domain/auth/credentials.schema';
+import { authErrorKey } from '../auth-errors';
 import { createClient } from '../supabase/client';
 
 function splitFullName(fullName: string): { firstName: string; lastName: string } {
@@ -21,7 +22,8 @@ async function signIn({ email, password }: SignInCredentials): Promise<SignInRes
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    return { success: false, error: error.message };
+    // Return a stable i18n key; the hook translates it for display.
+    return { success: false, error: authErrorKey(error) };
   }
 
   return {
@@ -56,11 +58,11 @@ async function signUp(credentials: SignUpCredentials): Promise<SignUpResponse> {
   });
 
   if (error) {
-    return { success: false, error: error.message };
+    return { success: false, error: authErrorKey(error) };
   }
 
   if (data.user && data.user.identities?.length === 0) {
-    return { success: false, error: 'This email is already registered. Try signing in instead.' };
+    return { success: false, error: 'authErrors.emailExists' };
   }
 
   return { success: true, requiresEmailConfirmation: !data.session };
@@ -75,7 +77,7 @@ async function resendConfirmation(email: string): Promise<ResendConfirmationResp
   });
 
   if (error) {
-    return { success: false, error: error.message };
+    return { success: false, error: authErrorKey(error) };
   }
 
   return { success: true };

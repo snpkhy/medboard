@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { SignUpCredentials } from '../../domain/auth/credentials.schema';
+import { useI18n } from '../../i18n/I18nProvider';
 import { authApi } from '../../lib/api/auth';
 
 import type { AuthService } from './auth.service';
@@ -27,6 +28,7 @@ export function useSignUp({
   redirectDelayMs = 1000,
 }: UseSignUpOptions = {}) {
   const router = useRouter();
+  const { t } = useI18n();
   const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [state, setState] = useState<SignUpState>({
     isSubmitting: false,
@@ -63,7 +65,7 @@ export function useSignUp({
         if (!result.success) {
           setState({
             isSubmitting: false,
-            errorMessage: result.error ?? 'Could not create the account. Please try again.',
+            errorMessage: t(result.error ?? 'authErrors.signUpFailed'),
             successMessage: null,
             pendingEmail: null,
           });
@@ -83,7 +85,7 @@ export function useSignUp({
         setState({
           isSubmitting: true,
           errorMessage: null,
-          successMessage: 'Account created! Taking you to your profile...',
+          successMessage: t('auth.accountCreatedRedirect'),
           pendingEmail: null,
         });
 
@@ -94,13 +96,13 @@ export function useSignUp({
       } catch {
         setState({
           isSubmitting: false,
-          errorMessage: 'An unexpected error occurred. Please try again.',
+          errorMessage: t('auth.unexpectedError'),
           successMessage: null,
           pendingEmail: null,
         });
       }
     },
-    [authService, clearRedirectTimer, redirectDelayMs, redirectTo, router]
+    [authService, clearRedirectTimer, redirectDelayMs, redirectTo, router, t]
   );
 
   const resend = useCallback(async () => {
@@ -114,16 +116,16 @@ export function useSignUp({
       const result = await authService.resendConfirmation(state.pendingEmail);
 
       if (result.success) {
-        setResendMessage('Confirmation email sent again — give it a minute and check spam too.');
+        setResendMessage(t('auth.resendSuccess'));
       } else {
-        setResendError(result.error ?? 'Could not resend the email. Please try again.');
+        setResendError(t(result.error ?? 'authErrors.resendFailed'));
       }
     } catch {
-      setResendError('An unexpected error occurred. Please try again.');
+      setResendError(t('auth.unexpectedError'));
     } finally {
       setIsResending(false);
     }
-  }, [authService, isResending, state.pendingEmail]);
+  }, [authService, isResending, state.pendingEmail, t]);
 
   return {
     ...state,
