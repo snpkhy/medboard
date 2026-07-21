@@ -32,7 +32,7 @@
     "@nx/js": "^20.0.0",
     "@nx/nest": "^20.0.0",
     "@nx/next": "^20.0.0",
-    "@nx/node": "^20.0.0",
+    "@nx/node": "^23.1.0",
     "@nx/webpack": "^20.0.0",
     "@nx/workspace": "^20.0.0",
     "@playwright/test": "^1.61.1",
