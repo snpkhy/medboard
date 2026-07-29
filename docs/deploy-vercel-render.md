@@ -48,8 +48,14 @@ cookie and the browser can talk to the API directly.
 Use the existing project — do **not** create a Postgres instance on Render (its
 free database is deleted after 30 days).
 
-- **Project Settings → Database**: copy both connection strings. The pooler one
-  goes to the API (`DATABASE_URL`); the direct one goes to the backup workflow.
+- **Connect** (button in the top bar, not Settings): copy the **session pooler**
+  string (port 5432) for `DATABASE_URL` and the backup workflow. Direct connections
+  are IPv6-only unless the IPv4 add-on is enabled, so they fail from many networks;
+  the session pooler behaves the same but answers on IPv4. The transaction pooler
+  (6543) is not usable for migrations — it has no prepared statements.
+- `SUPABASE_JWT_SECRET` is not needed anywhere: token verification uses the
+  project's public JWKS. Check it returns a key before deploying:
+  `curl https://<ref>.supabase.co/auth/v1/.well-known/jwks.json`
 - **Authentication → URL Configuration**: set *Site URL* to the Vercel URL and add
   it to *Redirect URLs*, plus `http://localhost:3000/auth/callback` for local work.
   A confirmation link pointing at a non-allow-listed URL silently redirects and
@@ -98,11 +104,11 @@ Environment:
 
 | Variable | Notes |
 | --- | --- |
-| `DATABASE_URL` | Supabase pooler connection string |
-| `REDIS_URL` | from the Render Key Value instance |
+| `NEXT_PUBLIC_SUPABASE_URL` | **the API needs this too** — the JWT verifier builds the JWKS URL from it. The `NEXT_PUBLIC_` name makes it look web-only |
+| `DATABASE_URL` | Supabase **session** pooler, port 5432. The API is one long-lived process, so it wants a session connection; the transaction pooler (6543) would additionally need `?pgbouncer=true` |
+| `REDIS_URL` | the **Internal** URL from the Render Key Value instance, which only resolves inside the same region |
 | `WEB_ORIGIN` | the full Vercel URL. **The API refuses to boot without it** (`main.ts`) |
-| `SUPABASE_JWT_SECRET` | verifies access tokens |
-| `SUPABASE_SERVICE_ROLE_KEY` | server-only |
+| `SUPABASE_SERVICE_ROLE_KEY` | server-only. On a new project this is the `sb_secret_...` key |
 | `SUPABASE_WEBHOOK_SECRET` | server-only |
 | `NODE_ENV` | `production` — also stops Apollo attaching stack traces to error responses |
 | `API_HOST` | `0.0.0.0` |
