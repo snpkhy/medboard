@@ -4,13 +4,14 @@ import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
 import BoltIcon from '@mui/icons-material/Bolt';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Stack } from '@mui/material';
 import Link from 'next/link';
 
 import { type JobSummary } from '@medboard/shared-types';
 
+import { employmentTypeKey, shiftKey } from '../../application/jobs/job-filter-options';
 import { useI18n } from '../../i18n/I18nProvider';
-import { employmentLabel, formatSalary, shiftLabel } from '../../lib/format';
+import { formatSalary, relativePosted } from '../../lib/format';
 import { SaveJobButton } from '../SaveJobButton';
 
 import {
@@ -21,9 +22,11 @@ import {
   ChipRow,
   ContentColumn,
   EmployerAvatar,
+  EmployerName,
   FooterRow,
   JobTitle,
   MetaChip,
+  PostedText,
   RemoteChip,
   SalaryAmount,
   SalaryNegotiable,
@@ -38,9 +41,9 @@ interface Props {
 }
 
 export function JobCard({ job }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const salary = formatSalary(job);
-  const shift = shiftLabel(job.shift);
+  const posted = relativePosted(job.publishedAt, locale);
 
   const avatarLetter = (job.employerName || job.title).charAt(0).toUpperCase();
   const periodLabel =
@@ -62,9 +65,9 @@ export function JobCard({ job }: Props) {
             <ContentColumn>
               <TitleBlock>
                 <JobTitle variant="h6">{job.title}</JobTitle>
-                <Typography variant="body2" color="text.secondary" fontWeight={600}>
+                <EmployerName variant="body2">
                   {job.employerName || t('jobs.medicalEmployer')}
-                </Typography>
+                </EmployerName>
               </TitleBlock>
 
               <ChipRow direction="row" spacing={1} useFlexGap flexWrap="wrap">
@@ -78,20 +81,22 @@ export function JobCard({ job }: Props) {
                 )}
                 <MetaChip
                   icon={<WorkOutlineOutlinedIcon />}
-                  label={employmentLabel(job.employmentType)}
+                  label={t(employmentTypeKey(job.employmentType))}
                   size="small"
                   variant="outlined"
                 />
-                {shift && (
+                {job.shift && (
                   <MetaChip
                     icon={<AccessTimeOutlinedIcon />}
-                    label={shift}
+                    label={t(shiftKey(job.shift))}
                     size="small"
                     variant="outlined"
                   />
                 )}
                 {job.remote && <RemoteChip label={t('jobs.remote')} size="small" />}
-                {job.urgent && <UrgentChip icon={<BoltIcon />} label={t('jobs.urgent')} size="small" />}
+                {job.urgent && (
+                  <UrgentChip icon={<BoltIcon />} label={t('jobs.urgent')} size="small" />
+                )}
               </ChipRow>
             </ContentColumn>
           </Stack>
@@ -100,15 +105,17 @@ export function JobCard({ job }: Props) {
             <Box>
               {salary ? (
                 <SalaryAmount component="span">
-                  {salary}{' '}
-                  <SalaryPeriodText component="span">/ {periodLabel}</SalaryPeriodText>
+                  {salary} <SalaryPeriodText component="span">/ {periodLabel}</SalaryPeriodText>
                 </SalaryAmount>
               ) : (
                 <SalaryNegotiable component="span">{t('jobs.salaryNegotiable')}</SalaryNegotiable>
               )}
             </Box>
 
-            <SpecializationChip label={job.specialization} size="small" />
+            <Stack direction="row" spacing={1.5} alignItems="center">
+              {posted && <PostedText component="span">{posted}</PostedText>}
+              <SpecializationChip label={job.specialization} size="small" />
+            </Stack>
           </FooterRow>
         </CardBody>
       </ActionArea>

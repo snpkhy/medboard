@@ -1,1 +1,1 @@
-export { JobFilters } from './JobFilters';
+export { JobFilters, JobFiltersTrigger } from './JobFilters';

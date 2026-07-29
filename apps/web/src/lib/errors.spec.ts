@@ -45,6 +45,24 @@ describe('getErrorMessage', () => {
     );
   });
 
+  it('never surfaces raw authorization errors from the API', () => {
+    // Nest sends these as plain English GraphQL messages; showing them verbatim
+    // leaked "Forbidden resource" into the applications page.
+    expect(
+      getErrorMessage({ response: { errors: [{ message: 'Forbidden resource' }] } }, 'Friendly'),
+    ).toBe('Friendly');
+    expect(
+      getErrorMessage({ response: { errors: [{ message: 'Unauthorized' }] } }, 'Friendly'),
+    ).toBe('Friendly');
+    expect(getErrorMessage(new Error('Access denied'), 'Friendly')).toBe('Friendly');
+  });
+
+  it('still surfaces genuine business messages', () => {
+    expect(
+      getErrorMessage({ response: { errors: [{ message: 'Email already in use' }] } }, 'Friendly'),
+    ).toBe('Email already in use');
+  });
+
   it('uses the default fallback for unknown shapes', () => {
     expect(getErrorMessage(undefined)).toBe('Something went wrong. Please try again.');
     expect(getErrorMessage(null)).toBe('Something went wrong. Please try again.');

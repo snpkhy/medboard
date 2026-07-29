@@ -1,6 +1,7 @@
 export { AuthPasswordField } from './AuthPasswordField';
 export { AuthSubmitButton } from './AuthSubmitButton';
 export { AuthTextField } from './AuthTextField';
+export { DebouncedTextField } from './DebouncedTextField';
 export { DynamicListInput } from './DynamicListInput';
 export { EmptyState } from './EmptyState';
 export { LanguageSwitcher } from './LanguageSwitcher';

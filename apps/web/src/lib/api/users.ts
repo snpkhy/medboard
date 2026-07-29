@@ -1,6 +1,31 @@
 import { gql, type GraphQLClient } from 'graphql-request';
 
+import { type EmploymentType, type SalaryPeriod, type Shift } from '@medboard/shared-types';
+
 import { gqlClient } from '../graphql/client';
+
+/** Selection shared by the `me` query and the doctor-profile mutation. */
+const DOCTOR_PROFILE_FIELDS = gql`
+  fragment DoctorProfileFields on DoctorProfile {
+    id
+    specialization
+    yearsOfExp
+    licenseNumber
+    city
+    country
+    bio
+    employmentPreferences
+    shiftPreferences
+    openToRemote
+    openToRelocation
+    desiredSalaryMin
+    desiredSalaryMax
+    desiredSalaryCurrency
+    desiredSalaryPeriod
+    availableFrom
+    languages
+  }
+`;
 
 const CERTIFICATE_FIELDS = gql`
   fragment CertificateFields on Certificate {
@@ -19,6 +44,7 @@ const CERTIFICATE_FIELDS = gql`
 
 const ME_QUERY = gql`
   ${CERTIFICATE_FIELDS}
+  ${DOCTOR_PROFILE_FIELDS}
   query Me {
     me {
       id
@@ -27,13 +53,7 @@ const ME_QUERY = gql`
       firstName
       lastName
       doctorProfile {
-        id
-        specialization
-        yearsOfExp
-        licenseNumber
-        city
-        country
-        bio
+        ...DoctorProfileFields
         certificates {
           ...CertificateFields
         }
@@ -51,15 +71,10 @@ const ME_QUERY = gql`
 `;
 
 const UPDATE_DOCTOR_PROFILE_MUTATION = gql`
+  ${DOCTOR_PROFILE_FIELDS}
   mutation UpdateDoctorProfile($input: UpdateDoctorProfileInput!) {
     updateDoctorProfile(input: $input) {
-      id
-      specialization
-      yearsOfExp
-      licenseNumber
-      city
-      country
-      bio
+      ...DoctorProfileFields
     }
   }
 `;
@@ -99,6 +114,18 @@ export interface DoctorProfile {
   country?: string;
   bio?: string;
   certificates?: Certificate[];
+  /* Job-search preferences. Empty lists mean "no preference stated". */
+  employmentPreferences?: EmploymentType[];
+  shiftPreferences?: Shift[];
+  openToRemote?: boolean;
+  openToRelocation?: boolean;
+  desiredSalaryMin?: number | null;
+  desiredSalaryMax?: number | null;
+  desiredSalaryCurrency?: string | null;
+  desiredSalaryPeriod?: SalaryPeriod | null;
+  /** ISO date string; the field is date-only on the server. */
+  availableFrom?: string | null;
+  languages?: string[];
 }
 
 export interface EmployerProfile {
@@ -129,6 +156,30 @@ export async function getMe(client: GraphQLClient = gqlClient): Promise<User> {
   return data.me;
 }
 
+/**
+ * Identity only — no profile, no certificates. The app-wide auth state needs the
+ * authoritative role on every page, so it must not drag the full `me` payload
+ * (which includes every certificate) along with it.
+ */
+const AUTH_ME_QUERY = gql`
+  query AuthMe {
+    me {
+      id
+      email
+      role
+      firstName
+      lastName
+    }
+  }
+`;
+
+export type AuthUser = Pick<User, 'id' | 'email' | 'role' | 'firstName' | 'lastName'>;
+
+export async function fetchAuthUser(client: GraphQLClient = gqlClient): Promise<AuthUser> {
+  const data = await client.request<{ me: AuthUser }>(AUTH_ME_QUERY);
+  return data.me;
+}
+
 export interface UpdateDoctorProfileInput {
   specialization?: string;
   yearsOfExp?: number;
@@ -136,6 +187,16 @@ export interface UpdateDoctorProfileInput {
   city?: string;
   country?: string;
   bio?: string;
+  employmentPreferences?: EmploymentType[];
+  shiftPreferences?: Shift[];
+  openToRemote?: boolean;
+  openToRelocation?: boolean;
+  desiredSalaryMin?: number | null;
+  desiredSalaryMax?: number | null;
+  desiredSalaryCurrency?: string | null;
+  desiredSalaryPeriod?: SalaryPeriod | null;
+  availableFrom?: string | null;
+  languages?: string[];
 }
 
 export async function updateDoctorProfile(input: UpdateDoctorProfileInput): Promise<DoctorProfile> {

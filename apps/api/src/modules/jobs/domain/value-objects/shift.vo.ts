@@ -1,6 +1,2 @@
-export enum Shift {
-  DAY = 'DAY',
-  NIGHT = 'NIGHT',
-  ROTATING = 'ROTATING',
-  WEEKEND = 'WEEKEND',
-}
+// See employment-type.vo.ts — definition lives in the shared kernel.
+export { Shift } from '../../../../shared/domain/value-objects/shift.vo';

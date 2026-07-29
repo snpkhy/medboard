@@ -88,10 +88,10 @@ describe('DoctorProfileForm', () => {
     render(<ProfileForm user={makeDoctor({ specialization: 'Space Medicine' })} />);
 
     // Stored legacy value is shown as the current selection...
-    expect(screen.getByRole('combobox')).toHaveTextContent('Space Medicine');
+    expect(screen.getByLabelText(/Specialization/)).toHaveTextContent('Space Medicine');
 
     // ...and stays selectable alongside the canonical dictionary.
-    await user.click(screen.getByRole('combobox'));
+    await user.click(screen.getByLabelText(/Specialization/));
     const listbox = await screen.findByRole('listbox');
     expect(listbox).toHaveTextContent('Space Medicine');
     expect(listbox).toHaveTextContent('Cardiology');
@@ -106,14 +106,16 @@ describe('DoctorProfileForm', () => {
     await user.click(screen.getByRole('button', { name: /save profile/i }));
 
     await waitFor(() =>
-      expect(updateDoctorProfile).toHaveBeenCalledWith({
-        specialization: 'Cardiology',
-        yearsOfExp: 5,
-        licenseNumber: 'LIC-9',
-        city: 'Kyiv',
-        country: 'Ukraine',
-        bio: 'Experienced cardiologist.',
-      })
+      expect(updateDoctorProfile).toHaveBeenCalledWith(
+        expect.objectContaining({
+          specialization: 'Cardiology',
+          yearsOfExp: 5,
+          licenseNumber: 'LIC-9',
+          city: 'Kyiv',
+          country: 'Ukraine',
+          bio: 'Experienced cardiologist.',
+        }),
+      )
     );
     expect(await screen.findByText('Profile updated successfully!')).toBeInTheDocument();
     expect(refresh).toHaveBeenCalled();
@@ -129,6 +131,91 @@ describe('DoctorProfileForm', () => {
 
     expect(await screen.findByText('boom')).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it('pre-selects the stored job-search preferences', () => {
+    render(
+      <ProfileForm
+        user={makeDoctor({
+          employmentPreferences: ['LOCUM'],
+          shiftPreferences: ['NIGHT'],
+          openToRemote: true,
+        })}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Locum', pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Night', pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Open to remote/, pressed: true })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Open to relocation/, pressed: false }),
+    ).toBeInTheDocument();
+  });
+
+  it('submits toggled preferences and the availability date', async () => {
+    updateDoctorProfile.mockResolvedValueOnce({ id: 'dp-1' });
+    const user = userEvent.setup();
+    render(<ProfileForm user={makeDoctor()} />);
+
+    await user.click(screen.getByRole('button', { name: 'Part-time' }));
+    await user.click(screen.getByRole('button', { name: 'Weekend' }));
+    await user.click(screen.getByRole('button', { name: /Open to relocation/ }));
+    await user.type(screen.getByLabelText('Available from'), '2026-09-01');
+    await user.click(screen.getByRole('button', { name: /save profile/i }));
+
+    await waitFor(() =>
+      expect(updateDoctorProfile).toHaveBeenCalledWith(
+        expect.objectContaining({
+          employmentPreferences: ['PART_TIME'],
+          shiftPreferences: ['WEEKEND'],
+          openToRelocation: true,
+          availableFrom: '2026-09-01',
+        }),
+      ),
+    );
+  });
+
+  it('sends null instead of an empty string when no availability date is set', async () => {
+    updateDoctorProfile.mockResolvedValueOnce({ id: 'dp-1' });
+    const user = userEvent.setup();
+    render(<ProfileForm user={makeDoctor()} />);
+
+    await user.click(screen.getByRole('button', { name: /save profile/i }));
+
+    await waitFor(() =>
+      expect(updateDoctorProfile).toHaveBeenCalledWith(
+        expect.objectContaining({ availableFrom: null }),
+      ),
+    );
+  });
+
+  it('rejects a desired salary range whose upper bound is lower', async () => {
+    const user = userEvent.setup();
+    render(<ProfileForm user={makeDoctor()} />);
+
+    await user.type(screen.getByLabelText('From'), '120000');
+    await user.type(screen.getByLabelText('To'), '90000');
+    await user.click(screen.getByRole('button', { name: /save profile/i }));
+
+    expect(
+      await screen.findByText('The upper bound must be greater than the lower one.'),
+    ).toBeInTheDocument();
+    expect(updateDoctorProfile).not.toHaveBeenCalled();
+  });
+
+  it('surfaces a discard action only once the form is edited', async () => {
+    const user = userEvent.setup();
+    render(<ProfileForm user={makeDoctor()} />);
+
+    expect(screen.queryByRole('button', { name: 'Discard' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Part-time' }));
+
+    expect(screen.getByText('You have unsaved changes')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Discard' }));
+
+    expect(screen.getByRole('button', { name: 'Part-time', pressed: false })).toBeInTheDocument();
+    expect(screen.queryByText('You have unsaved changes')).not.toBeInTheDocument();
   });
 });
 
@@ -169,6 +256,47 @@ describe('EmployerProfileForm', () => {
     await user.click(screen.getByRole('button', { name: /save profile/i }));
 
     expect(await screen.findByText('Company name is required')).toBeInTheDocument();
+    expect(updateEmployerProfile).not.toHaveBeenCalled();
+  });
+
+  it('renders each section as its own headed card with a hint', () => {
+    render(<ProfileForm user={makeEmployer()} />);
+
+    // Headings, not just uppercase captions — the employer form gets the same
+    // sectioned treatment as the doctor one.
+    expect(screen.getByRole('heading', { name: 'Company' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Location' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument();
+    expect(
+      screen.getByText('How candidates recognise your organisation on job postings.'),
+    ).toBeInTheDocument();
+  });
+
+  it('surfaces a discard action only once the form is edited', async () => {
+    const user = userEvent.setup();
+    render(<ProfileForm user={makeEmployer()} />);
+
+    expect(screen.queryByRole('button', { name: 'Discard' })).not.toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText(/Company name/));
+    await user.type(screen.getByLabelText(/Company name/), 'New Clinic');
+    expect(screen.getByText('You have unsaved changes')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Discard' }));
+
+    expect(screen.getByLabelText(/Company name/)).toHaveValue('St. Mary Hospital');
+    expect(screen.queryByText('You have unsaved changes')).not.toBeInTheDocument();
+  });
+
+  it('rejects a malformed website URL', async () => {
+    const user = userEvent.setup();
+    render(<ProfileForm user={makeEmployer()} />);
+
+    await user.clear(screen.getByLabelText(/Website/));
+    await user.type(screen.getByLabelText(/Website/), 'not-a-url');
+    await user.click(screen.getByRole('button', { name: /save profile/i }));
+
+    expect(await screen.findByText('Invalid URL')).toBeInTheDocument();
     expect(updateEmployerProfile).not.toHaveBeenCalled();
   });
 });

@@ -82,6 +82,20 @@ model DoctorProfile {
   licenseNumber  String?  @map("license_number")
   city           String?
   country        String?
+
+  // What the doctor is looking for. All additive and defaulted, so existing
+  // profiles stay valid and simply read as "no preference stated".
+  employmentPreferences EmploymentType[] @map("employment_preferences")
+  shiftPreferences      Shift[]          @map("shift_preferences")
+  openToRemote          Boolean          @default(false) @map("open_to_remote")
+  openToRelocation      Boolean          @default(false) @map("open_to_relocation")
+  desiredSalaryMin      Int?             @map("desired_salary_min")
+  desiredSalaryMax      Int?             @map("desired_salary_max")
+  desiredSalaryCurrency String?          @map("desired_salary_currency")
+  desiredSalaryPeriod   SalaryPeriod?    @map("desired_salary_period")
+  availableFrom         DateTime?        @map("available_from") @db.Date
+  languages             String[]
+
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
 

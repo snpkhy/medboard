@@ -23,23 +23,23 @@ export function formatSalary(
   return `${fmt.format(job.salaryMin)}–${fmt.format(job.salaryMax)}${suffix}`;
 }
 
-const SHIFT_LABEL: Record<string, string> = {
-  DAY: 'Day',
-  NIGHT: 'Night',
-  ROTATING: 'Rotating',
-  WEEKEND: 'Weekend',
-};
+const DAY_MS = 86_400_000;
 
-const EMPLOYMENT_LABEL: Record<string, string> = {
-  FULL_TIME: 'Full-time',
-  PART_TIME: 'Part-time',
-  CONTRACT: 'Contract',
-  LOCUM: 'Locum',
-  INTERNSHIP: 'Internship',
-};
+/**
+ * "2 days ago" / "last week", localized. Day granularity keeps the value stable
+ * between the server render and hydration.
+ */
+export function relativePosted(iso: string | undefined, locale: string): string | null {
+  if (!iso) return null;
+  const published = new Date(iso).getTime();
+  if (!Number.isFinite(published)) return null;
 
-export const shiftLabel = (s?: string): string | null => (s ? SHIFT_LABEL[s] ?? s : null);
-export const employmentLabel = (e: string): string => EMPLOYMENT_LABEL[e] ?? e;
+  const days = Math.max(0, Math.floor((Date.now() - published) / DAY_MS));
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  if (days < 7) return format.format(-days, 'day');
+  if (days < 30) return format.format(-Math.floor(days / 7), 'week');
+  return format.format(-Math.floor(days / 30), 'month');
+}
 
 const JOB_STATUS_MAP: Record<string, { bg: string; color: string; label: string }> = {
   DRAFT: { bg: 'warning.light', color: 'warning.main', label: 'Draft' },
