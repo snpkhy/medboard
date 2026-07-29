@@ -33,10 +33,27 @@ function parseCookies(header: string | undefined): Record<string, string> {
       sortSchema: true,
       playground: false,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
-      context: (ctx: { req?: Request; res?: Response; extra?: { request?: { headers?: Record<string, string> } } }) => {
+      context: (ctx: {
+        req?: Request;
+        res?: Response;
+        connectionParams?: Record<string, unknown>;
+        extra?: { request?: { headers?: Record<string, string> } };
+      }) => {
         if (ctx.req) return { req: ctx.req, res: ctx.res };
+
         const request = ctx.extra?.request;
-        return { req: { headers: request?.headers ?? {}, cookies: parseCookies(request?.headers?.cookie) } };
+        const cookies = parseCookies(request?.headers?.cookie);
+
+        // A cross-origin WebSocket handshake carries no cookies (the browser only
+        // sends them same-site), so graphql-ws clients authenticate by passing the
+        // access token in connectionParams. Fold it into the cookie slot so the
+        // auth guard keeps a single way of finding the token.
+        const authToken = ctx.connectionParams?.authToken;
+        if (!cookies['sb-access-token'] && typeof authToken === 'string') {
+          cookies['sb-access-token'] = authToken;
+        }
+
+        return { req: { headers: request?.headers ?? {}, cookies } };
       },
       subscriptions: { 'graphql-ws': true },
     }),

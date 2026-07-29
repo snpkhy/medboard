@@ -57,6 +57,45 @@ describe('getErrorMessage', () => {
     expect(getErrorMessage(new Error('Access denied'), 'Friendly')).toBe('Friendly');
   });
 
+  it('falls back on an auth error code even when the wording reads like plain English', () => {
+    // The real guard reply: innocuous-looking text that no regex would catch.
+    expect(
+      getErrorMessage(
+        {
+          response: {
+            errors: [
+              {
+                message: 'No sb-access-token cookie found',
+                extensions: { code: 'UNAUTHENTICATED' },
+              },
+            ],
+          },
+        },
+        'Friendly',
+      ),
+    ).toBe('Friendly');
+
+    expect(
+      getErrorMessage(
+        { response: { errors: [{ message: 'anything', extensions: { code: 'FORBIDDEN' } }] } },
+        'Friendly',
+      ),
+    ).toBe('Friendly');
+  });
+
+  it('still surfaces a business message that carries a harmless code', () => {
+    expect(
+      getErrorMessage(
+        {
+          response: {
+            errors: [{ message: 'Email already in use', extensions: { code: 'BAD_USER_INPUT' } }],
+          },
+        },
+        'Friendly',
+      ),
+    ).toBe('Email already in use');
+  });
+
   it('still surfaces genuine business messages', () => {
     expect(
       getErrorMessage({ response: { errors: [{ message: 'Email already in use' }] } }, 'Friendly'),
