@@ -62,10 +62,15 @@ free database is deleted after 30 days).
 New **Web Service** from the repo.
 
 ```
-Build:       pnpm install --frozen-lockfile && pnpm prisma:generate && npx nx build api
+Build:       pnpm install --frozen-lockfile --prod=false && pnpm prisma:generate && npx nx build api
 Start:       node dist/apps/api/main.js
 Health check path: /api/docs
 ```
+
+`--prod=false` is load-bearing: `NODE_ENV=production` is needed at runtime (it is
+what stops Apollo attaching stack traces to error responses), but pnpm reads the
+same variable at install time and skips devDependencies — which is where `prisma`
+and `nx` live. Without the flag the build dies on `prisma: not found`.
 
 ### Migrations are not part of the deploy
 
