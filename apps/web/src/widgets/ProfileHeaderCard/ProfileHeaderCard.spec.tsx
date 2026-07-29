@@ -38,11 +38,11 @@ describe('ProfileHeaderCard', () => {
   });
 
   it('shows the completeness percent and remaining items hint', () => {
-    // specialization + yearsOfExp + city + country = 4 of 7 -> 57%
+    // specialization + yearsOfExp + city + country = 4 of 9 -> 44%
     render(<ProfileHeaderCard user={makeDoctor()} />);
-    expect(screen.getByText('57%')).toBeInTheDocument();
-    expect(screen.getByText(/3 items left/)).toBeInTheDocument();
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '57');
+    expect(screen.getByText('44%')).toBeInTheDocument();
+    expect(screen.getByText(/5 items left/)).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '44');
   });
 
   it('hides the remaining-items hint at 100%', () => {
@@ -55,6 +55,8 @@ describe('ProfileHeaderCard', () => {
         city: 'Kyiv',
         country: 'Ukraine',
         licenseNumber: 'LIC-1',
+        employmentPreferences: ['FULL_TIME'],
+        languages: ['Ukrainian'],
         certificates: [
           {
             id: 'c1',

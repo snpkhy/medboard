@@ -1,28 +1,49 @@
 'use client';
 
+import BoltRoundedIcon from '@mui/icons-material/BoltRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
-import { Badge, Collapse, InputAdornment } from '@mui/material';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { Collapse, InputAdornment } from '@mui/material';
+import { useMemo, useState } from 'react';
 
 import { SPECIALIZATIONS } from '@medboard/shared-types';
+
+import {
+  EMPLOYMENT_TYPE_OPTIONS,
+  SHIFT_OPTIONS,
+  employmentTypeKey,
+  shiftKey,
+} from '../../application/jobs/job-filter-options';
+import { useJobsQuery } from '../../application/jobs/JobsQueryProvider';
+import { useI18n } from '../../i18n/I18nProvider';
+import { DebouncedTextField } from '../../ui-kit/DebouncedTextField';
+import { TogglePill, TogglePillGroup } from '../../ui-kit/TogglePillGroup';
 
 import {
   CheckBoxSquare,
   CheckListColumn,
   CheckMarkIcon,
+  CheckRowLabel,
   CheckRowRoot,
   ClearAllButton,
   DesktopAside,
+  DrawerCloseButton,
+  DrawerFooter,
+  DrawerFooterButton,
+  DrawerHeader,
+  DrawerPanelLayout,
+  DrawerScrollArea,
   LocationPayColumn,
-  MobileBar,
   MobileDrawer,
+  MobileFiltersBadge,
   MobileFiltersButton,
+  NoMatchText,
   PanelHeader,
   PanelRoot,
   PanelTitle,
-  RoundedTextField,
-  SearchBox,
+  QuickFilterStrip,
   SectionActiveCount,
   SectionContent,
   SectionExpandIcon,
@@ -30,26 +51,22 @@ import {
   SectionTitle,
   SectionToggle,
   ShowAllButton,
-  TogglesBox,
+  SpecialtySearchField,
 } from './styled';
 
-const EMPLOYMENT_TYPES: [string, string][] = [
-  ['FULL_TIME', 'Full-time'],
-  ['PART_TIME', 'Part-time'],
-  ['CONTRACT', 'Contract'],
-  ['LOCUM', 'Locum'],
-  ['INTERNSHIP', 'Internship'],
-];
+/**
+ * The single value that changed between two selections. The pill group reports a
+ * whole array, while the URL layer toggles one param value at a time (so each
+ * change is one history entry with pagination reset).
+ */
+function diffOne(before: readonly string[], after: readonly string[]): string {
+  return after.find((v) => !before.includes(v)) ?? before.find((v) => !after.includes(v)) ?? '';
+}
 
-const SHIFTS: [string, string][] = [
-  ['DAY', 'Day'],
-  ['NIGHT', 'Night'],
-  ['ROTATING', 'Rotating'],
-  ['WEEKEND', 'Weekend'],
-];
-
-const SEARCH_DEBOUNCE_MS = 400;
-const SPECIALTY_PREVIEW_COUNT = 8;
+/** Below this many options a type-to-filter box is more friction than help. */
+const SPECIALTY_SEARCH_THRESHOLD = 10;
+/** Rows shown before "show all" — keeps the whole panel inside one viewport. */
+const SPECIALTY_PREVIEW_COUNT = 6;
 
 interface CheckRowProps {
   label: string;
@@ -64,16 +81,18 @@ function CheckRow({ label, checked, onToggle }: CheckRowProps) {
       aria-checked={checked}
       tabIndex={0}
       onClick={onToggle}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
           onToggle();
         }
       }}
       checked={checked}
     >
       <CheckBoxSquare checked={checked}>{checked && <CheckMarkIcon />}</CheckBoxSquare>
-      <span>{label}</span>
+      <CheckRowLabel component="span" title={label}>
+        {label}
+      </CheckRowLabel>
     </CheckRowRoot>
   );
 }
@@ -94,7 +113,7 @@ function FilterSection({ title, activeCount = 0, children }: FilterSectionProps)
         component="button"
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpen((value) => !value)}
       >
         <SectionTitle component="span">
           {title}
@@ -104,264 +123,248 @@ function FilterSection({ title, activeCount = 0, children }: FilterSectionProps)
         </SectionTitle>
         <SectionExpandIcon open={open} />
       </SectionToggle>
-      <Collapse in={open}>
+      <Collapse in={open} unmountOnExit>
         <SectionContent>{children}</SectionContent>
       </Collapse>
     </SectionRoot>
   );
 }
 
-interface CheckListProps {
-  options: { value: string; label: string }[];
-  selected: string[];
-  onToggle: (value: string) => void;
-  /** Show only the first N options with a "Show all" toggle (selected ones always stay visible). */
-  previewCount?: number;
-}
-
-function CheckList({ options, selected, onToggle, previewCount }: CheckListProps) {
+/**
+ * Specialty picker: 20 options, so it gets a search box plus inline expansion.
+ * Expanding in place (instead of scrolling inside the panel) avoids a nested
+ * scroll area that would trap the page's wheel events.
+ */
+function SpecialtyFilter() {
+  const { t } = useI18n();
+  const { getMulti, toggleMulti } = useJobsQuery();
+  const [search, setSearch] = useState('');
   const [showAll, setShowAll] = useState(false);
-  const collapsed = previewCount != null && !showAll && options.length > previewCount;
+  const selected = getMulti('specializations');
+  const query = search.trim();
+
+  const matches = useMemo(() => {
+    const needle = query.toLowerCase();
+    if (!needle) return SPECIALIZATIONS as readonly string[];
+    // Selected options stay visible so a filter can always be un-ticked.
+    return SPECIALIZATIONS.filter(
+      (option) => option.toLowerCase().includes(needle) || selected.includes(option),
+    );
+  }, [query, selected]);
+
+  // While searching, every match is shown — the result set is already narrow.
+  const collapsed = !query && !showAll && matches.length > SPECIALTY_PREVIEW_COUNT;
   const visible = collapsed
-    ? options.filter((o, i) => i < previewCount || selected.includes(o.value))
-    : options;
+    ? matches.filter((option, index) => index < SPECIALTY_PREVIEW_COUNT || selected.includes(option))
+    : matches;
 
   return (
-    <CheckListColumn>
-      {visible.map((o) => (
-        <CheckRow
-          key={o.value}
-          label={o.label}
-          checked={selected.includes(o.value)}
-          onToggle={() => onToggle(o.value)}
+    <>
+      {SPECIALIZATIONS.length > SPECIALTY_SEARCH_THRESHOLD && (
+        <SpecialtySearchField
+          size="small"
+          fullWidth
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder={t('jobs.specialtySearchPlaceholder')}
+          inputProps={{ 'aria-label': t('jobs.specialtySearchPlaceholder') }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchRoundedIcon fontSize="small" />
+              </InputAdornment>
+            ),
+          }}
         />
-      ))}
-      {previewCount != null && options.length > previewCount && (
-        <ShowAllButton component="button" type="button" onClick={() => setShowAll((v) => !v)}>
-          {showAll ? 'Show fewer' : `Show all (${options.length})`}
-        </ShowAllButton>
       )}
-    </CheckListColumn>
+      <CheckListColumn>
+        {visible.map((option) => (
+          <CheckRow
+            key={option}
+            label={option}
+            checked={selected.includes(option)}
+            onToggle={() => toggleMulti('specializations', option)}
+          />
+        ))}
+        {visible.length === 0 && <NoMatchText>{t('jobs.noSpecialtyMatch', { query })}</NoMatchText>}
+        {!query && matches.length > SPECIALTY_PREVIEW_COUNT && (
+          <ShowAllButton
+            component="button"
+            type="button"
+            onClick={() => setShowAll((value) => !value)}
+          >
+            {showAll ? t('jobs.showFewer') : t('jobs.showAll', { count: matches.length })}
+          </ShowAllButton>
+        )}
+      </CheckListColumn>
+    </>
   );
 }
 
-/** Text/number field that pushes its value to a URL param on Enter, blur, or after a pause. */
-function DebouncedParamField({
-  label,
-  placeholder,
-  paramKey,
-  urlValue,
-  onApply,
-  type = 'text',
-  startAdornment,
-}: {
-  label: string;
-  placeholder?: string;
-  paramKey: string;
-  urlValue: string;
-  onApply: (key: string, value: string) => void;
-  type?: 'text' | 'number';
-  startAdornment?: string;
-}) {
-  const [value, setValue] = useState(urlValue);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+/** The filter controls themselves — reused by the desktop aside and mobile drawer. */
+function FilterGroups() {
+  const { t } = useI18n();
+  const { getMulti, getFlag, getText, setText, setFlag, toggleMulti } = useJobsQuery();
 
-  useEffect(() => {
-    setValue(urlValue);
-  }, [urlValue]);
-
-  useEffect(
-    () => () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    },
-    [],
-  );
-
-  const apply = (next: string) => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (next === urlValue) return;
-    onApply(paramKey, next);
-  };
-
-  const handleChange = (next: string) => {
-    setValue(next);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => apply(next), SEARCH_DEBOUNCE_MS);
-  };
-
-  return (
-    <RoundedTextField
-      label={label}
-      placeholder={placeholder}
-      size="small"
-      type={type}
-      value={value}
-      onChange={(e) => handleChange(e.target.value)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') apply(value);
-      }}
-      onBlur={() => apply(value)}
-      fullWidth
-      inputProps={type === 'number' ? { min: 0 } : undefined}
-      InputProps={{
-        startAdornment: startAdornment ? (
-          <InputAdornment position="start">{startAdornment}</InputAdornment>
-        ) : undefined,
-      }}
-    />
-  );
-}
-
-export function JobFilters() {
-  const router = useRouter();
-  const params = useSearchParams();
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  const push = (next: URLSearchParams) => {
-    // Any filter change resets pagination back to the first page.
-    next.delete('page');
-    router.push(`/jobs?${next.toString()}`);
-  };
-
-  const setParam = (key: string, value: string | boolean) => {
-    const next = new URLSearchParams(params.toString());
-    if (value === '' || value === false) next.delete(key);
-    else next.set(key, String(value));
-    push(next);
-  };
-
-  const getMulti = (key: string): string[] =>
-    (params.get(key) ?? '').split(',').filter(Boolean);
-
-  const toggleMulti = (key: string, value: string) => {
-    const current = getMulti(key);
-    const nextValues = current.includes(value)
-      ? current.filter((v) => v !== value)
-      : [...current, value];
-    const next = new URLSearchParams(params.toString());
-    if (nextValues.length === 0) next.delete(key);
-    else next.set(key, nextValues.join(','));
-    push(next);
-  };
-
-  const specializations = getMulti('specializations');
   const employmentTypes = getMulti('employmentTypes');
   const shifts = getMulti('shifts');
-  const city = params.get('city') ?? '';
-  const salaryMin = params.get('salaryMin') ?? '';
+  const city = getText('city');
+  const salaryMin = getText('salaryMin');
 
-  const activeCount =
-    specializations.length +
-    employmentTypes.length +
-    shifts.length +
-    (city ? 1 : 0) +
-    (salaryMin ? 1 : 0) +
-    (params.get('remote') === 'true' ? 1 : 0) +
-    (params.get('urgent') === 'true' ? 1 : 0);
-
-  const panel = (
-    <PanelRoot>
-      <PanelHeader>
-        <PanelTitle>Filters</PanelTitle>
-        {activeCount > 0 && (
-          <ClearAllButton component="button" onClick={() => router.push('/jobs')}>
-            Clear ({activeCount})
-          </ClearAllButton>
-        )}
-      </PanelHeader>
-
-      <SearchBox>
-        <DebouncedParamField
-          label="Search"
-          placeholder="Title, specialty, or company"
-          paramKey="query"
-          urlValue={params.get('query') ?? ''}
-          onApply={setParam}
+  return (
+    <>
+      <QuickFilterStrip>
+        <TogglePill
+          label={t('jobs.remoteOnly')}
+          icon={<HomeWorkOutlinedIcon />}
+          checked={getFlag('remote')}
+          onChange={(next) => setFlag('remote', next)}
         />
-      </SearchBox>
-
-      <FilterSection title="Specialty" activeCount={specializations.length}>
-        <CheckList
-          options={SPECIALIZATIONS.map((s) => ({ value: s, label: s }))}
-          selected={specializations}
-          onToggle={(v) => toggleMulti('specializations', v)}
-          previewCount={SPECIALTY_PREVIEW_COUNT}
+        <TogglePill
+          label={t('jobs.urgentOnly')}
+          icon={<BoltRoundedIcon />}
+          checked={getFlag('urgent')}
+          onChange={(next) => setFlag('urgent', next)}
         />
+      </QuickFilterStrip>
+
+      <FilterSection title={t('jobs.specialty')} activeCount={getMulti('specializations').length}>
+        <SpecialtyFilter />
       </FilterSection>
 
-      <FilterSection title="Job type" activeCount={employmentTypes.length}>
-        <CheckList
-          options={EMPLOYMENT_TYPES.map(([v, l]) => ({ value: v, label: l }))}
+      <FilterSection title={t('jobs.jobType')} activeCount={employmentTypes.length}>
+        <TogglePillGroup
+          ariaLabel={t('jobs.jobType')}
+          options={EMPLOYMENT_TYPE_OPTIONS.map((option) => ({
+            value: option,
+            label: t(employmentTypeKey(option)),
+          }))}
           selected={employmentTypes}
-          onToggle={(v) => toggleMulti('employmentTypes', v)}
+          // One param at a time keeps pagination reset and URL history sane.
+          onChange={(next) => toggleMulti('employmentTypes', diffOne(employmentTypes, next))}
         />
       </FilterSection>
 
-      <FilterSection title="Shift" activeCount={shifts.length}>
-        <CheckList
-          options={SHIFTS.map(([v, l]) => ({ value: v, label: l }))}
+      <FilterSection title={t('jobs.shift')} activeCount={shifts.length}>
+        <TogglePillGroup
+          ariaLabel={t('jobs.shift')}
+          options={SHIFT_OPTIONS.map((option) => ({
+            value: option,
+            label: t(shiftKey(option)),
+          }))}
           selected={shifts}
-          onToggle={(v) => toggleMulti('shifts', v)}
+          onChange={(next) => toggleMulti('shifts', diffOne(shifts, next))}
         />
       </FilterSection>
 
       <FilterSection
-        title="Location & pay"
+        title={t('jobs.locationAndPay')}
         activeCount={(city ? 1 : 0) + (salaryMin ? 1 : 0)}
       >
         <LocationPayColumn>
-          <DebouncedParamField
-            label="City"
-            placeholder="e.g. Boston"
-            paramKey="city"
-            urlValue={city}
-            onApply={setParam}
+          <DebouncedTextField
+            label={t('jobs.city')}
+            placeholder={t('jobs.cityPlaceholder')}
+            size="small"
+            fullWidth
+            value={city}
+            onCommit={(value) => setText('city', value)}
           />
-          <DebouncedParamField
-            label="Min. salary"
-            placeholder="Any"
-            paramKey="salaryMin"
-            urlValue={salaryMin}
-            onApply={setParam}
+          <DebouncedTextField
+            label={t('jobs.minSalary')}
+            placeholder={t('jobs.salaryAnyPlaceholder')}
+            size="small"
+            fullWidth
             type="number"
-            startAdornment="$"
+            value={salaryMin}
+            onCommit={(value) => setText('salaryMin', value)}
+            inputProps={{ min: 0 }}
+            InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }}
           />
         </LocationPayColumn>
       </FilterSection>
-
-      <TogglesBox>
-        <CheckRow
-          label="Remote only"
-          checked={params.get('remote') === 'true'}
-          onToggle={() => setParam('remote', params.get('remote') !== 'true')}
-        />
-        <CheckRow
-          label="Urgent only"
-          checked={params.get('urgent') === 'true'}
-          onToggle={() => setParam('urgent', params.get('urgent') !== 'true')}
-        />
-      </TogglesBox>
-    </PanelRoot>
+    </>
   );
+}
+
+/**
+ * Mobile entry point for the filter drawer. Lives in the results toolbar, so the
+ * open state is owned by the page and passed in rather than kept here.
+ */
+export function JobFiltersTrigger({ onClick }: { onClick: () => void }) {
+  const { t } = useI18n();
+  const { activeCount } = useJobsQuery();
+
+  return (
+    <MobileFiltersBadge badgeContent={activeCount} color="primary" overlap="rectangular">
+      <MobileFiltersButton
+        variant="outlined"
+        startIcon={<TuneRoundedIcon />}
+        onClick={onClick}
+        aria-label={t('jobs.openFilters')}
+      >
+        {t('jobs.filters')}
+      </MobileFiltersButton>
+    </MobileFiltersBadge>
+  );
+}
+
+interface JobFiltersProps {
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+}
+
+export function JobFilters({ mobileOpen, onCloseMobile }: JobFiltersProps) {
+  const { t } = useI18n();
+  const { activeCount, clearAll } = useJobsQuery();
 
   return (
     <>
-      <MobileBar>
-        <Badge badgeContent={activeCount} color="primary">
-          <MobileFiltersButton
-            variant="outlined"
-            startIcon={<TuneRoundedIcon />}
-            onClick={() => setMobileOpen(true)}
-          >
-            Filters
-          </MobileFiltersButton>
-        </Badge>
-        <MobileDrawer anchor="left" open={mobileOpen} onClose={() => setMobileOpen(false)}>
-          {panel}
-        </MobileDrawer>
-      </MobileBar>
+      <MobileDrawer anchor="left" open={mobileOpen} onClose={onCloseMobile}>
+        <DrawerPanelLayout>
+          <DrawerHeader>
+            <PanelTitle component="h2">
+              {t('jobs.filters')}
+              {activeCount > 0 && (
+                <SectionActiveCount component="span">{activeCount}</SectionActiveCount>
+              )}
+            </PanelTitle>
+            <DrawerCloseButton aria-label={t('jobs.closeFilters')} onClick={onCloseMobile}>
+              <CloseRoundedIcon />
+            </DrawerCloseButton>
+          </DrawerHeader>
+          <DrawerScrollArea>
+            <FilterGroups />
+          </DrawerScrollArea>
+          <DrawerFooter>
+            <DrawerFooterButton variant="outlined" onClick={clearAll} disabled={activeCount === 0}>
+              {t('jobs.resetFilters')}
+            </DrawerFooterButton>
+            <DrawerFooterButton variant="contained" onClick={onCloseMobile}>
+              {t('jobs.showResults')}
+            </DrawerFooterButton>
+          </DrawerFooter>
+        </DrawerPanelLayout>
+      </MobileDrawer>
 
-      <DesktopAside component="aside">{panel}</DesktopAside>
+      <DesktopAside component="aside" aria-label={t('jobs.filters')}>
+        <PanelRoot>
+          <PanelHeader>
+            <PanelTitle component="h2">
+              {t('jobs.filters')}
+              {activeCount > 0 && (
+                <SectionActiveCount component="span">{activeCount}</SectionActiveCount>
+              )}
+            </PanelTitle>
+            {activeCount > 0 && (
+              <ClearAllButton size="small" color="primary" onClick={clearAll}>
+                {t('jobs.clear', { count: activeCount })}
+              </ClearAllButton>
+            )}
+          </PanelHeader>
+          <FilterGroups />
+        </PanelRoot>
+      </DesktopAside>
     </>
   );
 }

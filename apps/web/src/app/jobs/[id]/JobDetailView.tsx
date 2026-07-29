@@ -12,8 +12,9 @@ import Link from 'next/link';
 
 import { type JobDetail } from '@medboard/shared-types';
 
+import { employmentTypeKey, shiftKey } from '../../../application/jobs/job-filter-options';
 import { useI18n } from '../../../i18n/I18nProvider';
-import { employmentLabel, formatSalary, shiftLabel } from '../../../lib/format';
+import { formatSalary } from '../../../lib/format';
 import { ApplySection } from '../../../widgets/ApplySection';
 import { SaveJobButton } from '../../../widgets/SaveJobButton';
 
@@ -75,7 +76,7 @@ export function JobDetailView({ job }: { job: JobDetail }) {
   const { t } = useI18n();
 
   const salary = formatSalary(job);
-  const shift = shiftLabel(job.shift);
+  const shift = job.shift ? t(shiftKey(job.shift)) : null;
   const avatarLetter = (job.employerName || job.title).charAt(0).toUpperCase();
 
   const periodShort =
@@ -140,7 +141,7 @@ export function JobDetailView({ job }: { job: JobDetail }) {
 
           <FactsGrid>
             <Fact icon={<AttachMoneyOutlinedIcon />} label={t('jobs.salary')} value={salary ? `${salary} / ${periodShort}` : t('jobs.negotiable')} accent />
-            <Fact icon={<WorkOutlineOutlinedIcon />} label={t('jobs.employment')} value={employmentLabel(job.employmentType)} />
+            <Fact icon={<WorkOutlineOutlinedIcon />} label={t('jobs.employment')} value={t(employmentTypeKey(job.employmentType))} />
             {shift && <Fact icon={<AccessTimeOutlinedIcon />} label={t('jobs.schedule')} value={shift} />}
             {job.city && <Fact icon={<LocationOnOutlinedIcon />} label={t('jobs.location')} value={job.city} />}
             {job.experience && <Fact icon={<WorkspacePremiumOutlinedIcon />} label={t('jobs.experience')} value={job.experience} />}

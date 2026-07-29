@@ -1,8 +1,11 @@
+'use client';
+
 import SearchOffRoundedIcon from '@mui/icons-material/SearchOffRounded';
 import { Stack } from '@mui/material';
 
 import { type JobSummary } from '@medboard/shared-types';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { EmptyState } from '../../ui-kit/EmptyState';
 import { JobCard } from '../JobCard';
 
@@ -11,14 +14,16 @@ interface Props {
 }
 
 export function JobList({ jobs }: Props) {
+  const { t } = useI18n();
+
   if (jobs.length === 0) {
     return (
       <EmptyState
         size="compact"
         icon={<SearchOffRoundedIcon />}
-        title="No jobs match these filters"
-        description="Try removing some filters or broadening your search query."
-        actionLabel="Clear all filters"
+        title={t('jobs.emptyTitle')}
+        description={t('jobs.emptyDescription')}
+        actionLabel={t('jobs.emptyAction')}
         actionHref="/jobs"
       />
     );

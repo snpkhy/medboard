@@ -34,7 +34,7 @@ function makeEmployer(profile: Partial<NonNullable<User['employerProfile']>> = {
 
 describe('getProfileCompleteness', () => {
   it('returns 0% for an empty doctor profile', () => {
-    expect(getProfileCompleteness(makeDoctor())).toEqual({ filled: 0, total: 7, percent: 0 });
+    expect(getProfileCompleteness(makeDoctor())).toEqual({ filled: 0, total: 9, percent: 0 });
   });
 
   it('returns 100% for a fully filled doctor profile', () => {
@@ -46,13 +46,15 @@ describe('getProfileCompleteness', () => {
       country: 'Ukraine',
       licenseNumber: 'LIC-42',
       certificates: [certificate],
+      employmentPreferences: ['FULL_TIME'],
+      languages: ['Ukrainian'],
     });
-    expect(getProfileCompleteness(user)).toEqual({ filled: 7, total: 7, percent: 100 });
+    expect(getProfileCompleteness(user)).toEqual({ filled: 9, total: 9, percent: 100 });
   });
 
   it('counts partially filled doctor profiles and rounds the percent', () => {
     const user = makeDoctor({ specialization: 'Cardiology', yearsOfExp: 5, city: 'Kyiv' });
-    expect(getProfileCompleteness(user)).toEqual({ filled: 3, total: 7, percent: 43 });
+    expect(getProfileCompleteness(user)).toEqual({ filled: 3, total: 9, percent: 33 });
   });
 
   it('does not count yearsOfExp of 0 or whitespace-only strings', () => {
@@ -62,7 +64,7 @@ describe('getProfileCompleteness', () => {
 
   it('handles a doctor with no profile object at all', () => {
     const user: User = { id: 'user-3', role: 'DOCTOR' };
-    expect(getProfileCompleteness(user)).toEqual({ filled: 0, total: 7, percent: 0 });
+    expect(getProfileCompleteness(user)).toEqual({ filled: 0, total: 9, percent: 0 });
   });
 
   it('returns 0% for an empty employer profile', () => {

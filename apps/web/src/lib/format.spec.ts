@@ -1,4 +1,4 @@
-import { formatSalary, employmentLabel, shiftLabel, getJobStatusStyle, getAppStatusStyle } from './format';
+import { formatSalary, relativePosted, getJobStatusStyle, getAppStatusStyle } from './format';
 
 describe('formatSalary', () => {
   it('returns null when either bound is missing', () => {
@@ -19,15 +19,27 @@ describe('formatSalary', () => {
   });
 });
 
-describe('label helpers', () => {
-  it('maps known employment types and falls back to the raw value', () => {
-    expect(employmentLabel('FULL_TIME')).toBe('Full-time');
-    expect(employmentLabel('UNKNOWN')).toBe('UNKNOWN');
+describe('relativePosted', () => {
+  const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+
+  it('returns null without a usable date', () => {
+    expect(relativePosted(undefined, 'en')).toBeNull();
+    expect(relativePosted('not-a-date', 'en')).toBeNull();
   });
 
-  it('maps shifts and returns null for undefined', () => {
-    expect(shiftLabel('NIGHT')).toBe('Night');
-    expect(shiftLabel(undefined)).toBeNull();
+  it('describes recent postings in days', () => {
+    expect(relativePosted(daysAgo(0), 'en')).toBe('today');
+    expect(relativePosted(daysAgo(2), 'en')).toBe('2 days ago');
+  });
+
+  it('switches to coarser units as the posting ages', () => {
+    expect(relativePosted(daysAgo(10), 'en')).toBe('last week');
+    expect(relativePosted(daysAgo(70), 'en')).toBe('2 months ago');
+  });
+
+  it('localizes the phrasing', () => {
+    expect(relativePosted(daysAgo(3), 'uk')).toContain('тому');
+    expect(relativePosted(daysAgo(3), 'uk')).not.toBe(relativePosted(daysAgo(3), 'en'));
   });
 });
 

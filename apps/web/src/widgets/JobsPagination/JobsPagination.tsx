@@ -1,7 +1,9 @@
 'use client';
 
 import { Pagination } from '@mui/material';
-import { useRouter, useSearchParams } from 'next/navigation';
+
+import { useJobsQuery } from '../../application/jobs/JobsQueryProvider';
+import { useI18n } from '../../i18n/I18nProvider';
 
 import { PaginationRow } from './styled';
 
@@ -11,15 +13,8 @@ interface Props {
 }
 
 export function JobsPagination({ count, page }: Props) {
-  const router = useRouter();
-  const params = useSearchParams();
-
-  const handleChange = (_event: React.ChangeEvent<unknown>, value: number) => {
-    const next = new URLSearchParams(params.toString());
-    if (value <= 1) next.delete('page');
-    else next.set('page', String(value));
-    router.push(`/jobs?${next.toString()}`);
-  };
+  const { t } = useI18n();
+  const { goToPage } = useJobsQuery();
 
   if (count <= 1) return null;
 
@@ -28,9 +23,19 @@ export function JobsPagination({ count, page }: Props) {
       <Pagination
         count={count}
         page={page}
-        onChange={handleChange}
+        onChange={(_event, value) => {
+          goToPage(value);
+          // A new page of results starts at the top, not mid-list.
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         color="primary"
         shape="rounded"
+        siblingCount={0}
+        boundaryCount={1}
+        getItemAriaLabel={(type, itemPage) =>
+          type === 'page' ? `${t('jobs.paginationAriaLabel')} ${itemPage}` : type
+        }
+        aria-label={t('jobs.paginationAriaLabel')}
       />
     </PaginationRow>
   );

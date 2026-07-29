@@ -1,12 +1,12 @@
-import { Field, GraphQLISODateTime, ID, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { Field, GraphQLISODateTime, ID, Int, ObjectType } from '@nestjs/graphql';
 
-import { EmploymentType } from '../../domain/value-objects/employment-type.vo';
-import { SalaryPeriod } from '../../domain/value-objects/salary-period.vo';
-import { Shift } from '../../domain/value-objects/shift.vo';
-
-registerEnumType(EmploymentType, { name: 'EmploymentType' });
-registerEnumType(Shift, { name: 'Shift' });
-registerEnumType(SalaryPeriod, { name: 'SalaryPeriod' });
+// Registration moved to the shared kernel: the users schema exposes the same
+// enums, and registering a GraphQL enum name twice throws.
+import {
+  EmploymentType,
+  SalaryPeriod,
+  Shift,
+} from '../../../../shared/presentation/graphql/work-enums.graphql';
 
 @ObjectType()
 export class JobType {

@@ -22,6 +22,10 @@ export function getProfileCompleteness(user: User): ProfileCompleteness {
           isFilled(user.doctorProfile?.country),
           isFilled(user.doctorProfile?.licenseNumber),
           (user.doctorProfile?.certificates?.length ?? 0) > 0,
+          // Stated job-search preferences: employers match on these, so an
+          // otherwise complete profile without them is not actually done.
+          (user.doctorProfile?.employmentPreferences?.length ?? 0) > 0,
+          (user.doctorProfile?.languages?.length ?? 0) > 0,
         ]
       : [
           isFilled(user.employerProfile?.companyName),

@@ -34,7 +34,7 @@ export const ActionArea = styled(CardActionArea)(({ theme }) =>
 
 export const CardBody = styled(Box)(({ theme }) =>
   theme.unstable_sx({
-    p: { xs: 2.5, sm: 3 },
+    p: { xs: 2.25, sm: 3 },
   }),
 );
 
@@ -47,33 +47,58 @@ export const ContentColumn = styled(Box)(({ theme }) =>
 
 export const ChipRow = styled(Stack)(({ theme }) =>
   theme.unstable_sx({
-    mt: 2,
+    mt: { xs: 1.5, sm: 2 },
   }),
 );
 
 export const EmployerAvatar = styled(Avatar)(({ theme }) =>
   theme.unstable_sx({
-    width: 52,
-    height: 52,
+    width: { xs: 44, sm: 52 },
+    height: { xs: 44, sm: 52 },
     bgcolor: 'brand.tint',
     color: 'primary.main',
     fontWeight: 800,
-    fontSize: '1.25rem',
+    fontSize: { xs: '1.0625rem', sm: '1.25rem' },
     borderRadius: 3,
   }),
 );
 
 /** pr reserves room for the absolute bookmark button */
-export const TitleBlock = styled(Box)(({ theme }) => theme.unstable_sx({ pr: 4.5 }));
+export const TitleBlock = styled(Box)(({ theme }) => theme.unstable_sx({ pr: { xs: 3.5, sm: 4.5 } }));
 
 export const JobTitle = styled(Typography)(({ theme }) =>
   theme.unstable_sx({
     fontWeight: 800,
-    lineHeight: 1.2,
+    lineHeight: 1.25,
     mb: 0.5,
     letterSpacing: '-0.01em',
+    // Long postings ("Senior Consultant Anesthesiologist — Level 1 Trauma…")
+    // must not blow the card height out on narrow screens.
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
   }),
 );
+
+export const EmployerName = styled(Typography)(({ theme }) =>
+  theme.unstable_sx({
+    color: 'text.secondary',
+    fontWeight: 600,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  }),
+);
+
+export const PostedText = styled(Typography)(({ theme }) =>
+  theme.unstable_sx({
+    fontSize: '0.8125rem',
+    color: 'text.secondary',
+    fontWeight: 550,
+    whiteSpace: 'nowrap',
+  }),
+) as typeof Typography;
 
 export const MetaChip = styled(Chip)(({ theme }) =>
   theme.unstable_sx({
@@ -117,15 +142,15 @@ export const SpecializationChip = styled(Chip)(({ theme }) =>
 
 export const FooterRow = styled(Box)(({ theme }) =>
   theme.unstable_sx({
-    mt: 3,
-    pt: 2.5,
+    mt: { xs: 2, sm: 3 },
+    pt: { xs: 1.75, sm: 2.5 },
     borderTop: '1px solid',
     borderColor: 'divider',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 2,
+    gap: 1.25,
   }),
 );
 
