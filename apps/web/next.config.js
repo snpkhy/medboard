@@ -20,11 +20,24 @@ function graphqlUpstream() {
   return api.replace(/\/api\/?$/, '') + '/graphql';
 }
 
+/**
+ * `standalone` produces a self-contained server bundle for the Docker / long-lived
+ * host path. It must NOT be used on Vercel: Vercel compiles its own serverless
+ * output, and a standalone build leaves it with nothing routable — the deployment
+ * succeeds and then every path returns Vercel's own 404.
+ */
+function resolveOutput() {
+  if (process.env.VERCEL) return undefined;
+  return process.env.NEXT_PRIVATE_STANDALONE === 'true' || process.platform !== 'win32'
+    ? 'standalone'
+    : undefined;
+}
+
 /** @type {import('@nx/next/plugins/with-nx').WithNxOptions} */
 const nextConfig = {
   nx: { svgr: false },
   reactStrictMode: true,
-  output: process.env.NEXT_PRIVATE_STANDALONE === 'true' || process.platform !== 'win32' ? 'standalone' : undefined,
+  output: resolveOutput(),
   experimental: {},
   async rewrites() {
     return [{ source: '/graphql', destination: graphqlUpstream() }];
