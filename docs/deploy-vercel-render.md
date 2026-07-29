@@ -2,6 +2,28 @@
 
 Web on Vercel, API on Render, Postgres/auth/storage on Supabase.
 
+## Order to bring things up
+
+The two services reference each other — the API needs `WEB_ORIGIN` (the Vercel URL)
+and the web needs `API_INTERNAL_URL` (the Render URL) — so one of them starts with
+a placeholder and gets corrected at step 5.
+
+1. **Supabase**: collect the connection strings and keys, then apply migrations from
+   your machine (see below) — nothing else creates the schema.
+2. **Render Key Value** (Redis) *before* the API. `redis.service.ts` connects with
+   `lazyConnect: false`, so an API without `REDIS_URL` will not boot at all.
+3. **Render Web Service** (API), with `WEB_ORIGIN` set to the Vercel URL you intend
+   to use. It only affects CORS, so a temporary value is fine.
+4. **Vercel** (web) — the Render URL now exists, so `API_INTERNAL_URL` and
+   `NEXT_PUBLIC_API_WS_URL` can be filled in properly.
+5. **Back to Render**: correct `WEB_ORIGIN` to the real Vercel URL. Saving it
+   triggers a redeploy, which closes the loop.
+6. **Supabase → Authentication → URL Configuration**: Site URL and Redirect URLs.
+   Sign-up links are broken until this is right.
+7. **Keep-warm ping**, then **backup secrets** and one manual workflow run.
+
+Auth cannot be tested end to end before step 6.
+
 ## Why the browser never calls the API directly
 
 `sb-access-token` is a host-only `SameSite=Lax` cookie set by the web app
@@ -41,10 +63,28 @@ New **Web Service** from the repo.
 
 ```
 Build:       pnpm install --frozen-lockfile && pnpm prisma:generate && npx nx build api
-Pre-deploy:  pnpm prisma:migrate:deploy
 Start:       node dist/apps/api/main.js
 Health check path: /api/docs
 ```
+
+### Migrations are not part of the deploy
+
+Render's *pre-deploy command* — the usual place for `prisma migrate deploy` — is
+**paid-plan only**, so on free there is nothing running migrations for you. The API
+does not create its own schema, so deploying against an un-migrated database makes
+every query fail.
+
+Apply them yourself before the first API deploy:
+
+```bash
+DATABASE_URL='<supabase direct connection string>' pnpm prisma:migrate:deploy
+```
+
+Use the **direct** connection string, not the pooler — migrations need a session
+connection. For subsequent schema changes, either repeat this or add a GitHub
+Actions job on pushes to `main`. Folding it into Render's *build* command also
+works, but a build that fails after the migration step leaves the database ahead
+of the deployed code.
 
 Add a free **Key Value** instance for Redis. No persistence is fine here: the auth
 cache has a 60 s TTL and chat pub/sub keeps no state.
