@@ -1,7 +1,9 @@
-import { Inject, NotFoundException } from '@nestjs/common';
+import { Inject, NotFoundException, UseGuards } from '@nestjs/common';
 import { Args, ID, Mutation, Query, ResolveField, Resolver, Parent } from '@nestjs/graphql';
+import { Throttle } from '@nestjs/throttler';
 
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
+import { GqlUserThrottlerGuard } from '../../../../shared/presentation/gql-user-throttler.guard';
 import { CurrentUser } from '../../../auth/presentation/decorators/current-user.decorator';
 import { Roles } from '../../../auth/presentation/decorators/roles.decorator';
 import { toJobDetail } from '../../../jobs/application/read-models/job.read-model';
@@ -93,8 +95,12 @@ export class ApplicationsResolver {
     }));
   }
 
+  // Applications carry a free-text cover letter and notify the employer, so this
+  // is the obvious channel for bulk spam.
   @Mutation(() => ID, { name: 'applyToJob' })
   @Roles('DOCTOR')
+  @UseGuards(GqlUserThrottlerGuard)
+  @Throttle({ applications: { ttl: 60 * 60 * 1000, limit: 30 } })
   async applyToJob(
     @CurrentUser() user: { id: string },
     @Args('jobId', { type: () => ID }) jobId: string,

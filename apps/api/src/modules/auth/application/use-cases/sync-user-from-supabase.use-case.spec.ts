@@ -82,4 +82,49 @@ describe('SyncUserFromSupabaseUseCase', () => {
       lastName: 'Name',
     });
   });
+
+  it('registers an employer when that is the claimed role', async () => {
+    users.findById.mockResolvedValue(null);
+    users.findByEmail.mockResolvedValue(null);
+
+    await useCase.execute({ ...input, role: UserRole.Employer });
+
+    expect(register.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ role: UserRole.Employer }),
+    );
+  });
+
+  it('refuses a self-claimed ADMIN role and falls back to doctor', async () => {
+    // The role comes from Supabase user_metadata, which the client can write via
+    // auth.updateUser() — so signing up with role: 'admin' must not grant it.
+    users.findById.mockResolvedValue(null);
+    users.findByEmail.mockResolvedValue(null);
+
+    await useCase.execute({ ...input, role: UserRole.Admin });
+
+    expect(register.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ role: UserRole.Doctor }),
+    );
+  });
+
+  it('falls back to doctor for an unrecognised role', async () => {
+    users.findById.mockResolvedValue(null);
+    users.findByEmail.mockResolvedValue(null);
+
+    await useCase.execute({ ...input, role: 'SUPERUSER' as UserRole });
+
+    expect(register.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ role: UserRole.Doctor }),
+    );
+  });
+
+  it('never changes the role of an existing user', async () => {
+    // Escalation must be impossible after creation, whatever the token claims.
+    users.findById.mockResolvedValue(makeUser('sup-1'));
+
+    await useCase.execute({ ...input, role: UserRole.Admin });
+
+    expect(register.execute).not.toHaveBeenCalled();
+    expect(users.save.mock.calls[0][0].role).toBe(UserRole.Doctor);
+  });
 });

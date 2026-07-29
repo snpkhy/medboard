@@ -46,7 +46,10 @@ async function bootstrap() {
     .build();
   SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, swagger));
 
-  const port = Number(process.env.API_PORT ?? 3001);
+  // PORT first: hosting platforms (Render, Fly, Cloud Run…) inject it and route
+  // traffic there, so honouring API_PORT alone would leave the service listening
+  // on a port nothing forwards to.
+  const port = Number(process.env.PORT ?? process.env.API_PORT ?? 3001);
   const host = process.env.API_HOST ?? '0.0.0.0';
   await app.listen(port, host);
   // eslint-disable-next-line no-console

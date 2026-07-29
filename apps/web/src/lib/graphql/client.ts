@@ -2,15 +2,22 @@ import { GraphQLClient } from 'graphql-request';
 
 const toGraphqlUrl = (apiUrl: string) => apiUrl.replace(/\/api\/?$/, '') + '/graphql';
 
+/**
+ * Same-origin path handled by the `/graphql` rewrite in `next.config.js`.
+ *
+ * The browser deliberately does not talk to the API's own origin: `sb-access-token`
+ * is host-only and `SameSite=Lax`, and web/API live on separate Public Suffix List
+ * domains in production (`vercel.app` vs `onrender.com`), so the cookie would never
+ * be sent and every authenticated request would 401.
+ */
+const BROWSER_GRAPHQL_PATH = '/graphql';
+
 function resolveGraphqlUrl(): string {
+  if (typeof window !== 'undefined') return BROWSER_GRAPHQL_PATH;
+
+  // Server (SSR / RSC) calls the API directly and forwards the cookie itself
+  // (see lib/graphql/server.ts), so it uses the internal address.
   const publicApi = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:3001/api';
-  const publicGraphql = process.env.NEXT_PUBLIC_GRAPHQL_URL ?? toGraphqlUrl(publicApi);
-
-  // Browser: the public URL (inlined at build time) is what the host can reach.
-  if (typeof window !== 'undefined') return publicGraphql;
-
-  // Server (SSR / RSC): in Docker the API answers on its service name, not on
-  // the browser's localhost. Falls back to the public URL for local dev.
   const internalApi = process.env.API_INTERNAL_URL ?? publicApi;
   return process.env.GRAPHQL_INTERNAL_URL ?? toGraphqlUrl(internalApi);
 }

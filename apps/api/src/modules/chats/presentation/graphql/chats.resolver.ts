@@ -1,7 +1,9 @@
-import { ForbiddenException, Inject, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Inject, NotFoundException, UseGuards } from '@nestjs/common';
 import { Args, ID, Int, Mutation, Query, Resolver, Subscription } from '@nestjs/graphql';
+import { Throttle } from '@nestjs/throttler';
 import { RedisPubSub } from 'graphql-redis-subscriptions';
 
+import { GqlUserThrottlerGuard } from '../../../../shared/presentation/gql-user-throttler.guard';
 import { CurrentUser } from '../../../auth/presentation/decorators/current-user.decorator';
 import { chatMessageChannel } from '../../application/ports/chat-events.publisher';
 import { GetConversationUseCase } from '../../application/use-cases/get-conversation.use-case';
@@ -46,7 +48,11 @@ export class ChatsResolver {
     return this.getConversation.execute({ conversationId: id, userId: user.id, before, limit });
   }
 
+  // Every message fans out over Redis pub/sub to every connected subscriber, so
+  // an unbounded loop here is both a spam vector and a load amplifier.
   @Mutation(() => MessageType, { name: 'sendMessage' })
+  @UseGuards(GqlUserThrottlerGuard)
+  @Throttle({ messaging: { ttl: 60 * 1000, limit: 30 } })
   sendMessage(
     @CurrentUser() user: { id: string },
     @Args('input') input: SendMessageInputType,

@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { type ConversationSummary } from '@medboard/shared-types';
 
 import { fetchMyConversations } from '../../lib/api/chats';
+import { getErrorMessage } from '../../lib/errors';
 import { formatLastActivity, initials } from '../MessageList/chat-format';
 
 import {
@@ -35,7 +36,8 @@ export function ConversationList() {
   useEffect(() => {
     fetchMyConversations()
       .then(setConversations)
-      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load messages'));
+      // See useChat: raw backend error text must never be rendered directly.
+      .catch((err) => setError(getErrorMessage(err, 'Failed to load messages')));
   }, []);
 
   if (error) return <ErrorAlert severity="error">{error}</ErrorAlert>;

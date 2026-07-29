@@ -13,6 +13,37 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/webp',
 ]);
 
+/**
+ * Leading bytes each accepted type must start with. `mimeType` arrives from the
+ * client, so the allow-list alone only proves the *label* is acceptable — without
+ * this, arbitrary binary content can be stored and later served as
+ * `application/pdf` to whoever downloads a licence document.
+ */
+const MAGIC_BYTES: Record<string, readonly number[][]> = {
+  'application/pdf': [[0x25, 0x50, 0x44, 0x46]], // %PDF
+  'image/jpeg': [[0xff, 0xd8, 0xff]],
+  'image/png': [[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
+  // RIFF....WEBP — bytes 4-7 are the length, so they are not part of the check.
+  'image/webp': [[0x52, 0x49, 0x46, 0x46]],
+};
+
+function matchesDeclaredType(data: Buffer, mimeType: string): boolean {
+  const signatures = MAGIC_BYTES[mimeType];
+  if (!signatures) return false;
+
+  const matchesSignature = signatures.some(
+    (signature) =>
+      data.length >= signature.length && signature.every((byte, i) => data[i] === byte),
+  );
+  if (!matchesSignature) return false;
+
+  // WebP additionally carries its format tag after the size field.
+  if (mimeType === 'image/webp') {
+    return data.length >= 12 && data.subarray(8, 12).toString('ascii') === 'WEBP';
+  }
+  return true;
+}
+
 export interface AddCertificateCommand {
   userId: string;
   title: string;
@@ -42,6 +73,9 @@ export class AddCertificateUseCase {
     }
     if (data.length > MAX_FILE_BYTES) {
       throw new BadRequestException('Certificate file must be 10MB or smaller');
+    }
+    if (!matchesDeclaredType(data, command.mimeType)) {
+      throw new BadRequestException('File contents do not match the declared file type');
     }
 
     const profile = await this.prisma.doctorProfile.findUnique({

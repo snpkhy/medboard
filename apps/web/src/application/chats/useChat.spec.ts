@@ -82,13 +82,37 @@ describe('useChat — initial load', () => {
     expect(mockMarkRead).toHaveBeenCalledWith(CONV_ID);
   });
 
-  it('sets an error when the initial load fails', async () => {
+  it('shows a friendly fallback instead of technical error text', async () => {
+    // "network down" is infrastructure detail: getErrorMessage drops it so the
+    // chat cannot leak backend internals into the UI.
     mockFetch.mockRejectedValueOnce(new Error('network down'));
 
     const { result } = renderHook(() => useChat(CONV_ID));
 
     await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(result.current.error).toBe('network down');
+    expect(result.current.error).toBe('Failed to load chat');
+  });
+
+  it('still surfaces a meaningful business message', async () => {
+    mockFetch.mockRejectedValueOnce(new Error('This conversation was archived'));
+
+    const { result } = renderHook(() => useChat(CONV_ID));
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.error).toBe('This conversation was archived');
+  });
+
+  it('does not leak an authorization error', async () => {
+    mockFetch.mockRejectedValueOnce(
+      Object.assign(new Error('Forbidden resource'), {
+        response: { errors: [{ message: 'Forbidden resource', extensions: { code: 'FORBIDDEN' } }] },
+      }),
+    );
+
+    const { result } = renderHook(() => useChat(CONV_ID));
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.error).toBe('Failed to load chat');
   });
 });
 

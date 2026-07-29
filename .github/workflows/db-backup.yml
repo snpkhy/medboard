@@ -1,0 +1,61 @@
+name: Database backup
+
+# The Supabase free plan has no automated backups, and this database holds
+# doctors' licence numbers and certificate metadata — data users cannot
+# reproduce. This keeps an encrypted dump outside the platform until the project
+# moves to a paid plan with daily snapshots.
+on:
+  schedule:
+    # 02:17 UTC — an off-peak, non-round minute, since GitHub delays crons that
+    # land on popular slots.
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install postgresql-client 16
+        run: |
+          sudo sh -c 'echo "deb https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/pgdg.gpg
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends postgresql-client-16
+
+      - name: Dump and encrypt
+        env:
+          # Use the DIRECT connection string, not the pooler: pg_dump needs
+          # session-level features the transaction pooler does not support.
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          test -n "$DATABASE_URL" || { echo "BACKUP_DATABASE_URL is not set"; exit 1; }
+          test -n "$PASSPHRASE"   || { echo "BACKUP_PASSPHRASE is not set"; exit 1; }
+
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          # --no-owner/--no-acl so the dump restores into a fresh project whose
+          # roles differ from the source.
+          pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl \
+            | gzip -9 \
+            | gpg --batch --symmetric --cipher-algo AES256 \
+                  --passphrase "$PASSPHRASE" \
+                  --output "medboard-${stamp}.dump.gz.gpg"
+
+          ls -lh medboard-*.dump.gz.gpg
+          # A dump that is suspiciously small usually means auth failed and we
+          # captured an error page instead of data.
+          size=$(stat -c%s medboard-*.dump.gz.gpg)
+          test "$size" -gt 4096 || { echo "Dump is only ${size} bytes — treating as failed"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup
+          path: medboard-*.dump.gz.gpg
+          retention-days: 30
+          if-no-files-found: error
