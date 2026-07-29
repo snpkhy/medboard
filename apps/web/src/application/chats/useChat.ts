@@ -10,6 +10,7 @@ import {
   sendMessage as sendMessageApi,
   subscribeToMessages,
 } from '../../lib/api/chats';
+import { getErrorMessage } from '../../lib/errors';
 import { getWsClient } from '../../lib/graphql/ws-client';
 
 const PAGE_SIZE = 50;
@@ -73,7 +74,9 @@ export function useChat(conversationId: string): UseChatResult {
         setHasMore(page.length >= PAGE_SIZE);
         mergeLatestPage(page, true);
       })
-      .catch((err) => !cancelled && setError(err instanceof Error ? err.message : 'Failed to load chat'))
+      // Via getErrorMessage, like the rest of the app: raw GraphQL/Nest text
+      // ("Forbidden resource", request URLs, Prisma detail) must not reach the UI.
+      .catch((err) => !cancelled && setError(getErrorMessage(err, 'Failed to load chat')))
       .finally(() => !cancelled && setLoading(false));
 
     const unsubscribe = subscribeToMessages(conversationId, (message) => {

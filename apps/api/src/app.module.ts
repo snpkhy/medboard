@@ -5,6 +5,7 @@ import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
+import { ThrottlerModule, seconds } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 
 import { ApplicationsModule } from './modules/applications/applications.module';
@@ -27,6 +28,14 @@ function parseCookies(header: string | undefined): Record<string, string> {
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    // Named buckets used by @Throttle on the abusable mutations. Applied per
+    // resolver rather than globally: a global limit would also cover the read
+    // traffic that server components generate on every page render.
+    ThrottlerModule.forRoot([
+      { name: 'uploads', ttl: seconds(60 * 60), limit: 20 },
+      { name: 'messaging', ttl: seconds(60), limit: 30 },
+      { name: 'applications', ttl: seconds(60 * 60), limit: 30 },
+    ]),
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       autoSchemaFile: join(process.cwd(), 'apps/api/src/schema.gql'),
