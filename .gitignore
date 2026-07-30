@@ -49,3 +49,5 @@ apps/web/test-results
 apps/web/playwright-report
 apps/web/.playwright
 test-results
+.vercel
+.env*

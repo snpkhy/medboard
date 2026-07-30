@@ -16,7 +16,8 @@ pull_request ──► ci.yml
 
 Run workflow ──► deploy.yml   ⏸ manual trigger — nothing else starts this
                  ├─ quality.yml           ─┐ same gates, re-run on main as it is now
-                 ├─ security.yml          ─┘
+                 ├─ security.yml          ─┤
+                 ├─ preflight             ─┘ credentials present and actually valid
                  ├─ migrate                  prisma migrate deploy
                  ├─ deploy-api               Render API, pinned to this exact SHA
                  ├─ smoke-api                health · GraphQL · no stack-trace leak
@@ -40,6 +41,12 @@ Four properties are deliberate:
 - **The gates re-run on `main`.** A merge commit is a combination no PR ever
   tested, especially with several PRs open at once. Pressing the button is not a
   claim that the tree is green — the gates still decide that.
+- **`preflight` runs before anything is touched.** It checks every secret and
+  variable is present, that the URLs are well-formed, and that the Render and
+  Vercel credentials actually resolve — not just that they are non-empty. A
+  revoked token or an id copied from the wrong service otherwise first shows up
+  as a curl error in `deploy-api`, after `migrate` has already changed the
+  database.
 
 ### A note on the manual trigger
 
@@ -131,6 +138,10 @@ There is no second, approval-only environment — see
 | -------------- | -------------------------------- |
 | `API_BASE_URL` | `https://<service>.onrender.com` |
 | `WEB_BASE_URL` | `https://<app>.vercel.app`       |
+
+Both without a trailing slash and with an `https://` scheme — the `preflight`
+job rejects anything else, because a trailing slash silently breaks URL joining
+in the smoke scripts rather than failing loudly.
 
 ### 3. Branch ruleset on `main`
 

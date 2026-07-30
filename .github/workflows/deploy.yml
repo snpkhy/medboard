@@ -52,6 +52,75 @@ jobs:
   security:
     uses: ./.github/workflows/security.yml
 
+  # ------------------------------------------------------------- preflight ---
+  # Fails in seconds if the environment is misconfigured, rather than letting a
+  # typo surface deep in the chain. That ordering matters: without this, a wrong
+  # RENDER_SERVICE_ID first shows up as a curl error in `deploy-api` — by which
+  # point `migrate` has already changed the database.
+  #
+  # Deliberately has no `needs`, so it runs concurrently with the test suite and
+  # reports a broken setup immediately instead of ten minutes later.
+  preflight:
+    name: Check deploy credentials
+    runs-on: ubuntu-latest
+    environment: production-deploy
+    timeout-minutes: 5
+    steps:
+      - name: All secrets and variables are present
+        env:
+          MIGRATIONS_DATABASE_URL: ${{ secrets.MIGRATIONS_DATABASE_URL }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          WEB_BASE_URL: ${{ vars.WEB_BASE_URL }}
+        run: |
+          set -uo pipefail
+          missing=0
+          for name in MIGRATIONS_DATABASE_URL RENDER_API_KEY RENDER_SERVICE_ID \
+                      VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID \
+                      API_BASE_URL WEB_BASE_URL; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is empty or not set on the production-deploy environment"
+              missing=1
+            else
+              echo "✓ $name is set"
+            fi
+          done
+          [ "$missing" -eq 0 ] || exit 1
+
+          # A trailing slash silently breaks URL joining in the smoke scripts.
+          for name in API_BASE_URL WEB_BASE_URL; do
+            case "${!name}" in
+              */) echo "::error::$name must not end with a slash"; exit 1 ;;
+              https://*) ;;
+              *) echo "::error::$name must start with https://"; exit 1 ;;
+            esac
+          done
+
+      # Presence is not validity: a revoked key or an id copied from the wrong
+      # service is still a non-empty string.
+      - name: Render credentials resolve to the service
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+        run: |
+          set -euo pipefail
+          name=$(curl -sS --fail-with-body \
+            "https://api.render.com/v1/services/${SERVICE_ID}" \
+            -H "Authorization: Bearer ${RENDER_API_KEY}" | jq -r '.name')
+          test -n "$name" -a "$name" != "null" \
+            || { echo "::error::Render API key or service id is wrong"; exit 1; }
+          echo "✓ Render service resolves to '$name'"
+
+      - name: Vercel token is valid
+        run: |
+          set -euo pipefail
+          who=$(npx --yes vercel@latest whoami --token="${{ secrets.VERCEL_TOKEN }}" 2>&1 | tail -1)
+          echo "✓ Vercel token belongs to '$who'"
+
   # -------------------------------------------------------------- migrate ---
   # Render's pre-deploy command is paid-plan only, so migrations run here.
   #
@@ -61,7 +130,7 @@ jobs:
   # release once no running code references them.
   migrate:
     name: Prisma migrate deploy
-    needs: [quality, security]
+    needs: [quality, security, preflight]
     runs-on: ubuntu-latest
     # `production-deploy` holds every secret below and is restricted to `main`,
     # so a run dispatched from any other branch cannot read them. It is
