@@ -14,10 +14,9 @@ pull_request ──► ci.yml
                        │
                        └──► merge allowed only if these are green (branch ruleset)
 
-push to main ──► deploy.yml
-                 ├─ quality.yml           ─┐ same gates, re-run on the merge commit
+Run workflow ──► deploy.yml   ⏸ manual trigger — nothing else starts this
+                 ├─ quality.yml           ─┐ same gates, re-run on main as it is now
                  ├─ security.yml          ─┘
-                 ├─ approval                 ⏸  waits for a human click
                  ├─ migrate                  prisma migrate deploy
                  ├─ deploy-api               Render API, pinned to this exact SHA
                  ├─ smoke-api                health · GraphQL · no stack-trace leak
@@ -25,7 +24,12 @@ push to main ──► deploy.yml
                  └─ smoke-web                Playwright against the live URL
 ```
 
-Three properties are deliberate:
+Four properties are deliberate:
+
+- **`deploy.yml` has no `push` trigger.** Merging to `main` ships nothing; a
+  release is always someone opening Actions → Deploy → Run workflow. See
+  [the note on approvals](#a-note-on-the-manual-trigger) for why it is done this
+  way rather than with a required-reviewer approval step.
 
 - **`deploy-web` needs `smoke-api`.** `/jobs` and `/profile` are server components
   that await the API. Shipping a frontend against a dead API does not produce a
@@ -34,7 +38,25 @@ Three properties are deliberate:
 - **`concurrency: cancel-in-progress: false`.** A deploy killed between `migrate`
   and `deploy-api` leaves the schema ahead of the running code.
 - **The gates re-run on `main`.** A merge commit is a combination no PR ever
-  tested, especially with several PRs open at once.
+  tested, especially with several PRs open at once. Pressing the button is not a
+  claim that the tree is green — the gates still decide that.
+
+### A note on the manual trigger
+
+The conventional way to put a human in the loop is a GitHub environment with
+**required reviewers**: the run starts automatically on merge, then parks until
+someone clicks Approve. That is the nicer flow, and it is what this pipeline was
+originally written against.
+
+It is not available here. Deployment protection rules need GitHub Pro on a
+private repository; on the current plan the environment settings page offers
+deployment branch rules, secrets and variables, and no protection rules at all.
+
+A manual trigger gets the same guarantee — nothing reaches production without a
+deliberate human act — without depending on the plan. If the repo ever moves to
+Pro or an org, the better version is a small change: add `push: [main]` back,
+and reintroduce an `approval` job that references an environment with required
+reviewers, with `migrate` depending on it instead of on the gates.
 
 ### Migrations are now automated — and that has a rule attached
 
@@ -76,25 +98,21 @@ setting entirely, so `deploy.yml` is unaffected.
 
 ### 2. GitHub environments
 
-Settings → Environments → **New environment**, twice:
+Settings → Environments → **New environment** → `production-deploy`. Then, on
+its configure page, set **Deployment branches and tags** from _No restriction_
+to _Selected branches and tags_ and add a rule for `main`.
 
-| Environment         | Protection                          | Holds                           |
-| ------------------- | ----------------------------------- | ------------------------------- |
-| `production-gate`   | **Required reviewers: you**         | nothing                         |
-| `production-deploy` | Deployment branch rule: `main` only | all secrets and variables below |
-
-Two of them, because GitHub asks for approval once per job that references a
-protected environment — putting reviewers on the environment that holds the
-secrets would mean approving five times per deploy.
+That branch rule is the part that matters for security: a run dispatched from
+any other branch cannot read the secrets below, even if someone edits the
+workflow file in a PR.
 
 > **Leave the existing `Production` and `Preview` environments alone.** The
 > Vercel GitHub integration created them and uses them for its own deployment
-> records. Ours are deliberately named differently: reusing `Production` would
+> records. Ours is deliberately named differently: reusing `Production` would
 > both entangle the two and depend on how GitHub matches environment-name case.
 
-The branch rule on `production-deploy` is the part that matters for security: a
-workflow running from any other branch cannot read these secrets even if
-someone changes the workflow file in a PR.
+There is no second, approval-only environment — see
+[A note on the manual trigger](#a-note-on-the-manual-trigger).
 
 **Secrets** (`production-deploy`):
 
@@ -145,15 +163,15 @@ rename.
 > "Required approvals: 1" would lock you out of your own repository. Either add
 > a second account or a collaborator as reviewer, or set required approvals to
 > **0** — you still get "no direct pushes to `main`" plus mandatory green
-> checks, which is the bulk of the protection. The `production-gate` approval
-> step is what gives you the final manual say, and that one _can_ be yourself.
+> checks, which is the bulk of the protection. Starting the deploy by hand is
+> what gives you the final say, and that step is entirely yours.
 
 ### 4. First run
 
 1. Merge this branch.
-2. Watch Actions → Deploy. It should stop at **Await production approval**.
-3. Approve. Follow `migrate` → `deploy-api` → `smoke-api` → `deploy-web` →
-   `smoke-web`.
+2. Actions → **Deploy** → **Run workflow** → branch `main`.
+3. Follow `quality` + `security` → `migrate` → `deploy-api` → `smoke-api` →
+   `deploy-web` → `smoke-web`.
 
 If `deploy-web` fails inside `vercel build`, the likely cause is that the CLI
 cannot reproduce the dashboard's monorepo build settings. Fallback: drop
@@ -170,8 +188,14 @@ that ships is not the one CI produced) but it is a working deploy.
 ## Day-to-day
 
 ```
-branch → PR → CI green → Vercel preview to click through → merge → approve → live
+branch → PR → CI green → Vercel preview to click through → merge
+       → Actions → Deploy → Run workflow → live
 ```
+
+Merging and releasing are separate acts. Several PRs can land on `main` and ship
+together in one run, which is usually what you want — but it also means `main`
+can sit ahead of production, so check what you are shipping before pressing the
+button.
 
 Preview deployments are the manual half of "review the app": every PR gets a
 real URL with the real backend behind it. The automated half is the gate list

@@ -146,11 +146,11 @@ settings. Keep them green. If you add a package, run `pnpm install` so the
 lockfile stays in sync (`--frozen-lockfile` is enforced). Never weaken a security
 gate to make a PR pass — fix the finding or justify it in the PR.
 
-**Production is gated.** `deploy.yml` is the only path to prod: it re-runs every
-gate on the merge commit, waits for a manual approval, then runs
-migrate → deploy API → smoke → deploy web → smoke. Render Auto-Deploy and Vercel
-production Git builds are switched off, so nothing ships by merging alone. Two
-consequences when writing code:
+**Production is gated.** `deploy.yml` is the only path to prod, and it is
+**manually triggered** (Actions → Deploy → Run workflow) — merging to `main`
+ships nothing. It re-runs every gate, then migrate → deploy API → smoke →
+deploy web → smoke. Render Auto-Deploy and Vercel production Git builds are
+switched off. Two consequences when writing code:
 
 - **Migrations must be expand/contract.** `migrate` runs before the API deploy,
   so the new schema is briefly live in front of old code. Add nullable columns

@@ -13,11 +13,21 @@ name: Deploy
 #             what PR review depends on — only production builds are blocked)
 #
 # See docs/ci-cd.md for the full one-time setup.
+#
+# Manual trigger only — Actions → Deploy → Run workflow. There is deliberately
+# no `push: [main]` trigger.
+#
+# The usual way to get a human in the loop is an environment with "required
+# reviewers", which parks an automatic run until someone clicks Approve. That
+# feature needs GitHub Pro on a private repository and is not available here:
+# the environment settings page offers branch rules, secrets and variables, but
+# no protection rules at all. Requiring the run to be started by hand achieves
+# the same thing — nothing reaches production without a deliberate human act —
+# without depending on the plan.
+#
+# The trade-off is that merging to `main` no longer ships anything by itself.
+# That is a feature here, but it does mean remembering to press the button.
 on:
-  push:
-    branches: [main]
-  # Re-run a deploy without a new commit (e.g. after fixing an env var on the
-  # platform side). Still runs every gate.
   workflow_dispatch:
 
 # Never run two production deploys at once, and never cancel one mid-flight:
@@ -32,33 +42,15 @@ permissions:
 
 jobs:
   # ---------------------------------------------------------------- gates ---
-  # Exactly the same checks the PR had to pass. Re-run here because `main` is a
-  # merge commit that no PR ever tested in that combination.
+  # The same checks the PR had to pass, re-run against whatever `main` looks
+  # like now — a merge commit is a combination no PR ever tested, especially
+  # with several open at once. Pressing "Run workflow" is not a claim that the
+  # tree is green; these decide that.
   quality:
     uses: ./.github/workflows/quality.yml
 
   security:
     uses: ./.github/workflows/security.yml
-
-  # --------------------------------------------------------------- approval ---
-  # A do-nothing job whose only purpose is to reference an environment that has
-  # "required reviewers" set, so the run parks here until a human clicks
-  # Approve. It is separate from `production-deploy` because GitHub asks for
-  # approval once per job that references a protected environment — gating each
-  # deploy job would mean five clicks instead of one.
-  #
-  # Both names avoid GitHub's existing `Production` / `Preview` environments,
-  # which the Vercel integration created and owns for its own deployment
-  # records. Putting our branch rules and secrets on those would entangle two
-  # unrelated things.
-  approval:
-    name: Await production approval
-    needs: [quality, security]
-    runs-on: ubuntu-latest
-    environment: production-gate
-    timeout-minutes: 4320 # 3 days, then the run expires rather than hanging forever
-    steps:
-      - run: echo "Approved — deploying ${{ github.sha }} to production."
 
   # -------------------------------------------------------------- migrate ---
   # Render's pre-deploy command is paid-plan only, so migrations run here.
@@ -69,8 +61,12 @@ jobs:
   # release once no running code references them.
   migrate:
     name: Prisma migrate deploy
-    needs: approval
+    needs: [quality, security]
     runs-on: ubuntu-latest
+    # `production-deploy` holds every secret below and is restricted to `main`,
+    # so a run dispatched from any other branch cannot read them. It is
+    # deliberately not GitHub's existing `Production` environment, which the
+    # Vercel integration created and owns for its own deployment records.
     environment: production-deploy
     timeout-minutes: 15
     steps:
