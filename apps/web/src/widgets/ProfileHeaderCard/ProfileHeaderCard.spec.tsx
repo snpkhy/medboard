@@ -1,8 +1,14 @@
-import { render, screen } from '@testing-library/react';
+import { render as rtlRender, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
 
+import { I18nProvider } from '../../i18n/I18nProvider';
 import type { User } from '../../lib/api/users';
 
 import { ProfileHeaderCard } from './ProfileHeaderCard';
+
+// The completeness meter is a client component that reads its copy from the
+// dictionary, so every render needs the provider in scope.
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: I18nProvider });
 
 function makeDoctor(overrides: Partial<User> = {}): User {
   return {

@@ -76,10 +76,6 @@ export const FieldLabel = styled(Typography)(({ theme }) =>
 
 export const FieldGroup = styled(Box)(({ theme }) => theme.unstable_sx({ mb: 3 }));
 
-export const PillsAndHint = styled(Box)(({ theme }) =>
-  theme.unstable_sx({ display: 'flex', flexDirection: 'column', gap: 1 }),
-);
-
 export const InlineHint = styled(Typography)(({ theme }) =>
   theme.unstable_sx({ color: 'text.secondary', fontSize: '0.8125rem' }),
 );

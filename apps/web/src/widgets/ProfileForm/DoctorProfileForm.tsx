@@ -19,8 +19,8 @@ import {
   TextField,
 } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useEffect, useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { SPECIALIZATIONS } from '@medboard/shared-types';
@@ -31,18 +31,18 @@ import {
   employmentTypeKey,
   shiftKey,
 } from '../../application/jobs/job-filter-options';
+import { useProfileDraft } from '../../application/profile/ProfileDraftProvider';
 import { useI18n } from '../../i18n/I18nProvider';
 import { updateDoctorProfile, type User } from '../../lib/api/users';
 import { getErrorMessage } from '../../lib/errors';
 import { DynamicListInput } from '../../ui-kit/DynamicListInput';
-import { TogglePill, TogglePillGroup } from '../../ui-kit/TogglePillGroup';
+import { TogglePill, TogglePillGroup, TogglePillRow } from '../../ui-kit/TogglePillGroup';
 
 import {
   FieldGroup,
   FieldLabel,
   FormAlert,
   InlineHint,
-  PillsAndHint,
   SaveBarActions,
   SaveBarText,
   SectionCard,
@@ -170,6 +170,14 @@ export function DoctorProfileForm({ user }: { user: User }) {
     }
   };
 
+  // Feeds the completeness meter in the header card so it tracks edits live.
+  const watched = useWatch({ control });
+  const draftCtx = useProfileDraft();
+  const setDraft = draftCtx?.setDraft;
+  useEffect(() => {
+    setDraft?.(watched as never);
+  }, [watched, setDraft]);
+
   const salaryMaxError = errors.desiredSalaryMax?.message;
 
   return (
@@ -286,34 +294,34 @@ export function DoctorProfileForm({ user }: { user: User }) {
 
           <FieldGroup>
             <FieldLabel component="h3">{t('profile.availability')}</FieldLabel>
-            <PillsAndHint>
-              <div>
-                <Controller
-                  name="openToRemote"
-                  control={control}
-                  render={({ field }) => (
-                    <TogglePill
-                      label={t('profile.openToRemote')}
-                      icon={<HomeWorkOutlinedIcon />}
-                      checked={field.value}
-                      onChange={field.onChange}
-                    />
-                  )}
-                />{' '}
-                <Controller
-                  name="openToRelocation"
-                  control={control}
-                  render={({ field }) => (
-                    <TogglePill
-                      label={t('profile.openToRelocation')}
-                      icon={<FlightTakeoffOutlinedIcon />}
-                      checked={field.value}
-                      onChange={field.onChange}
-                    />
-                  )}
-                />
-              </div>
-            </PillsAndHint>
+            {/* A flex row, not two inline elements: the pills must sit side by
+                side and wrap as a unit, with a real gap between them. */}
+            <TogglePillRow>
+              <Controller
+                name="openToRemote"
+                control={control}
+                render={({ field }) => (
+                  <TogglePill
+                    label={t('profile.openToRemote')}
+                    icon={<HomeWorkOutlinedIcon />}
+                    checked={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+              <Controller
+                name="openToRelocation"
+                control={control}
+                render={({ field }) => (
+                  <TogglePill
+                    label={t('profile.openToRelocation')}
+                    icon={<FlightTakeoffOutlinedIcon />}
+                    checked={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+            </TogglePillRow>
           </FieldGroup>
 
           <FieldGroup>
@@ -450,10 +458,12 @@ export function DoctorProfileForm({ user }: { user: User }) {
 
       {/* Always rendered so Save is never out of reach in a five-section form;
           the "unsaved changes" hint and Discard only appear once it is dirty. */}
-      <StickySaveBar>
-        {isDirty && <SaveBarText>{t('profile.unsavedChanges')}</SaveBarText>}
-        <SaveBarActions>
-          {isDirty && (
+      {/* Only while there is something to save — a permanently docked bar
+          covers content for anyone who is just reading their profile. */}
+      {isDirty && (
+        <StickySaveBar>
+          <SaveBarText>{t('profile.unsavedChanges')}</SaveBarText>
+          <SaveBarActions>
             <SubmitButton
               type="button"
               variant="text"
@@ -462,12 +472,12 @@ export function DoctorProfileForm({ user }: { user: User }) {
             >
               {t('profile.discardChanges')}
             </SubmitButton>
-          )}
-          <SubmitButton type="submit" variant="contained" disabled={isSubmitting}>
-            {isSubmitting ? t('profile.saving') : t('profile.saveProfile')}
-          </SubmitButton>
-        </SaveBarActions>
-      </StickySaveBar>
+            <SubmitButton type="submit" variant="contained" disabled={isSubmitting}>
+              {isSubmitting ? t('profile.saving') : t('profile.saveProfile')}
+            </SubmitButton>
+          </SaveBarActions>
+        </StickySaveBar>
+      )}
     </form>
   );
 }

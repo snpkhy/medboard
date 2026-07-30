@@ -74,6 +74,17 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
+
+/**
+ * The sticky save bar only appears once the form is dirty — a pristine profile has
+ * nothing to submit. Toggling a preference pill is the cheapest real change that
+ * none of the payload assertions below depend on.
+ */
+async function dirtyAndSave(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: 'Locum' }));
+  await user.click(screen.getByRole('button', { name: /save profile/i }));
+}
+
 describe('DoctorProfileForm', () => {
   it('renders the labeled sections and the license number field', () => {
     render(<ProfileForm user={makeDoctor()} />);
@@ -103,7 +114,7 @@ describe('DoctorProfileForm', () => {
     const user = userEvent.setup();
     render(<ProfileForm user={makeDoctor()} />);
 
-    await user.click(screen.getByRole('button', { name: /save profile/i }));
+    await dirtyAndSave(user);
 
     await waitFor(() =>
       expect(updateDoctorProfile).toHaveBeenCalledWith(
@@ -127,7 +138,7 @@ describe('DoctorProfileForm', () => {
     const user = userEvent.setup();
     render(<ProfileForm user={makeDoctor()} />);
 
-    await user.click(screen.getByRole('button', { name: /save profile/i }));
+    await dirtyAndSave(user);
 
     expect(await screen.findByText('boom')).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
@@ -180,7 +191,7 @@ describe('DoctorProfileForm', () => {
     const user = userEvent.setup();
     render(<ProfileForm user={makeDoctor()} />);
 
-    await user.click(screen.getByRole('button', { name: /save profile/i }));
+    await dirtyAndSave(user);
 
     await waitFor(() =>
       expect(updateDoctorProfile).toHaveBeenCalledWith(
@@ -201,6 +212,18 @@ describe('DoctorProfileForm', () => {
       await screen.findByText('The upper bound must be greater than the lower one.'),
     ).toBeInTheDocument();
     expect(updateDoctorProfile).not.toHaveBeenCalled();
+  });
+
+  it('hides the whole save bar until something changes', async () => {
+    const user = userEvent.setup();
+    render(<ProfileForm user={makeDoctor()} />);
+
+    expect(screen.queryByRole('button', { name: /save profile/i })).not.toBeInTheDocument();
+    expect(screen.queryByText('You have unsaved changes')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Part-time' }));
+
+    expect(screen.getByRole('button', { name: /save profile/i })).toBeInTheDocument();
   });
 
   it('surfaces a discard action only once the form is edited', async () => {
@@ -233,13 +256,14 @@ describe('EmployerProfileForm', () => {
     const user = userEvent.setup();
     render(<ProfileForm user={makeEmployer()} />);
 
+    await user.type(screen.getByLabelText(/Description/), ' Updated.');
     await user.click(screen.getByRole('button', { name: /save profile/i }));
 
     await waitFor(() =>
       expect(updateEmployerProfile).toHaveBeenCalledWith({
         companyName: 'St. Mary Hospital',
         website: 'https://stmary.example.com',
-        description: 'A regional hospital.',
+        description: 'A regional hospital. Updated.',
         city: 'Lviv',
         country: 'Ukraine',
       })
@@ -253,6 +277,8 @@ describe('EmployerProfileForm', () => {
     const user = userEvent.setup();
     render(<ProfileForm user={makeEmployer({ companyName: '' })} />);
 
+    // Dirty a different field so the bar appears while the required one stays empty.
+    await user.type(screen.getByLabelText(/Description/), 'x');
     await user.click(screen.getByRole('button', { name: /save profile/i }));
 
     expect(await screen.findByText('Company name is required')).toBeInTheDocument();
