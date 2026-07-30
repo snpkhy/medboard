@@ -164,20 +164,27 @@ is not a gate).
   with failing tests still merges.
   - ✅ Require branches to be up to date before merging
   - Add these three:
-    - `CI / quality / Lint · Test · Build`
-    - `CI / quality / E2E (Playwright)`
-    - `Security / Secret scan (TruffleHog)`
+    - `quality / Lint · Test · Build`
+    - `quality / E2E (Playwright)`
+    - `Secret scan (TruffleHog)`
 
-**Use the picker's search rather than typing those names.** The displayed name
-is `<workflow name> / <caller job id> / <called job name>`, assembled from three
-places, and a name that matches nothing is not an error — the ruleset just
-silently requires a check that never reports, or requires nothing at all.
-Selecting from the suggestions avoids guessing at the exact string.
+**Use the picker's search rather than typing those names** — type a fragment
+(`Lint`, `E2E`, `Secret`) and select from the suggestions. Two reasons:
 
-Renaming the `CI` workflow, the `quality` job id in `ci.yml`, or a job name in
-`quality.yml` all change these strings and quietly break the requirement. After
-any such rename, open a throwaway PR and confirm the checks still show as
-**Required**.
+- The names contain `·` (U+00B7), which is awkward to type correctly.
+- The suggestion list contains **stale entries** from checks that no longer
+  exist. Searching `Lint` currently offers both `Lint · Test · Build` — the job
+  name from before `quality.yml` was extracted — and the live
+  `quality / Lint · Test · Build`. Picking the dead one is silent: it requires a
+  check nothing reports, and the branch simply never becomes mergeable.
+
+Note the name has no workflow prefix. GitHub's pull request UI displays these as
+`CI / quality / Lint · Test · Build`, but the `CI /` part is presentation only —
+the check run's actual name is what the picker shows.
+
+Renaming the `quality` job id in `ci.yml`, or a job name in `quality.yml`,
+changes these strings and quietly breaks the requirement. After any such rename,
+open a throwaway PR and confirm the checks still show as **Required**.
 
 `Dependency audit (advisory)` is deliberately not in the list; see
 [What is not gated yet](#what-is-not-gated-yet).
