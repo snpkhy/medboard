@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 
+import { ProfileDraftProvider } from '../../application/profile/ProfileDraftProvider';
 import { getMe } from '../../lib/api/users';
 import { createServerGqlClient } from '../../lib/graphql/server';
 import { AppHeader } from '../../widgets/AppHeader';
@@ -26,11 +27,15 @@ export default async function ProfilePage() {
         <ProfileContainer maxWidth="md">
           <ProfileHeading role={user.role} />
 
-          <ProfileHeaderCard user={user} />
+          {/* Wraps both the header card and the form so the completeness meter can
+              follow unsaved edits instead of only saved data. */}
+          <ProfileDraftProvider>
+            <ProfileHeaderCard user={user} />
 
-          {isProfileEmpty && <IncompleteProfileNotice />}
+            {isProfileEmpty && <IncompleteProfileNotice />}
 
-          <ProfileForm user={user} />
+            <ProfileForm user={user} />
+          </ProfileDraftProvider>
 
           {user.role === 'DOCTOR' && user.doctorProfile && (
             <CertificatesSection certificates={user.doctorProfile.certificates ?? []} />

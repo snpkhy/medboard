@@ -4,17 +4,12 @@ import { Stack, Typography } from '@mui/material';
 
 import type { User } from '../../lib/api/users';
 
-import { getProfileCompleteness } from './profile-completeness';
+import { ProfileCompletenessMeter } from './ProfileCompletenessMeter';
 import {
-  CompletenessBar,
-  CompletenessBlock,
-  CompletenessCaption,
-  CompletenessHeader,
   Email,
   FullName,
   IdentityAvatar,
   IdentityBody,
-  ItemsLeftHint,
   MetaIconWrap,
   MetaRow,
   RoleChip,
@@ -44,7 +39,6 @@ export function ProfileHeaderCard({ user }: { user: User }) {
   const location = isDoctor
     ? [user.doctorProfile?.city, user.doctorProfile?.country].filter(Boolean).join(', ')
     : '';
-  const { filled, total, percent } = getProfileCompleteness(user);
 
   return (
     <Root variant="outlined">
@@ -98,24 +92,7 @@ export function ProfileHeaderCard({ user }: { user: User }) {
         </IdentityBody>
       </Stack>
 
-      <CompletenessBlock>
-        <CompletenessHeader direction="row" alignItems="center" justifyContent="space-between">
-          <CompletenessCaption>Profile completeness</CompletenessCaption>
-          <Typography variant="body2" fontWeight={750} color="primary.dark">
-            {percent}%
-          </Typography>
-        </CompletenessHeader>
-        <CompletenessBar
-          variant="determinate"
-          value={percent}
-          aria-label={`Profile ${percent}% complete`}
-        />
-        {filled < total && (
-          <ItemsLeftHint variant="caption" color="text.secondary">
-            {total - filled} {total - filled === 1 ? 'item' : 'items'} left to complete your profile.
-          </ItemsLeftHint>
-        )}
-      </CompletenessBlock>
+      <ProfileCompletenessMeter user={user} />
     </Root>
   );
 }

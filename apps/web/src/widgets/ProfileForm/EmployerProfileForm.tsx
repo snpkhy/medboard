@@ -6,10 +6,11 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
 import { Grid, TextField } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
+import { useProfileDraft } from '../../application/profile/ProfileDraftProvider';
 import { useI18n } from '../../i18n/I18nProvider';
 import { updateEmployerProfile, type User } from '../../lib/api/users';
 import { getErrorMessage } from '../../lib/errors';
@@ -53,6 +54,7 @@ export function EmployerProfileForm({ user }: { user: User }) {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting, isDirty },
@@ -75,6 +77,14 @@ export function EmployerProfileForm({ user }: { user: User }) {
       setError(getErrorMessage(err, t('profile.updateFailed')));
     }
   };
+
+  // Feeds the completeness meter in the header card so it tracks edits live.
+  const watched = useWatch({ control });
+  const draftCtx = useProfileDraft();
+  const setDraft = draftCtx?.setDraft;
+  useEffect(() => {
+    setDraft?.(watched as never);
+  }, [watched, setDraft]);
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
@@ -168,10 +178,12 @@ export function EmployerProfileForm({ user }: { user: User }) {
         </SectionCard>
       </SectionStack>
 
-      <StickySaveBar>
-        {isDirty && <SaveBarText>{t('profile.unsavedChanges')}</SaveBarText>}
-        <SaveBarActions>
-          {isDirty && (
+      {/* Only while there is something to save — a permanently docked bar
+          covers content for anyone who is just reading their profile. */}
+      {isDirty && (
+        <StickySaveBar>
+          <SaveBarText>{t('profile.unsavedChanges')}</SaveBarText>
+          <SaveBarActions>
             <SubmitButton
               type="button"
               variant="text"
@@ -180,12 +192,12 @@ export function EmployerProfileForm({ user }: { user: User }) {
             >
               {t('profile.discardChanges')}
             </SubmitButton>
-          )}
-          <SubmitButton type="submit" variant="contained" disabled={isSubmitting}>
-            {isSubmitting ? t('profile.saving') : t('profile.saveProfile')}
-          </SubmitButton>
-        </SaveBarActions>
-      </StickySaveBar>
+            <SubmitButton type="submit" variant="contained" disabled={isSubmitting}>
+              {isSubmitting ? t('profile.saving') : t('profile.saveProfile')}
+            </SubmitButton>
+          </SaveBarActions>
+        </StickySaveBar>
+      )}
     </form>
   );
 }
