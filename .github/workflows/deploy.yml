@@ -308,6 +308,58 @@ jobs:
       - name: Pull Vercel project settings
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
 
+      # Variables marked "Sensitive" in Vercel are write-only: the platform's own
+      # builder can read them, `vercel pull` cannot. Building off-platform then
+      # gets a placeholder, and each variable fails differently:
+      #
+      #   API_INTERNAL_URL   -> "Invalid rewrite found" — loud, but the message
+      #                         names neither the variable nor the cause
+      #   NEXT_PUBLIC_*      -> silent. They are inlined at build time, so the
+      #                         build SUCCEEDS and ships a bundle with the
+      #                         placeholder baked in where the Supabase URL and
+      #                         key should be. The site loads; auth is dead.
+      #
+      # The second case is why this runs before the build rather than relying on
+      # smoke-web to notice. Values are never printed — only key names.
+      - name: Pulled environment is usable
+        run: |
+          set -uo pipefail
+          envfile=.vercel/.env.production.local
+          test -f "$envfile" || { echo "::error::$envfile missing — vercel pull produced nothing"; exit 1; }
+
+          fail=0
+          api_internal_url=
+
+          # Read the file rather than sourcing it: an env file is shell code, and
+          # this one is fetched from a third party moments earlier.
+          read_var() {
+            grep -m1 "^$1=" "$envfile" | cut -d= -f2- | sed 's/^"//; s/"$//'
+          }
+
+          for name in API_INTERNAL_URL NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY; do
+            value=$(read_var "$name")
+            [ "$name" = API_INTERNAL_URL ] && api_internal_url=$value
+            if [ -z "$value" ]; then
+              echo "::error::$name is missing from the pulled environment"
+              fail=1
+            elif case "$value" in *SENSITIVE*) true ;; *) false ;; esac; then
+              echo "::error::$name came back as a placeholder — it is marked Sensitive in Vercel. Sensitive values cannot be read by 'vercel pull', so a build that runs off-platform cannot use them. Uncheck Sensitive on it (these are all public values: NEXT_PUBLIC_* ship in the browser bundle, and API_INTERNAL_URL is the API's public URL)."
+              fail=1
+            else
+              echo "✓ $name is readable"
+            fi
+          done
+
+          # next.config.js builds the /graphql rewrite from this; anything that is
+          # not an absolute http(s) URL makes `next build` fail with a message
+          # that never mentions the variable.
+          case "$api_internal_url" in
+            https://*|http://*) ;;
+            *) echo "::error::API_INTERNAL_URL must be an absolute http(s) URL"; fail=1 ;;
+          esac
+
+          exit "$fail"
+
       - name: Build
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
 
