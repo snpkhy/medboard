@@ -115,11 +115,34 @@ jobs:
             || { echo "::error::Render API key or service id is wrong"; exit 1; }
           echo "✓ Render service resolves to '$name'"
 
-      - name: Vercel token is valid
+      # Runs the same `vercel pull` that deploy-web starts with, because that is
+      # what actually has to work — it exercises the token, VERCEL_ORG_ID and
+      # VERCEL_PROJECT_ID as a combination rather than in isolation.
+      #
+      # Note this deliberately does NOT use `vercel whoami`. A project-scoped
+      # token has no user identity, so whoami answers "User not found" for a
+      # token that deploys perfectly well. Project-scoped is the better choice
+      # here anyway — an account-scoped token can control every project on the
+      # account, which is far more than a deploy needs.
+      #
+      # The output is printed on failure rather than captured: wrapping the call
+      # in a command substitution swallows whatever the CLI said about *why* it
+      # failed, leaving a bare "exit code 1".
+      - name: Vercel credentials can reach the project
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          set -euo pipefail
-          who=$(npx --yes vercel@latest whoami --token="${{ secrets.VERCEL_TOKEN }}" 2>&1 | tail -1)
-          echo "✓ Vercel token belongs to '$who'"
+          set -uo pipefail
+          if ! output=$(npx --yes vercel@latest pull --yes \
+                          --environment=production --token="$VERCEL_TOKEN" 2>&1); then
+            echo "::error::vercel pull failed — check VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID"
+            echo "--- vercel output ---"
+            echo "$output"
+            exit 1
+          fi
+          echo "✓ Vercel token, org id and project id resolve to the project"
 
   # -------------------------------------------------------------- migrate ---
   # Render's pre-deploy command is paid-plan only, so migrations run here.
