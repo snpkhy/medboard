@@ -13,7 +13,11 @@ const toGraphqlUrl = (apiUrl: string) => apiUrl.replace(/\/api\/?$/, '') + '/gra
 const BROWSER_GRAPHQL_PATH = '/graphql';
 
 function resolveGraphqlUrl(): string {
-  if (typeof window !== 'undefined') return BROWSER_GRAPHQL_PATH;
+  // Absolute, not just the path: graphql-request runs the endpoint through
+  // `new URL()`, which rejects a bare path with "Failed to construct 'URL'".
+  // Building it from the current origin keeps the request same-origin, so the
+  // rewrite and the cookie still work.
+  if (typeof window !== 'undefined') return `${window.location.origin}${BROWSER_GRAPHQL_PATH}`;
 
   // Server (SSR / RSC) calls the API directly and forwards the cookie itself
   // (see lib/graphql/server.ts), so it uses the internal address.
