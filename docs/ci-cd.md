@@ -1,0 +1,207 @@
+# CI/CD — how code reaches production
+
+Deployment used to be whatever Render and Vercel decided to do with a Git push:
+both platforms watched `main` directly, so a red CI run did not stop a release.
+This document describes the pipeline that replaced that, and the one-time
+platform setup it depends on.
+
+## The pipeline
+
+```
+pull_request ──► ci.yml
+                 └─ quality.yml   lint · test · build · e2e
+                 security.yml     secret scan · dependency audit (advisory)
+                       │
+                       └──► merge allowed only if these are green (branch ruleset)
+
+push to main ──► deploy.yml
+                 ├─ quality.yml           ─┐ same gates, re-run on the merge commit
+                 ├─ security.yml          ─┘
+                 ├─ approval                 ⏸  waits for a human click
+                 ├─ migrate                  prisma migrate deploy
+                 ├─ deploy-api               Render API, pinned to this exact SHA
+                 ├─ smoke-api                health · GraphQL · no stack-trace leak
+                 ├─ deploy-web               vercel build + deploy --prebuilt
+                 └─ smoke-web                Playwright against the live URL
+```
+
+Three properties are deliberate:
+
+- **`deploy-web` needs `smoke-api`.** `/jobs` and `/profile` are server components
+  that await the API. Shipping a frontend against a dead API does not produce a
+  degraded page, it produces a blank one — so the web deploy never starts unless
+  the API is verified alive.
+- **`concurrency: cancel-in-progress: false`.** A deploy killed between `migrate`
+  and `deploy-api` leaves the schema ahead of the running code.
+- **The gates re-run on `main`.** A merge commit is a combination no PR ever
+  tested, especially with several PRs open at once.
+
+### Migrations are now automated — and that has a rule attached
+
+`migrate` runs before `deploy-api`, so for the length of the API build the **new
+schema is live in front of the old code**. Every migration must therefore be
+expand/contract:
+
+| Release | Safe                                             | Not safe                                                           |
+| ------- | ------------------------------------------------ | ------------------------------------------------------------------ |
+| N       | add a nullable column, add a table, add an index | drop a column, rename a column, add a `NOT NULL` without a default |
+| N+1     | drop what release N stopped using                | —                                                                  |
+
+A rename is two releases: add the new column and write to both, then delete the
+old one once nothing reads it. This is the price of not deploying migrations by
+hand, and it is worth paying — but it is not optional.
+
+## One-time setup
+
+### 1. Stop the platforms from deploying themselves
+
+Nothing below matters until this is done. Both platforms currently build
+straight off the Git push.
+
+**Render** — Dashboard → the API service → Settings → Build & Deploy →
+**Auto-Deploy: Off**.
+
+**Vercel** — Project → Settings → Git → **Ignored Build Step** → _Custom_:
+
+```sh
+[ "$VERCEL_ENV" = "production" ] && exit 0 || exit 1
+```
+
+Exit code `0` means "skip this build". So production builds from Git are
+skipped, and **preview deployments on pull requests keep working** — which is
+what PR review depends on. Deploys made through the Vercel CLI ignore this
+setting entirely, so `deploy.yml` is unaffected.
+
+### 2. GitHub environments
+
+Settings → Environments. Two of them, because GitHub asks for approval once per
+job that references a protected environment — putting reviewers on the
+environment that holds the secrets would mean approving four times per deploy.
+
+| Environment       | Protection                          | Holds                           |
+| ----------------- | ----------------------------------- | ------------------------------- |
+| `production-gate` | **Required reviewers: you**         | nothing                         |
+| `production`      | Deployment branch rule: `main` only | all secrets and variables below |
+
+The branch rule on `production` is the part that matters for security: a
+workflow running from any other branch cannot read these secrets even if
+someone changes the workflow file in a PR.
+
+**Secrets** (`production`):
+
+| Secret                    | Where to get it                                                                                                                                 |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MIGRATIONS_DATABASE_URL` | Supabase → Connect → **session pooler**, port 5432. Not the transaction pooler (6543) — it has no prepared statements and cannot run migrations |
+| `RENDER_API_KEY`          | Render → Account Settings → API Keys                                                                                                            |
+| `RENDER_SERVICE_ID`       | the `srv-…` id in the service's dashboard URL                                                                                                   |
+| `VERCEL_TOKEN`            | Vercel → Account Settings → Tokens                                                                                                              |
+| `VERCEL_ORG_ID`           | `vercel link` locally, then read `.vercel/project.json`                                                                                         |
+| `VERCEL_PROJECT_ID`       | same file                                                                                                                                       |
+
+**Variables** (`production`) — public URLs, so not secrets:
+
+| Variable       | Value                            |
+| -------------- | -------------------------------- |
+| `API_BASE_URL` | `https://<service>.onrender.com` |
+| `WEB_BASE_URL` | `https://<app>.vercel.app`       |
+
+### 3. Branch ruleset on `main`
+
+Settings → Rules → Rulesets → New branch ruleset. Target `main`, enforcement
+**Active**, bypass list **empty** (an escape hatch you can use without thinking
+is not a gate).
+
+- ✅ Restrict deletions
+- ✅ Block force pushes
+- ✅ Require linear history
+- ✅ Require a pull request before merging
+  - Required approvals: see the note below
+  - ✅ Require conversation resolution before merging
+- ✅ Require status checks to pass
+  - ✅ Require branches to be up to date before merging
+  - Add these three checks by **exact name**:
+    - `quality / Lint · Test · Build`
+    - `quality / E2E (Playwright)`
+    - `Secret scan (TruffleHog)`
+
+The `quality / …` prefix comes from the job id in `ci.yml` that calls the
+reusable workflow. If those job ids are ever renamed, the required checks stop
+matching and the ruleset silently passes everything — re-add them after any
+rename.
+
+`Dependency audit (advisory)` is deliberately not in the list; see
+[What is not gated yet](#what-is-not-gated-yet).
+
+> **Solo maintainer:** GitHub does not let you approve your own pull request, so
+> "Required approvals: 1" would lock you out of your own repository. Either add
+> a second account or a collaborator as reviewer, or set required approvals to
+> **0** — you still get "no direct pushes to `main`" plus mandatory green
+> checks, which is the bulk of the protection. The `production-gate` approval
+> step is what gives you the final manual say, and that one _can_ be yourself.
+
+### 4. First run
+
+1. Merge this branch.
+2. Watch Actions → Deploy. It should stop at **Await production approval**.
+3. Approve. Follow `migrate` → `deploy-api` → `smoke-api` → `deploy-web` →
+   `smoke-web`.
+
+If `deploy-web` fails inside `vercel build`, the likely cause is that the CLI
+cannot reproduce the dashboard's monorepo build settings. Fallback: drop
+`--prebuilt` and let Vercel build server-side —
+
+```yaml
+- name: Deploy
+  run: vercel deploy --prod --token=${{ secrets.VERCEL_TOKEN }}
+```
+
+— and delete the separate `Build` step. This is slightly weaker (the artifact
+that ships is not the one CI produced) but it is a working deploy.
+
+## Day-to-day
+
+```
+branch → PR → CI green → Vercel preview to click through → merge → approve → live
+```
+
+Preview deployments are the manual half of "review the app": every PR gets a
+real URL with the real backend behind it. The automated half is the gate list
+above.
+
+## Rollback
+
+Not automated, on purpose: auto-rollback has to identify the previous good
+deploy on two platforms, and getting that wrong turns one bad release into two.
+The job ordering already contains most of the damage — a failed `smoke-api`
+means the web app was never updated at all.
+
+- **API**: Render → the service → Deploys → last `live` deploy → _Redeploy_
+- **Web**: Vercel → Deployments → previous production deployment → _Promote to Production_
+- **Schema**: if the failure was after `migrate`, the database is already
+  migrated. Fine if the migration was expand/contract, otherwise revert it
+  before redeploying.
+
+`deploy.yml` prints these steps into the job summary on any failure.
+
+## What is not gated yet
+
+Two checks run but cannot fail the build, because the repository does not
+currently pass them. Both are one commit away from being real gates:
+
+| Check                                  | Why it is advisory                                                                                     | To promote                                                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm format:check`                    | 402 files predate Prettier being enforced                                                              | run `pnpm format`, commit the reformat on its own, then drop `continue-on-error` in `quality.yml`                           |
+| `pnpm audit --prod --audit-level=high` | 20 high advisories, all transitive under `next@14` (postcss and friends) — unfixable without upgrading | merge the Next 15 Dependabot PR, re-check, then drop `continue-on-error` in `security.yml` and add the check to the ruleset |
+
+Leaving them visible-but-advisory is intentional: a gate that everyone routinely
+bypasses teaches people to ignore red, which is worse than no gate.
+
+Worth adding later, in rough order of value:
+
+- run the e2e suite against the **Vercel preview URL** on PRs — today's e2e boots
+  `next dev`, so it tests a different build than the one that ships
+- `anthropics/claude-code-action` on PRs, driving the existing `code-reviewer`
+  and `security-reviewer` agents over the diff
+- an ESLint rule for hardcoded user-facing strings, so missing `t('…')` calls are
+  caught mechanically rather than by eye
+- Lighthouse CI budgets against the preview URL

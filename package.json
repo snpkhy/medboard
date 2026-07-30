@@ -14,6 +14,8 @@
     "test:api": "nx test api",
     "test:web": "nx test web",
     "test:e2e": "nx e2e web",
+    "smoke:api": "node tools/smoke/api-smoke.mjs",
+    "smoke:web": "playwright test --config apps/web/playwright.smoke.config.ts",
     "perf:api": "node tools/perf/api-bench.mjs",
     "perf:web": "RUN_PERF=1 playwright test e2e/perf.spec.ts --config apps/web/playwright.config.ts",
     "prisma:generate": "prisma generate --schema=apps/api/prisma/schema.prisma",

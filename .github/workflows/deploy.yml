@@ -1,0 +1,271 @@
+name: Deploy
+
+# The only path to production.
+#
+# This workflow only works once the platforms have been told to stop deploying
+# themselves — otherwise Render and Vercel still build straight off the Git push
+# and every gate below is decorative:
+#
+#   Render → Settings → Build & Deploy → Auto-Deploy: Off
+#   Vercel → Settings → Git → Ignored Build Step:
+#            [ "$VERCEL_ENV" = "production" ] && exit 0 || exit 1
+#            (exit 0 means "skip the build"; previews keep working, which is
+#             what PR review depends on — only production builds are blocked)
+#
+# See docs/ci-cd.md for the full one-time setup.
+on:
+  push:
+    branches: [main]
+  # Re-run a deploy without a new commit (e.g. after fixing an env var on the
+  # platform side). Still runs every gate.
+  workflow_dispatch:
+
+# Never run two production deploys at once, and never cancel one mid-flight:
+# a killed job between `migrate` and `deploy-api` leaves the schema ahead of the
+# running code.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------- gates ---
+  # Exactly the same checks the PR had to pass. Re-run here because `main` is a
+  # merge commit that no PR ever tested in that combination.
+  quality:
+    uses: ./.github/workflows/quality.yml
+
+  security:
+    uses: ./.github/workflows/security.yml
+
+  # --------------------------------------------------------------- approval ---
+  # A do-nothing job whose only purpose is to reference an environment that has
+  # "required reviewers" set, so the run parks here until a human clicks
+  # Approve. It is separate from the `production` environment because GitHub
+  # asks for approval once per job that references a protected environment —
+  # gating each deploy job would mean four clicks instead of one.
+  approval:
+    name: Await production approval
+    needs: [quality, security]
+    runs-on: ubuntu-latest
+    environment: production-gate
+    timeout-minutes: 4320 # 3 days, then the run expires rather than hanging forever
+    steps:
+      - run: echo "Approved — deploying ${{ github.sha }} to production."
+
+  # -------------------------------------------------------------- migrate ---
+  # Render's pre-deploy command is paid-plan only, so migrations run here.
+  #
+  # ⚠️ This job briefly puts the new schema in front of the OLD code, until
+  # deploy-api finishes. Migrations must therefore be expand/contract:
+  # add nullable columns and new tables now, drop and rename only in a LATER
+  # release once no running code references them.
+  migrate:
+    name: Prisma migrate deploy
+    needs: approval
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Show pending migrations
+        env:
+          DATABASE_URL: ${{ secrets.MIGRATIONS_DATABASE_URL }}
+        run: pnpm exec prisma migrate status --schema=apps/api/prisma/schema.prisma || true
+
+      - name: Apply migrations
+        env:
+          # The DIRECT / session-pooler connection string (port 5432). The
+          # transaction pooler (6543) has no prepared statements and cannot run
+          # migrations.
+          DATABASE_URL: ${{ secrets.MIGRATIONS_DATABASE_URL }}
+        run: pnpm prisma:migrate:deploy
+
+  # ------------------------------------------------------------ deploy API ---
+  deploy-api:
+    name: Deploy API (Render)
+    needs: migrate
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      # Deploy the exact commit that passed the gates. Without `commitId`,
+      # Render deploys whatever the tip of its configured branch is right now —
+      # which is a different commit if anything merged in the meantime.
+      - name: Trigger Render deploy
+        id: trigger
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+        run: |
+          set -euo pipefail
+          response=$(curl -sS --fail-with-body -X POST \
+            "https://api.render.com/v1/services/${SERVICE_ID}/deploys" \
+            -H "Authorization: Bearer ${RENDER_API_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "{\"commitId\":\"${{ github.sha }}\",\"clearCache\":\"do_not_clear\"}")
+
+          deploy_id=$(echo "$response" | jq -r '.id')
+          test "$deploy_id" != "null" -a -n "$deploy_id" \
+            || { echo "No deploy id in response: $response"; exit 1; }
+
+          echo "deploy_id=$deploy_id" >> "$GITHUB_OUTPUT"
+          echo "Render deploy $deploy_id started for ${{ github.sha }}"
+
+      - name: Wait for the deploy to go live
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+          DEPLOY_ID: ${{ steps.trigger.outputs.deploy_id }}
+        run: |
+          set -euo pipefail
+          # Free-plan builds are slow; 40 × 20s = ~13 minutes before giving up.
+          for i in $(seq 1 40); do
+            status=$(curl -sS --fail-with-body \
+              "https://api.render.com/v1/services/${SERVICE_ID}/deploys/${DEPLOY_ID}" \
+              -H "Authorization: Bearer ${RENDER_API_KEY}" | jq -r '.status')
+
+            echo "[$i/40] status=$status"
+            case "$status" in
+              live)
+                echo "Deploy is live."; exit 0 ;;
+              build_failed|update_failed|pre_deploy_failed|canceled|deactivated)
+                echo "::error::Render deploy ended as '$status'"; exit 1 ;;
+            esac
+            sleep 20
+          done
+          echo "::error::Timed out waiting for the Render deploy to go live"; exit 1
+
+  smoke-api:
+    name: Smoke test API
+    needs: deploy-api
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # A public URL, so it is an environment *variable*, not a secret — and
+      # keeping it in the environment means the branch rule covers it too.
+      - name: Smoke
+        run: node tools/smoke/api-smoke.mjs "${{ vars.API_BASE_URL }}"
+
+  # ------------------------------------------------------------ deploy web ---
+  # Gated on smoke-api: the web app's /jobs and /profile are server components
+  # that await the API, so shipping a frontend against a broken API just moves
+  # the outage to a page that renders blank.
+  deploy-web:
+    name: Deploy web (Vercel)
+    needs: smoke-api
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      # `vercel pull` fetches the project's env vars and build settings (root
+      # directory, build command) so the CLI build matches what the dashboard
+      # would have produced.
+      - name: Pull Vercel project settings
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      # --prebuilt uploads the artifact from the step above instead of building
+      # again on Vercel, so what was tested is what ships.
+      - name: Deploy
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+  smoke-web:
+    name: Smoke test web
+    needs: deploy-web
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browser
+        run: pnpm -w exec playwright install --with-deps chromium
+
+      - name: Smoke
+        env:
+          SMOKE_BASE_URL: ${{ vars.WEB_BASE_URL }}
+        run: pnpm smoke:web
+
+      - name: Upload smoke report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-report
+          path: apps/web/test-results
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # -------------------------------------------------------------- rollback ---
+  # Deliberately not automatic. Auto-rollback needs to know the previous good
+  # deploy on both platforms, and getting that wrong turns one broken release
+  # into two. The ordering above already contains the damage — a failed
+  # smoke-api means the web app was never updated — so this prints the exact
+  # commands instead of guessing.
+  on-failure:
+    name: Report failure
+    needs: [migrate, deploy-api, smoke-api, deploy-web, smoke-web]
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rollback instructions
+        run: |
+          cat <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          ## Production deploy failed
+
+          **Roll back the API (Render):**
+          Dashboard → the service → Deploys → pick the last `live` deploy → *Redeploy*.
+
+          **Roll back the web (Vercel):**
+          Dashboard → Deployments → the previous production deployment → *Promote to Production*.
+
+          **If the failure was after `migrate`:** the database is already on the new
+          schema while the old code is running. That is safe only if the migration was
+          expand/contract. If it was not, roll the schema back before redeploying.
+          EOF
+          echo "::error::Production deploy failed — see the job summary for rollback steps"
