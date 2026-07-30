@@ -119,11 +119,12 @@ jobs:
       # what actually has to work — it exercises the token, VERCEL_ORG_ID and
       # VERCEL_PROJECT_ID as a combination rather than in isolation.
       #
-      # Note this deliberately does NOT use `vercel whoami`. A project-scoped
-      # token has no user identity, so whoami answers "User not found" for a
-      # token that deploys perfectly well. Project-scoped is the better choice
-      # here anyway — an account-scoped token can control every project on the
-      # account, which is far more than a deploy needs.
+      # VERCEL_TOKEN must be scoped to the **account/team**, not to a single
+      # project. A project-scoped token looks like the least-privilege choice
+      # and is not usable here: `vercel pull` answers "Could not retrieve
+      # Project Settings" with one, and `vercel whoami` answers "User not
+      # found" because such a token has no user identity. Both failures read
+      # like a wrong id or a revoked token, so they cost real time to diagnose.
       #
       # The output is printed on failure rather than captured: wrapping the call
       # in a command substitution swallows whatever the CLI said about *why* it

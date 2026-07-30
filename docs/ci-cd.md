@@ -128,9 +128,9 @@ There is no second, approval-only environment — see
 | `MIGRATIONS_DATABASE_URL` | Supabase → Connect → **session pooler**, port 5432. Not the transaction pooler (6543) — it has no prepared statements and cannot run migrations |
 | `RENDER_API_KEY`          | Render → Account Settings → API Keys                                                                                                            |
 | `RENDER_SERVICE_ID`       | the `srv-…` id in the service's dashboard URL                                                                                                   |
-| `VERCEL_TOKEN`            | Vercel → Account Settings → Tokens                                                                                                              |
-| `VERCEL_ORG_ID`           | `vercel link` locally, then read `.vercel/project.json`                                                                                         |
-| `VERCEL_PROJECT_ID`       | same file                                                                                                                                       |
+| `VERCEL_TOKEN`            | Vercel → Account Settings → Tokens. **Scope must be the account/team, not a project** — see below                                               |
+| `VERCEL_ORG_ID`           | `vercel link` locally, then read `.vercel/project.json`. Starts with `team_`                                                                    |
+| `VERCEL_PROJECT_ID`       | same file. Starts with `prj_`                                                                                                                   |
 
 **Variables** (`production-deploy`) — public URLs, so not secrets:
 
@@ -142,6 +142,24 @@ There is no second, approval-only environment — see
 Both without a trailing slash and with an `https://` scheme — the `preflight`
 job rejects anything else, because a trailing slash silently breaks URL joining
 in the smoke scripts rather than failing loudly.
+
+#### The Vercel token must not be project-scoped
+
+Vercel's token dialog offers a **project** as a scope, which looks like the
+right least-privilege answer. It does not work for deploying:
+
+| Command                 | With a project-scoped token                |
+| ----------------------- | ------------------------------------------ |
+| `vercel whoami`         | `User not found` — it has no user identity |
+| `vercel pull` / `build` | `Could not retrieve Project Settings`      |
+
+Neither message points at the token's scope, so both read like a wrong id or a
+revoked credential. Pick the account/team as the scope. Verify locally before
+saving the secret — it takes seconds and the CI round trip does not:
+
+```bash
+pnpm dlx vercel@latest pull --yes --environment=production --token=<token>
+```
 
 ### 3. Branch ruleset on `main`
 
