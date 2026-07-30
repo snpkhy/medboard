@@ -6,7 +6,8 @@ import SignUpForm from '../../../widgets/SignUpForm';
 
 export const metadata: Metadata = {
   title: 'Create your account - Medboard',
-  description: 'Join Medboard as a healthcare professional or a hiring clinic. Start in under two minutes.',
+  description:
+    'Join Medboard as a healthcare professional or a hiring clinic. Start in under two minutes.',
 };
 
 export default function RegisterPage() {

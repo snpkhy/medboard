@@ -43,16 +43,16 @@ export class ApplicationsResolver {
   @Roles('DOCTOR')
   async myApplications(@CurrentUser() user: { id: string }) {
     const apps = await this.getDoctorApplicationsUseCase.execute(user.id);
-    const jobIds = [...new Set(apps.map(a => a.jobId))];
-    const jobs = await Promise.all(jobIds.map(id => this.jobRepository.findById(id)));
-    const jobsMap = new Map(jobs.filter((j): j is Job => !!j).map(j => [j.id, toJobDetail(j)]));
+    const jobIds = [...new Set(apps.map((a) => a.jobId))];
+    const jobs = await Promise.all(jobIds.map((id) => this.jobRepository.findById(id)));
+    const jobsMap = new Map(jobs.filter((j): j is Job => !!j).map((j) => [j.id, toJobDetail(j)]));
 
     const doctor = await this.prisma.user.findUnique({
       where: { id: user.id },
       include: { doctorProfile: true },
     });
 
-    return apps.map(app => ({
+    return apps.map((app) => ({
       id: app.id,
       jobId: app.jobId,
       doctorId: app.doctorId,
@@ -75,14 +75,14 @@ export class ApplicationsResolver {
     const jobDomain = await this.jobRepository.findById(jobId);
     const job = jobDomain ? toJobDetail(jobDomain) : undefined;
 
-    const doctorIds = [...new Set(apps.map(a => a.doctorId))];
+    const doctorIds = [...new Set(apps.map((a) => a.doctorId))];
     const doctors = await this.prisma.user.findMany({
       where: { id: { in: doctorIds } },
       include: { doctorProfile: true },
     });
-    const doctorsMap = new Map(doctors.map(d => [d.id, d]));
+    const doctorsMap = new Map(doctors.map((d) => [d.id, d]));
 
-    return apps.map(app => ({
+    return apps.map((app) => ({
       id: app.id,
       jobId: app.jobId,
       doctorId: app.doctorId,

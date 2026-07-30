@@ -153,7 +153,9 @@ export async function updateApplicationStatus(id: string, status: string): Promi
 }
 
 export async function fetchMyApplications(): Promise<ApplicationView[]> {
-  const data = await gqlClient.request<{ myApplications: ApplicationView[] }>(MY_APPLICATIONS_QUERY);
+  const data = await gqlClient.request<{ myApplications: ApplicationView[] }>(
+    MY_APPLICATIONS_QUERY,
+  );
   return data.myApplications;
 }
 
@@ -165,9 +167,13 @@ export async function fetchJobApplications(jobId: string): Promise<JobApplicatio
   return data.jobApplications;
 }
 
-export async function checkMyApplicationStatus(jobId: string): Promise<{ hasApplied: boolean; applicationId?: string; status?: string }> {
+export async function checkMyApplicationStatus(
+  jobId: string,
+): Promise<{ hasApplied: boolean; applicationId?: string; status?: string }> {
   try {
-    const data = await gqlClient.request<{ myApplications: { id: string; jobId: string; status: string }[] }>(MY_APPLICATION_STATUS_QUERY);
+    const data = await gqlClient.request<{
+      myApplications: { id: string; jobId: string; status: string }[];
+    }>(MY_APPLICATION_STATUS_QUERY);
     const match = data.myApplications.find((a) => a.jobId === jobId && a.status !== 'WITHDRAWN');
     return match
       ? { hasApplied: true, applicationId: match.id, status: match.status }

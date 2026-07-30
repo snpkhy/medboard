@@ -4,7 +4,10 @@ import { UserPublic } from '@medboard/shared-types';
 import { Controller, Get, Post, Req, UnauthorizedException, Headers, Inject } from '@nestjs/common';
 import type { Request } from 'express';
 
-import { USER_REPOSITORY, UserRepository } from '../../../modules/users/domain/repositories/user.repository';
+import {
+  USER_REPOSITORY,
+  UserRepository,
+} from '../../../modules/users/domain/repositories/user.repository';
 import { UserRole } from '../../../modules/users/domain/value-objects/user-role.vo';
 import { SyncUserFromSupabaseUseCase } from '../application/use-cases/sync-user-from-supabase.use-case';
 import { AuthUserCache } from '../infrastructure/cache/auth-user-cache.service';
@@ -27,10 +30,7 @@ export class AuthController {
 
   @Public()
   @Post('webhook')
-  async handleWebhook(
-    @Req() req: Request,
-    @Headers('x-supabase-signature') signature: string,
-  ) {
+  async handleWebhook(@Req() req: Request, @Headers('x-supabase-signature') signature: string) {
     const secret = process.env.SUPABASE_WEBHOOK_SECRET;
     if (!secret) throw new Error('SUPABASE_WEBHOOK_SECRET is not set');
 
@@ -46,7 +46,10 @@ export class AuthController {
     const expectedBuffer = Buffer.from(expectedSignatureHex, 'utf8');
     const actualBuffer = Buffer.from(actualSignatureHex, 'utf8');
 
-    if (expectedBuffer.length !== actualBuffer.length || !timingSafeEqual(expectedBuffer, actualBuffer)) {
+    if (
+      expectedBuffer.length !== actualBuffer.length ||
+      !timingSafeEqual(expectedBuffer, actualBuffer)
+    ) {
       throw new UnauthorizedException('Invalid webhook signature');
     }
 
@@ -55,7 +58,9 @@ export class AuthController {
     if (payload.type === 'INSERT' || payload.type === 'UPDATE') {
       const record = payload.record;
       const rawRole = record.raw_user_meta_data?.role?.toUpperCase();
-      const validRole = Object.values(UserRole).includes(rawRole) ? rawRole as UserRole : UserRole.Doctor;
+      const validRole = Object.values(UserRole).includes(rawRole)
+        ? (rawRole as UserRole)
+        : UserRole.Doctor;
 
       await this.syncUserUseCase.execute({
         id: record.id,

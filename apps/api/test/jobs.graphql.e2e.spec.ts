@@ -2,15 +2,29 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
-import { CanActivate, ExecutionContext, Global, INestApplication, Module, ValidationPipe } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Global,
+  INestApplication,
+  Module,
+  ValidationPipe,
+} from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { GraphQLModule } from '@nestjs/graphql';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 
-import { EMPLOYER_DIRECTORY_READER, EmployerDirectoryReader } from '../src/modules/jobs/application/ports/employer-directory.reader';
+import {
+  EMPLOYER_DIRECTORY_READER,
+  EmployerDirectoryReader,
+} from '../src/modules/jobs/application/ports/employer-directory.reader';
 import { Job } from '../src/modules/jobs/domain/entities/job.entity';
-import { JOB_REPOSITORY, JobRepository, JobSearchCriteria } from '../src/modules/jobs/domain/repositories/job.repository';
+import {
+  JOB_REPOSITORY,
+  JobRepository,
+  JobSearchCriteria,
+} from '../src/modules/jobs/domain/repositories/job.repository';
 import { JobStatus } from '../src/modules/jobs/domain/value-objects/job-status.vo';
 import { JobsModule } from '../src/modules/jobs/jobs.module';
 import { PrismaService } from '../src/shared/infrastructure/persistence/prisma.service';
@@ -65,9 +79,10 @@ class FakeEmployerDirectory implements EmployerDirectoryReader {
 // Injects a fixed EMPLOYER user into the request so @CurrentUser/@Roles work.
 class FakeAuthGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
-    const ctx = context.getType<string>() === 'graphql'
-      ? require('@nestjs/graphql').GqlExecutionContext.create(context).getContext().req
-      : context.switchToHttp().getRequest();
+    const ctx =
+      context.getType<string>() === 'graphql'
+        ? require('@nestjs/graphql').GqlExecutionContext.create(context).getContext().req
+        : context.switchToHttp().getRequest();
     ctx.user = { id: 'emp-1', role: 'EMPLOYER' };
     return true;
   }
@@ -133,11 +148,16 @@ describe('Jobs GraphQL flow (e2e)', () => {
     expect(draftList.body.data.jobs.items).toEqual([]);
     expect(draftList.body.data.jobs.total).toBe(0);
 
-    const publishRes = await gql(app, `mutation Pub($id: ID!) { publishJob(id: $id) }`, { id: jobId });
+    const publishRes = await gql(app, `mutation Pub($id: ID!) { publishJob(id: $id) }`, {
+      id: jobId,
+    });
     expect(publishRes.body.errors).toBeUndefined();
     expect(publishRes.body.data.publishJob).toBe(jobId);
 
-    const list = await gql(app, `query { jobs { items { id title employerName salaryMin salaryMax } total } }`);
+    const list = await gql(
+      app,
+      `query { jobs { items { id title employerName salaryMin salaryMax } total } }`,
+    );
     expect(list.body.data.jobs.items).toHaveLength(1);
     expect(list.body.data.jobs.total).toBe(1);
     expect(list.body.data.jobs.items[0]).toMatchObject({

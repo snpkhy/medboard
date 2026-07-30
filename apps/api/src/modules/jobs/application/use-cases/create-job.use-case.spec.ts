@@ -10,7 +10,7 @@ function makeRepo(): jest.Mocked<JobRepository> {
   return {
     findById: jest.fn(),
     search: jest.fn(),
-      count: jest.fn(),
+    count: jest.fn(),
     save: jest.fn().mockResolvedValue(undefined),
     delete: jest.fn(),
   };

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -80,7 +80,7 @@ export function useSignIn({
         });
       }
     },
-    [authService, clearRedirectTimer, redirectDelayMs, redirectTo, router, t]
+    [authService, clearRedirectTimer, redirectDelayMs, redirectTo, router, t],
   );
 
   return {

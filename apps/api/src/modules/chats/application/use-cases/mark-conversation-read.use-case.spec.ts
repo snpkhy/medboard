@@ -12,7 +12,10 @@ describe('MarkConversationReadUseCase', () => {
   let useCase: MarkConversationReadUseCase;
 
   const conversation = Conversation.create({
-    id: 'conv-1', applicationId: 'app-1', doctorId: 'doc-1', employerId: 'emp-1',
+    id: 'conv-1',
+    applicationId: 'app-1',
+    doctorId: 'doc-1',
+    employerId: 'emp-1',
   });
 
   beforeEach(() => {

@@ -70,7 +70,8 @@ function EditJobPageContent({ id }: { id: string }) {
         <EditContainer maxWidth="lg">
           <ClosedAlert severity="warning">
             {t('jobForm.cannotEdit', {
-              status: job.status === 'CLOSED' ? t('jobForm.closedStatus') : t('jobForm.archivedStatus'),
+              status:
+                job.status === 'CLOSED' ? t('jobForm.closedStatus') : t('jobForm.archivedStatus'),
             })}
           </ClosedAlert>
         </EditContainer>

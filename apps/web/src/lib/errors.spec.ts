@@ -2,7 +2,9 @@ import { getErrorMessage } from './errors';
 
 describe('getErrorMessage', () => {
   it('extracts the first GraphQL error message from response.errors', () => {
-    const err = { response: { errors: [{ message: 'Email already in use' }, { message: 'second' }] } };
+    const err = {
+      response: { errors: [{ message: 'Email already in use' }, { message: 'second' }] },
+    };
     expect(getErrorMessage(err)).toBe('Email already in use');
   });
 
@@ -32,15 +34,15 @@ describe('getErrorMessage', () => {
     );
     expect(getErrorMessage(new Error('Request timed out'), 'Friendly')).toBe('Friendly');
     expect(
-      getErrorMessage({ response: { errors: [{ message: 'Received status code 500' }] } }, 'Friendly'),
-    ).toBe('Friendly');
-    expect(
       getErrorMessage(
-        { response: { errors: [{ message: 'Internal server error' }] } },
+        { response: { errors: [{ message: 'Received status code 500' }] } },
         'Friendly',
       ),
     ).toBe('Friendly');
-    expect(getErrorMessage(new Error("Cannot read properties of undefined"), 'Friendly')).toBe(
+    expect(
+      getErrorMessage({ response: { errors: [{ message: 'Internal server error' }] } }, 'Friendly'),
+    ).toBe('Friendly');
+    expect(getErrorMessage(new Error('Cannot read properties of undefined'), 'Friendly')).toBe(
       'Friendly',
     );
   });

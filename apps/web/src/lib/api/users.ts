@@ -202,7 +202,7 @@ export interface UpdateDoctorProfileInput {
 export async function updateDoctorProfile(input: UpdateDoctorProfileInput): Promise<DoctorProfile> {
   const data = await gqlClient.request<{ updateDoctorProfile: DoctorProfile }>(
     UPDATE_DOCTOR_PROFILE_MUTATION,
-    { input }
+    { input },
   );
   return data.updateDoctorProfile;
 }
@@ -215,10 +215,12 @@ export interface UpdateEmployerProfileInput {
   country?: string;
 }
 
-export async function updateEmployerProfile(input: UpdateEmployerProfileInput): Promise<EmployerProfile> {
+export async function updateEmployerProfile(
+  input: UpdateEmployerProfileInput,
+): Promise<EmployerProfile> {
   const data = await gqlClient.request<{ updateEmployerProfile: EmployerProfile }>(
     UPDATE_EMPLOYER_PROFILE_MUTATION,
-    { input }
+    { input },
   );
   return data.updateEmployerProfile;
 }
@@ -271,18 +273,16 @@ export interface AddCertificateInput {
 }
 
 export async function addCertificate(input: AddCertificateInput): Promise<Certificate> {
-  const data = await gqlClient.request<{ addCertificate: Certificate }>(
-    ADD_CERTIFICATE_MUTATION,
-    { input }
-  );
+  const data = await gqlClient.request<{ addCertificate: Certificate }>(ADD_CERTIFICATE_MUTATION, {
+    input,
+  });
   return data.addCertificate;
 }
 
 export async function deleteCertificate(id: string): Promise<string> {
-  const data = await gqlClient.request<{ deleteCertificate: string }>(
-    DELETE_CERTIFICATE_MUTATION,
-    { id }
-  );
+  const data = await gqlClient.request<{ deleteCertificate: string }>(DELETE_CERTIFICATE_MUTATION, {
+    id,
+  });
   return data.deleteCertificate;
 }
 
@@ -299,7 +299,7 @@ export async function fetchDoctorPublicProfile(
 ): Promise<DoctorPublicProfile> {
   const data = await client.request<{ doctorPublicProfile: DoctorPublicProfile }>(
     DOCTOR_PUBLIC_PROFILE_QUERY,
-    { userId }
+    { userId },
   );
   return data.doctorPublicProfile;
 }

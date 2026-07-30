@@ -34,7 +34,9 @@ const renderProbe = () =>
 
 /** A session whose client-side metadata disagrees with the API's stored role. */
 const sessionWithMetadataRole = (role: string) => ({
-  data: { session: { user: { id: 'u1', email: 'a@b.c', user_metadata: { role, firstName: 'Meta' } } } },
+  data: {
+    session: { user: { id: 'u1', email: 'a@b.c', user_metadata: { role, firstName: 'Meta' } } },
+  },
 });
 
 beforeEach(() => {

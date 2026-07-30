@@ -12,18 +12,20 @@ export class SupabaseJwtVerifier {
         if (!url) throw new Error('NEXT_PUBLIC_SUPABASE_URL is not set');
         this.jwks = createRemoteJWKSet(new URL(`${url}/auth/v1/.well-known/jwks.json`));
       }
-      
+
       const { payload } = await jwtVerify(token, this.jwks, {
         issuer: `${url}/auth/v1`,
         audience: 'authenticated',
       });
-      
+
       return payload;
     } catch (error) {
       if (error instanceof Error && (error.name.includes('JWT') || error.name.includes('JOSE'))) {
         throw new UnauthorizedException('Invalid or expired token');
       }
-      throw new InternalServerErrorException(error instanceof Error ? error.message : 'Internal Server Error');
+      throw new InternalServerErrorException(
+        error instanceof Error ? error.message : 'Internal Server Error',
+      );
     }
   }
 }

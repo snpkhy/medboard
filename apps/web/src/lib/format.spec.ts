@@ -2,19 +2,43 @@ import { formatSalary, relativePosted, getJobStatusStyle, getAppStatusStyle } fr
 
 describe('formatSalary', () => {
   it('returns null when either bound is missing', () => {
-    expect(formatSalary({ salaryMin: undefined, salaryMax: 100, salaryPeriod: 'YEAR', currency: 'USD' } as never)).toBeNull();
-    expect(formatSalary({ salaryMin: 100, salaryMax: undefined, salaryPeriod: 'YEAR', currency: 'USD' } as never)).toBeNull();
+    expect(
+      formatSalary({
+        salaryMin: undefined,
+        salaryMax: 100,
+        salaryPeriod: 'YEAR',
+        currency: 'USD',
+      } as never),
+    ).toBeNull();
+    expect(
+      formatSalary({
+        salaryMin: 100,
+        salaryMax: undefined,
+        salaryPeriod: 'YEAR',
+        currency: 'USD',
+      } as never),
+    ).toBeNull();
   });
 
   it('compacts yearly salaries to k notation', () => {
-    const out = formatSalary({ salaryMin: 96000, salaryMax: 124000, salaryPeriod: 'YEAR', currency: 'USD' });
+    const out = formatSalary({
+      salaryMin: 96000,
+      salaryMax: 124000,
+      salaryPeriod: 'YEAR',
+      currency: 'USD',
+    });
     expect(out).toContain('96');
     expect(out).toContain('124');
     expect(out).toContain('k');
   });
 
   it('formats hourly salaries with a period suffix', () => {
-    const out = formatSalary({ salaryMin: 40, salaryMax: 60, salaryPeriod: 'HOUR', currency: 'USD' });
+    const out = formatSalary({
+      salaryMin: 40,
+      salaryMax: 60,
+      salaryPeriod: 'HOUR',
+      currency: 'USD',
+    });
     expect(out).toContain('/hr');
   });
 });

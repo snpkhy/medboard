@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
@@ -117,9 +117,7 @@ export default function ResetPasswordForm() {
   if (sessionState === 'missing') {
     return (
       <MissingRoot>
-        <FormAlert severity="error">
-          {t('auth.linkInvalid')}
-        </FormAlert>
+        <FormAlert severity="error">{t('auth.linkInvalid')}</FormAlert>
         <MissingText>
           {t('auth.linkInvalidHint')}{' '}
           <RequestLink component={Link} href="/forgot-password">

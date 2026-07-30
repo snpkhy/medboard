@@ -105,7 +105,9 @@ describe('useChat — initial load', () => {
   it('does not leak an authorization error', async () => {
     mockFetch.mockRejectedValueOnce(
       Object.assign(new Error('Forbidden resource'), {
-        response: { errors: [{ message: 'Forbidden resource', extensions: { code: 'FORBIDDEN' } }] },
+        response: {
+          errors: [{ message: 'Forbidden resource', extensions: { code: 'FORBIDDEN' } }],
+        },
       }),
     );
 

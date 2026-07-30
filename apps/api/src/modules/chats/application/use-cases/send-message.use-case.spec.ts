@@ -15,7 +15,10 @@ describe('SendMessageUseCase', () => {
   let useCase: SendMessageUseCase;
 
   const conversation = Conversation.create({
-    id: 'conv-1', applicationId: 'app-1', doctorId: 'doc-1', employerId: 'emp-1',
+    id: 'conv-1',
+    applicationId: 'app-1',
+    doctorId: 'doc-1',
+    employerId: 'emp-1',
   });
 
   beforeEach(() => {
@@ -54,7 +57,9 @@ describe('SendMessageUseCase', () => {
     conversations.findById.mockResolvedValue(conversation);
 
     const result = await useCase.execute({
-      conversationId: 'conv-1', senderId: 'doc-1', body: '  hello  ',
+      conversationId: 'conv-1',
+      senderId: 'doc-1',
+      body: '  hello  ',
     });
 
     expect(messages.save).toHaveBeenCalledTimes(1);

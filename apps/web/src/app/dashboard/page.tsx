@@ -26,7 +26,11 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { type JobDetail } from '@medboard/shared-types';
 
 import { useI18n } from '../../i18n/I18nProvider';
-import { type JobApplicationRow, fetchJobApplications, updateApplicationStatus } from '../../lib/api/applications';
+import {
+  type JobApplicationRow,
+  fetchJobApplications,
+  updateApplicationStatus,
+} from '../../lib/api/applications';
 import { startConversation } from '../../lib/api/chats';
 import { fetchMyJobs, publishJob, closeJob } from '../../lib/api/jobs';
 import { getErrorMessage } from '../../lib/errors';
@@ -91,9 +95,7 @@ interface StatCardProps {
 function StatCard({ icon, label, value, tint }: StatCardProps) {
   return (
     <StatCardPaper variant="outlined">
-      <StatIconBox tint={tint}>
-        {icon}
-      </StatIconBox>
+      <StatIconBox tint={tint}>{icon}</StatIconBox>
       <StatTextBox>
         <StatValue variant="h5" fontWeight={850}>
           {value}
@@ -285,7 +287,6 @@ function EmployerDashboardContent() {
             />
           ) : (
             <>
-
               <StatsGrid container spacing={2.5}>
                 <Grid item xs={12} sm={4}>
                   <StatCard
@@ -314,7 +315,6 @@ function EmployerDashboardContent() {
               </StatsGrid>
 
               <Grid container spacing={4}>
-
                 <Grid item xs={12} md={5}>
                   <ColumnTitle variant="h6" fontWeight={750}>
                     {t('dashboard.yourJobs', { count: jobs.length })}
@@ -324,7 +324,8 @@ function EmployerDashboardContent() {
                       const active = job.id === selectedJobId;
                       const stat = getJobStatusStyle(job.status);
                       const isActLoad =
-                        actionLoading === `publish-${job.id}` || actionLoading === `close-${job.id}`;
+                        actionLoading === `publish-${job.id}` ||
+                        actionLoading === `close-${job.id}`;
 
                       return (
                         <JobListCard
@@ -340,10 +341,7 @@ function EmployerDashboardContent() {
                               alignItems="flex-start"
                             >
                               <JobTitleBox>
-                                <TruncatedTitle
-                                  variant="subtitle1"
-                                  fontWeight={800}
-                                >
+                                <TruncatedTitle variant="subtitle1" fontWeight={800}>
                                   {job.title}
                                 </TruncatedTitle>
                                 <Typography variant="body2" color="text.secondary" fontWeight={600}>
@@ -358,16 +356,17 @@ function EmployerDashboardContent() {
                               />
                             </JobCardHeader>
 
-                            <JobSummaryText
-                              variant="body2"
-                              color="text.secondary"
-                            >
+                            <JobSummaryText variant="body2" color="text.secondary">
                               {job.summary || t('dashboard.noSummary')}
                             </JobSummaryText>
 
                             <JobCardDivider />
 
-                            <Stack direction="row" justifyContent="space-between" alignItems="center">
+                            <Stack
+                              direction="row"
+                              justifyContent="space-between"
+                              alignItems="center"
+                            >
                               <Typography variant="caption" color="text.secondary" fontWeight={650}>
                                 {t('dashboard.created', {
                                   date: new Date(job.createdAt).toLocaleDateString('en-US'),
@@ -460,9 +459,7 @@ function EmployerDashboardContent() {
                           <RoundedSkeleton variant="rounded" height={200} />
                         </Stack>
                       ) : appsError ? (
-                        <RoundedAlert severity="error">
-                          {appsError}
-                        </RoundedAlert>
+                        <RoundedAlert severity="error">{appsError}</RoundedAlert>
                       ) : applications.length === 0 ? (
                         <EmptyState
                           size="compact"
@@ -484,12 +481,8 @@ function EmployerDashboardContent() {
                             const appStyle = getAppStatusStyle(app.status);
 
                             return (
-                              <ApplicantCard
-                                key={app.id}
-                                variant="outlined"
-                              >
+                              <ApplicantCard key={app.id} variant="outlined">
                                 <ApplicantCardContent>
-
                                   <ApplicantTopGrid container spacing={2}>
                                     <Grid item xs={12} sm={8}>
                                       <Stack direction="row" spacing={2} alignItems="center">
@@ -511,16 +504,14 @@ function EmployerDashboardContent() {
                                             fontWeight={600}
                                           >
                                             {profile.specialization || t('common.doctor')} •{' '}
-                                            {t('dashboard.yrsExperience', { count: profile.yearsOfExp || 0 })}
+                                            {t('dashboard.yrsExperience', {
+                                              count: profile.yearsOfExp || 0,
+                                            })}
                                           </Typography>
                                         </Box>
                                       </Stack>
                                     </Grid>
-                                    <ApplicantStatusCell
-                                      item
-                                      xs={12}
-                                      sm={4}
-                                    >
+                                    <ApplicantStatusCell item xs={12} sm={4}>
                                       <BoldChip
                                         label={appStyle.label}
                                         color={appStyle.color}
@@ -555,10 +546,7 @@ function EmployerDashboardContent() {
                                       >
                                         {t('dashboard.coverLetter')}
                                       </SectionCaption>
-                                      <ItalicText
-                                        variant="body2"
-                                        color="text.primary"
-                                      >
+                                      <ItalicText variant="body2" color="text.primary">
                                         &ldquo;{app.coverLetter}&rdquo;
                                       </ItalicText>
                                     </CoverLetterBox>
@@ -594,12 +582,7 @@ function EmployerDashboardContent() {
                                     alignItems={{ xs: 'flex-start', sm: 'center' }}
                                     gap={2}
                                   >
-
-                                    <StatusStack
-                                      direction="row"
-                                      alignItems="center"
-                                      spacing={1.5}
-                                    >
+                                    <StatusStack direction="row" alignItems="center" spacing={1.5}>
                                       <Typography
                                         variant="caption"
                                         fontWeight={700}
@@ -614,16 +597,25 @@ function EmployerDashboardContent() {
                                       >
                                         <StatusSelect
                                           value={app.status}
-                                          onChange={(e) => handleUpdateStatus(app.id, e.target.value)}
+                                          onChange={(e) =>
+                                            handleUpdateStatus(app.id, e.target.value)
+                                          }
                                         >
-
                                           <MenuItem value="SUBMITTED" disabled>
                                             {t('dashboard.statusSubmitted')}
                                           </MenuItem>
-                                          <MenuItem value="REVIEWING">{t('dashboard.statusReviewing')}</MenuItem>
-                                          <MenuItem value="INTERVIEW">{t('dashboard.statusInterview')}</MenuItem>
-                                          <MenuItem value="OFFER">{t('dashboard.statusOffer')}</MenuItem>
-                                          <MenuItem value="REJECTED">{t('dashboard.statusRejected')}</MenuItem>
+                                          <MenuItem value="REVIEWING">
+                                            {t('dashboard.statusReviewing')}
+                                          </MenuItem>
+                                          <MenuItem value="INTERVIEW">
+                                            {t('dashboard.statusInterview')}
+                                          </MenuItem>
+                                          <MenuItem value="OFFER">
+                                            {t('dashboard.statusOffer')}
+                                          </MenuItem>
+                                          <MenuItem value="REJECTED">
+                                            {t('dashboard.statusRejected')}
+                                          </MenuItem>
                                           {app.status === 'WITHDRAWN' && (
                                             <MenuItem value="WITHDRAWN" disabled>
                                               {t('dashboard.statusWithdrawn')}

@@ -61,7 +61,9 @@ straight off the Git push.
 **Render** — Dashboard → the API service → Settings → Build & Deploy →
 **Auto-Deploy: Off**.
 
-**Vercel** — Project → Settings → Git → **Ignored Build Step** → _Custom_:
+**Vercel** — Project → Settings → **Build and Deployment** → scroll to the bottom
+→ **Ignored Build Step** → _Custom_. (It is not under Settings → Git, despite
+being a Git-behaviour setting.)
 
 ```sh
 [ "$VERCEL_ENV" = "production" ] && exit 0 || exit 1
@@ -185,16 +187,21 @@ means the web app was never updated at all.
 
 ## What is not gated yet
 
-Two checks run but cannot fail the build, because the repository does not
-currently pass them. Both are one commit away from being real gates:
+One check runs but cannot fail the build:
 
-| Check                                  | Why it is advisory                                                                                     | To promote                                                                                                                  |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm format:check`                    | 402 files predate Prettier being enforced                                                              | run `pnpm format`, commit the reformat on its own, then drop `continue-on-error` in `quality.yml`                           |
+| Check                                  | Why it is advisory                                                                                     | To promote                                                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm audit --prod --audit-level=high` | 20 high advisories, all transitive under `next@14` (postcss and friends) — unfixable without upgrading | merge the Next 15 Dependabot PR, re-check, then drop `continue-on-error` in `security.yml` and add the check to the ruleset |
 
-Leaving them visible-but-advisory is intentional: a gate that everyone routinely
-bypasses teaches people to ignore red, which is worse than no gate.
+Leaving it visible-but-advisory is intentional: a gate that everyone routinely
+bypasses teaches people to ignore red, which is worse than no gate. Fix the
+underlying advisories and it becomes a real gate; do not just delete it.
+
+> `pnpm format:check` used to be advisory here for a reason worth remembering:
+> the repository had **no `.prettierrc` at all**, so Prettier fell back to its
+> own defaults (double quotes, width 80) while the code was written with single
+> quotes at ~100 columns. 402 files "failed" a check that was really just
+> misconfigured. Adding the config and reformatting once turned it into a gate.
 
 Worth adding later, in rough order of value:
 

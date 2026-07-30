@@ -6,7 +6,10 @@ import { UseCase } from '../../../../shared/application/use-case.interface';
 import { JOB_REPOSITORY, JobRepository } from '../../../jobs/domain/repositories/job.repository';
 import { JobStatus } from '../../../jobs/domain/value-objects/job-status.vo';
 import { JobApplication } from '../../domain/entities/job-application.entity';
-import { JOB_APPLICATION_REPOSITORY, JobApplicationRepository } from '../../domain/repositories/job-application.repository';
+import {
+  JOB_APPLICATION_REPOSITORY,
+  JobApplicationRepository,
+} from '../../domain/repositories/job-application.repository';
 import { ApplicationStatus } from '../../domain/value-objects/application-status.vo';
 
 export interface ApplyToJobInput {

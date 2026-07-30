@@ -21,11 +21,7 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 
 import { useI18n } from '../../i18n/I18nProvider';
-import {
-  addCertificate,
-  deleteCertificate,
-  type Certificate,
-} from '../../lib/api/users';
+import { addCertificate, deleteCertificate, type Certificate } from '../../lib/api/users';
 import { getErrorMessage } from '../../lib/errors';
 
 import {
@@ -235,7 +231,12 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
         </List>
       )}
 
-      <Dialog open={dialogOpen} onClose={() => !submitting && setDialogOpen(false)} fullWidth maxWidth="sm">
+      <Dialog
+        open={dialogOpen}
+        onClose={() => !submitting && setDialogOpen(false)}
+        fullWidth
+        maxWidth="sm"
+      >
         <AddDialogTitle>{t('certificates.dialogTitle')}</AddDialogTitle>
         <DialogContent>
           {error && <ErrorAlert severity="error">{error}</ErrorAlert>}
@@ -272,7 +273,11 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
                 onChange={(e) => setExpiresAt(e.target.value)}
               />
             </Stack>
-            <UploadButton component="label" variant="outlined" startIcon={<UploadFileRoundedIcon />}>
+            <UploadButton
+              component="label"
+              variant="outlined"
+              startIcon={<UploadFileRoundedIcon />}
+            >
               {file ? file.name : t('certificates.attach')}
               <input
                 ref={fileInputRef}

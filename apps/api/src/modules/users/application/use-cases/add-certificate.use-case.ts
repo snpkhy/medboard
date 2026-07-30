@@ -6,12 +6,7 @@ import { PrismaService } from '../../../../shared/infrastructure/persistence/pri
 import { CERTIFICATE_STORAGE, CertificateStorage } from '../ports/certificate-storage';
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const ALLOWED_MIME_TYPES = new Set([
-  'application/pdf',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-]);
+const ALLOWED_MIME_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
 
 /**
  * Leading bytes each accepted type must start with. `mimeType` arrives from the

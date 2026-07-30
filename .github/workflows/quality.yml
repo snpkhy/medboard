@@ -46,12 +46,12 @@ jobs:
       - name: Generate Prisma client
         run: pnpm prisma:generate
 
-      # Advisory until the tree is reformatted in one pass (`pnpm format`).
-      # 402 files are currently non-conforming, so this cannot gate yet.
-      # Flip continue-on-error to false in the same commit that reformats.
-      - name: Format check (advisory)
+      # A real gate. It only became one after `.prettierrc` was added: without a
+      # config, Prettier applied its own defaults (double quotes, width 80) while
+      # the codebase used single quotes at ~100, so 402 files "failed" and the
+      # check had to be advisory to be survivable.
+      - name: Format check
         run: pnpm format:check
-        continue-on-error: true
 
       - name: Lint
         run: pnpm lint

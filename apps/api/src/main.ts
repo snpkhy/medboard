@@ -18,7 +18,10 @@ async function bootstrap() {
 
   // Accept a comma-separated list so a single deployment can serve the docker
   // web origin and a local dev origin at once.
-  const allowedOrigins = webOrigin.split(',').map((o) => o.trim()).filter(Boolean);
+  const allowedOrigins = webOrigin
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
 
   app.enableCors({
     origin: allowedOrigins,

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Box } from '@mui/material';
@@ -68,8 +68,7 @@ export default function ForgotPasswordForm() {
         <Box>
           <SentTitle>{t('auth.checkEmailTitle')}</SentTitle>
           <SentBody>
-            {t('auth.forgotSentPrefix')}{' '}
-            <EmailHighlight component="b">{sentTo}</EmailHighlight>
+            {t('auth.forgotSentPrefix')} <EmailHighlight component="b">{sentTo}</EmailHighlight>
             {t('auth.forgotSentSuffix')}
           </SentBody>
         </Box>

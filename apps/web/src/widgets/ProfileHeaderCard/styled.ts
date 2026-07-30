@@ -18,9 +18,7 @@ export const IdentityAvatar = styled(Avatar)(({ theme }) =>
   }),
 );
 
-export const IdentityBody = styled(Box)(({ theme }) =>
-  theme.unstable_sx({ flex: 1, minWidth: 0 }),
-);
+export const IdentityBody = styled(Box)(({ theme }) => theme.unstable_sx({ flex: 1, minWidth: 0 }));
 
 export const FullName = styled(Typography)(({ theme }) =>
   theme.unstable_sx({ letterSpacing: '-0.02em' }),
@@ -50,9 +48,7 @@ export const CompletenessBlock = styled(Box)(({ theme }) =>
   theme.unstable_sx({ mt: 3, pt: 2.5, borderTop: '1px solid', borderColor: 'divider' }),
 );
 
-export const CompletenessHeader = styled(Stack)(({ theme }) =>
-  theme.unstable_sx({ mb: 1 }),
-);
+export const CompletenessHeader = styled(Stack)(({ theme }) => theme.unstable_sx({ mb: 1 }));
 
 export const CompletenessCaption = styled(Typography)(({ theme }) =>
   theme.unstable_sx({

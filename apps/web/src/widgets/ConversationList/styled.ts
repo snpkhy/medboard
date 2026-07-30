@@ -28,9 +28,7 @@ export const EmptyRoot = styled(Box)(({ theme }) =>
   }),
 );
 
-export const EmptyTitle = styled(Typography)(({ theme }) =>
-  theme.unstable_sx({ fontWeight: 600 }),
-);
+export const EmptyTitle = styled(Typography)(({ theme }) => theme.unstable_sx({ fontWeight: 600 }));
 
 export const EmptyHint = styled(Typography)(({ theme }) =>
   theme.unstable_sx({ fontSize: '0.875rem' }),
@@ -67,9 +65,7 @@ export const CounterpartAvatar = styled(Avatar)(({ theme }) =>
   }),
 );
 
-export const RowBody = styled(Box)(({ theme }) =>
-  theme.unstable_sx({ flex: 1, minWidth: 0 }),
-);
+export const RowBody = styled(Box)(({ theme }) => theme.unstable_sx({ flex: 1, minWidth: 0 }));
 
 export const RowHeader = styled(Box)(({ theme }) =>
   theme.unstable_sx({ display: 'flex', justifyContent: 'space-between', gap: 1 }),

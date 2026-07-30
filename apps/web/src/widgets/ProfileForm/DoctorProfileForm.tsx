@@ -194,9 +194,7 @@ export function DoctorProfileForm({ user }: { user: User }) {
                 control={control}
                 render={({ field }) => (
                   <FormControl fullWidth required error={!!errors.specialization}>
-                    <InputLabel id="specialization-label">
-                      {t('profile.specialization')}
-                    </InputLabel>
+                    <InputLabel id="specialization-label">{t('profile.specialization')}</InputLabel>
                     <Select
                       {...field}
                       labelId="specialization-label"
@@ -346,7 +344,11 @@ export function DoctorProfileForm({ user }: { user: User }) {
                   render={({ field }) => (
                     <FormControl fullWidth>
                       <InputLabel id="currency-label">{t('profile.salaryCurrency')}</InputLabel>
-                      <Select {...field} labelId="currency-label" label={t('profile.salaryCurrency')}>
+                      <Select
+                        {...field}
+                        labelId="currency-label"
+                        label={t('profile.salaryCurrency')}
+                      >
                         {CURRENCIES.map((c) => (
                           <MenuItem key={c} value={c}>
                             {c}

@@ -10,11 +10,19 @@ export interface ConversationProps {
 }
 
 export class Conversation extends AggregateRoot<string> {
-  private constructor(id: string, private props: ConversationProps) {
+  private constructor(
+    id: string,
+    private props: ConversationProps,
+  ) {
     super(id);
   }
 
-  static create(args: { id: string; applicationId: string; doctorId: string; employerId: string }): Conversation {
+  static create(args: {
+    id: string;
+    applicationId: string;
+    doctorId: string;
+    employerId: string;
+  }): Conversation {
     const now = new Date();
     return new Conversation(args.id, { ...args, createdAt: now, updatedAt: now });
   }
@@ -38,9 +46,19 @@ export class Conversation extends AggregateRoot<string> {
     return userId === this.props.doctorId ? this.props.employerId : this.props.doctorId;
   }
 
-  get applicationId(): string { return this.props.applicationId; }
-  get doctorId(): string { return this.props.doctorId; }
-  get employerId(): string { return this.props.employerId; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get updatedAt(): Date { return this.props.updatedAt; }
+  get applicationId(): string {
+    return this.props.applicationId;
+  }
+  get doctorId(): string {
+    return this.props.doctorId;
+  }
+  get employerId(): string {
+    return this.props.employerId;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get updatedAt(): Date {
+    return this.props.updatedAt;
+  }
 }

@@ -16,9 +16,7 @@ export interface MarkConversationReadInput {
 }
 
 @Injectable()
-export class MarkConversationReadUseCase
-  implements UseCase<MarkConversationReadInput, boolean>
-{
+export class MarkConversationReadUseCase implements UseCase<MarkConversationReadInput, boolean> {
   constructor(
     @Inject(CONVERSATION_REPOSITORY) private readonly conversations: ConversationRepository,
     @Inject(MESSAGE_REPOSITORY) private readonly messages: MessageRepository,

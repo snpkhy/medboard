@@ -10,8 +10,13 @@ describe('GetMyJobsUseCase', () => {
   let useCase: GetMyJobsUseCase;
 
   beforeEach(() => {
-    jobs = { findById: jest.fn(), search: jest.fn(),
-      count: jest.fn(), save: jest.fn(), delete: jest.fn() };
+    jobs = {
+      findById: jest.fn(),
+      search: jest.fn(),
+      count: jest.fn(),
+      save: jest.fn(),
+      delete: jest.fn(),
+    };
     employers = { getCompanyNames: jest.fn() };
     jobs.search.mockResolvedValue([]);
     employers.getCompanyNames.mockResolvedValue(new Map());
@@ -27,9 +32,7 @@ describe('GetMyJobsUseCase', () => {
 
   it('defaults limit to 100 and offset to 0 when unset', async () => {
     await useCase.execute({ employerId: 'emp-1' });
-    expect(jobs.search).toHaveBeenCalledWith(
-      expect.objectContaining({ limit: 100, offset: 0 }),
-    );
+    expect(jobs.search).toHaveBeenCalledWith(expect.objectContaining({ limit: 100, offset: 0 }));
   });
 
   it('clamps a negative offset to 0', async () => {

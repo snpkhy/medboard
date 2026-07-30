@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
@@ -6,7 +6,10 @@ import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { useSignIn } from '../../application/auth/useSignIn';
-import { signInCredentialsSchema, type SignInCredentials } from '../../domain/auth/credentials.schema';
+import {
+  signInCredentialsSchema,
+  type SignInCredentials,
+} from '../../domain/auth/credentials.schema';
 import { useI18n } from '../../i18n/I18nProvider';
 import { AuthPasswordField } from '../../ui-kit/AuthPasswordField';
 import { AuthSubmitButton } from '../../ui-kit/AuthSubmitButton';

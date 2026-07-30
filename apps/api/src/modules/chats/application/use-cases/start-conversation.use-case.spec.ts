@@ -27,7 +27,10 @@ describe('StartConversationUseCase', () => {
 
   it('returns an existing conversation id when the user is a participant', async () => {
     const existing = Conversation.create({
-      id: 'conv-1', applicationId: 'app-1', doctorId: 'doc-1', employerId: 'emp-1',
+      id: 'conv-1',
+      applicationId: 'app-1',
+      doctorId: 'doc-1',
+      employerId: 'emp-1',
     });
     conversations.findByApplicationId.mockResolvedValue(existing);
 
@@ -40,7 +43,10 @@ describe('StartConversationUseCase', () => {
 
   it('throws Forbidden when a non-participant opens an existing conversation', async () => {
     const existing = Conversation.create({
-      id: 'conv-1', applicationId: 'app-1', doctorId: 'doc-1', employerId: 'emp-1',
+      id: 'conv-1',
+      applicationId: 'app-1',
+      doctorId: 'doc-1',
+      employerId: 'emp-1',
     });
     conversations.findByApplicationId.mockResolvedValue(existing);
 
@@ -58,7 +64,10 @@ describe('StartConversationUseCase', () => {
 
   it('throws Forbidden when the user is not a participant of the application', async () => {
     conversations.findByApplicationId.mockResolvedValue(null);
-    context.getApplicationParticipants.mockResolvedValue({ doctorId: 'doc-1', employerId: 'emp-1' });
+    context.getApplicationParticipants.mockResolvedValue({
+      doctorId: 'doc-1',
+      employerId: 'emp-1',
+    });
 
     await expect(
       useCase.execute({ applicationId: 'app-1', userId: 'stranger' }),
@@ -68,7 +77,10 @@ describe('StartConversationUseCase', () => {
 
   it('creates and saves a new conversation when absent', async () => {
     conversations.findByApplicationId.mockResolvedValue(null);
-    context.getApplicationParticipants.mockResolvedValue({ doctorId: 'doc-1', employerId: 'emp-1' });
+    context.getApplicationParticipants.mockResolvedValue({
+      doctorId: 'doc-1',
+      employerId: 'emp-1',
+    });
 
     const id = await useCase.execute({ applicationId: 'app-1', userId: 'emp-1' });
 

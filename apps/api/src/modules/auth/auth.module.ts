@@ -11,7 +11,6 @@ import { AuthController } from './presentation/auth.controller';
 import { RolesGuard } from './presentation/guards/roles.guard';
 import { SupabaseAuthGuard } from './presentation/guards/supabase-auth.guard';
 
-
 @Module({
   imports: [UsersModule],
   controllers: [AuthController],

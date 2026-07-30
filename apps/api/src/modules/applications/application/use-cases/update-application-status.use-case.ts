@@ -3,7 +3,10 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from '@nes
 import { UseCase } from '../../../../shared/application/use-case.interface';
 import { assertJobOwner } from '../../../jobs/application/guards/assert-job-owner';
 import { JOB_REPOSITORY, JobRepository } from '../../../jobs/domain/repositories/job.repository';
-import { JOB_APPLICATION_REPOSITORY, JobApplicationRepository } from '../../domain/repositories/job-application.repository';
+import {
+  JOB_APPLICATION_REPOSITORY,
+  JobApplicationRepository,
+} from '../../domain/repositories/job-application.repository';
 import { ApplicationStatus } from '../../domain/value-objects/application-status.vo';
 
 export interface UpdateApplicationStatusInput {

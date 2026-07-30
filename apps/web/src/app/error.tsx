@@ -1,6 +1,13 @@
 'use client';
 
-import { CenteredActions, CenteredPage, ErrorIcon, ErrorTitle, PageLead, WideButton } from './styled';
+import {
+  CenteredActions,
+  CenteredPage,
+  ErrorIcon,
+  ErrorTitle,
+  PageLead,
+  WideButton,
+} from './styled';
 
 export default function GlobalError({
   reset,
@@ -15,8 +22,8 @@ export default function GlobalError({
         Something went wrong
       </ErrorTitle>
       <PageLead variant="body1" color="text.secondary">
-        An unexpected error occurred while loading this page. It&apos;s not you — please try
-        again, and if the problem persists, come back a bit later.
+        An unexpected error occurred while loading this page. It&apos;s not you — please try again,
+        and if the problem persists, come back a bit later.
       </PageLead>
       <CenteredActions>
         <WideButton onClick={reset} variant="contained">

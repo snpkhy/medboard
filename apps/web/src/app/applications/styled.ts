@@ -1,6 +1,20 @@
 'use client';
 
-import { Alert, Box, Button, Card, CardContent, Chip, Container, DialogActions, DialogTitle, Divider, Skeleton, Stack, Typography } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  Container,
+  DialogActions,
+  DialogTitle,
+  Divider,
+  Skeleton,
+  Stack,
+  Typography,
+} from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 export const PageContainer = styled(Container)(({ theme }) => theme.unstable_sx({ py: 5 }));
@@ -27,9 +41,7 @@ export const ApplicationCardContent = styled(CardContent)(({ theme }) =>
 
 export const CardHeaderRow = styled(Stack)(({ theme }) => theme.unstable_sx({ mb: 2 }));
 
-export const TitleBlock = styled(Box)(({ theme }) =>
-  theme.unstable_sx({ minWidth: 0, flex: 1 }),
-);
+export const TitleBlock = styled(Box)(({ theme }) => theme.unstable_sx({ minWidth: 0, flex: 1 }));
 
 export const JobTitleLink = styled(Typography)(({ theme }) =>
   theme.unstable_sx({
@@ -58,9 +70,7 @@ export const MetaChip = styled(Chip)(({ theme }) =>
 
 export const CardDivider = styled(Divider)(({ theme }) => theme.unstable_sx({ my: 2 }));
 
-export const PillButton = styled(Button)(({ theme }) =>
-  theme.unstable_sx({ borderRadius: 999 }),
-);
+export const PillButton = styled(Button)(({ theme }) => theme.unstable_sx({ borderRadius: 999 }));
 
 export const WithdrawDialogTitle = styled(DialogTitle)(({ theme }) =>
   theme.unstable_sx({ fontWeight: 800 }),

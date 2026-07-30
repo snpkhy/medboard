@@ -30,7 +30,10 @@ export interface JobProps {
 }
 
 export class Job extends AggregateRoot<string> {
-  private constructor(id: string, private props: JobProps) {
+  private constructor(
+    id: string,
+    private props: JobProps,
+  ) {
     super(id);
   }
 
@@ -128,24 +131,64 @@ export class Job extends AggregateRoot<string> {
     this.props.updatedAt = new Date();
   }
 
-  get employerId(): string { return this.props.employerId; }
-  get title(): string { return this.props.title; }
-  get description(): string { return this.props.description; }
-  get summary(): string | undefined { return this.props.summary; }
-  get specialization(): string { return this.props.specialization; }
-  get employmentType(): EmploymentType { return this.props.employmentType; }
-  get shift(): Shift | undefined { return this.props.shift; }
-  get experience(): string | undefined { return this.props.experience; }
-  get salary(): SalaryRange | undefined { return this.props.salary; }
-  get salaryPeriod(): SalaryPeriod { return this.props.salaryPeriod; }
-  get requirements(): string[] { return this.props.requirements; }
-  get benefits(): string[] { return this.props.benefits; }
-  get city(): string | undefined { return this.props.city; }
-  get country(): string | undefined { return this.props.country; }
-  get remote(): boolean { return this.props.remote; }
-  get urgent(): boolean { return this.props.urgent; }
-  get status(): JobStatus { return this.props.status; }
-  get publishedAt(): Date | undefined { return this.props.publishedAt; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get updatedAt(): Date { return this.props.updatedAt; }
+  get employerId(): string {
+    return this.props.employerId;
+  }
+  get title(): string {
+    return this.props.title;
+  }
+  get description(): string {
+    return this.props.description;
+  }
+  get summary(): string | undefined {
+    return this.props.summary;
+  }
+  get specialization(): string {
+    return this.props.specialization;
+  }
+  get employmentType(): EmploymentType {
+    return this.props.employmentType;
+  }
+  get shift(): Shift | undefined {
+    return this.props.shift;
+  }
+  get experience(): string | undefined {
+    return this.props.experience;
+  }
+  get salary(): SalaryRange | undefined {
+    return this.props.salary;
+  }
+  get salaryPeriod(): SalaryPeriod {
+    return this.props.salaryPeriod;
+  }
+  get requirements(): string[] {
+    return this.props.requirements;
+  }
+  get benefits(): string[] {
+    return this.props.benefits;
+  }
+  get city(): string | undefined {
+    return this.props.city;
+  }
+  get country(): string | undefined {
+    return this.props.country;
+  }
+  get remote(): boolean {
+    return this.props.remote;
+  }
+  get urgent(): boolean {
+    return this.props.urgent;
+  }
+  get status(): JobStatus {
+    return this.props.status;
+  }
+  get publishedAt(): Date | undefined {
+    return this.props.publishedAt;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get updatedAt(): Date {
+    return this.props.updatedAt;
+  }
 }

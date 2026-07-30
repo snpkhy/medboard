@@ -30,16 +30,21 @@ export const EmptyBox = styled(Box)(({ theme }) =>
 export const CertListItem = styled(ListItem)(({ theme }) =>
   // pl:0 keeps the row flush-left; pr reserves room for the absolute delete
   // button so long titles never run under it.
-  theme.unstable_sx({ pl: 0, pr: 6, py: 1.25, borderBottom: '1px solid', borderColor: 'divider', '&:last-child': { borderBottom: 'none' } }),
+  theme.unstable_sx({
+    pl: 0,
+    pr: 6,
+    py: 1.25,
+    borderBottom: '1px solid',
+    borderColor: 'divider',
+    '&:last-child': { borderBottom: 'none' },
+  }),
 );
 
 export const CertListItemIcon = styled(ListItemIcon)(({ theme }) =>
   theme.unstable_sx({ minWidth: 40 }),
 );
 
-export const VerifiedChip = styled(Chip)(({ theme }) =>
-  theme.unstable_sx({ fontWeight: 700 }),
-);
+export const VerifiedChip = styled(Chip)(({ theme }) => theme.unstable_sx({ fontWeight: 700 }));
 
 export const AddDialogTitle = styled(DialogTitle)(({ theme }) =>
   theme.unstable_sx({ fontWeight: 800 }),

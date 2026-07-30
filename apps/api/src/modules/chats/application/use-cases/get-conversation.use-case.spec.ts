@@ -15,13 +15,20 @@ describe('GetConversationUseCase', () => {
   let useCase: GetConversationUseCase;
 
   const conversation = Conversation.create({
-    id: 'conv-1', applicationId: 'app-1', doctorId: 'doc-1', employerId: 'emp-1',
+    id: 'conv-1',
+    applicationId: 'app-1',
+    doctorId: 'doc-1',
+    employerId: 'emp-1',
   });
 
   const ctx = {
-    conversationId: 'conv-1', jobId: 'job-1', jobTitle: 'Nurse',
-    doctorId: 'doc-1', doctorName: 'Dr Doc',
-    employerId: 'emp-1', employerName: 'Acme',
+    conversationId: 'conv-1',
+    jobId: 'job-1',
+    jobTitle: 'Nurse',
+    doctorId: 'doc-1',
+    doctorName: 'Dr Doc',
+    employerId: 'emp-1',
+    employerName: 'Acme',
   };
 
   beforeEach(() => {
@@ -46,9 +53,9 @@ describe('GetConversationUseCase', () => {
 
   it('throws NotFound when the conversation is missing', async () => {
     conversations.findById.mockResolvedValue(null);
-    await expect(
-      useCase.execute({ conversationId: 'x', userId: 'doc-1' }),
-    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(useCase.execute({ conversationId: 'x', userId: 'doc-1' })).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   it('throws Forbidden for a non-participant', async () => {
@@ -60,7 +67,12 @@ describe('GetConversationUseCase', () => {
 
   it('returns the counterpart from the doctor perspective', async () => {
     conversations.findById.mockResolvedValue(conversation);
-    const msg = Message.create({ id: 'm1', conversationId: 'conv-1', senderId: 'doc-1', body: 'hi' });
+    const msg = Message.create({
+      id: 'm1',
+      conversationId: 'conv-1',
+      senderId: 'doc-1',
+      body: 'hi',
+    });
     messages.findByConversation.mockResolvedValue([msg]);
 
     const result = await useCase.execute({ conversationId: 'conv-1', userId: 'doc-1' });

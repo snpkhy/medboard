@@ -40,9 +40,7 @@ export const RememberCheckbox = styled(Checkbox)(({ theme }) =>
   }),
 );
 
-export const RememberLabel = styled(FormControlLabel)(({ theme }) =>
-  theme.unstable_sx({ mr: 0 }),
-);
+export const RememberLabel = styled(FormControlLabel)(({ theme }) => theme.unstable_sx({ mr: 0 }));
 
 export const RememberText = styled(Typography)(({ theme }) =>
   theme.unstable_sx({

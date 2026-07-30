@@ -6,7 +6,8 @@ import SignInForm from '../../../widgets/SignInForm';
 
 export const metadata: Metadata = {
   title: 'Sign In - Medboard',
-  description: 'Sign in to Medboard to manage your medical jobs, applications, and professional profile matches.',
+  description:
+    'Sign in to Medboard to manage your medical jobs, applications, and professional profile matches.',
 };
 
 export default function LoginPage() {

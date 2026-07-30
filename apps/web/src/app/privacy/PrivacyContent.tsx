@@ -5,14 +5,7 @@ import React from 'react';
 import type { Locale } from '../../i18n/config';
 import { useI18n } from '../../i18n/I18nProvider';
 
-import {
-  BodyText,
-  CrossLink,
-  IntroText,
-  PageTitle,
-  SectionTitle,
-  UpdatedAt,
-} from './styled';
+import { BodyText, CrossLink, IntroText, PageTitle, SectionTitle, UpdatedAt } from './styled';
 
 type Para = string | { b: string; rest: string };
 interface Section {
@@ -39,18 +32,15 @@ const CONTENT: Record<Locale, Doc> = {
         paras: [
           {
             b: 'Account information.',
-            rest:
-              ' When you register we collect your name, email address, password, and your role (healthcare professional or employer). Professionals may add a specialty, credentials, and availability; employers may add an organization name and job posting details.',
+            rest: ' When you register we collect your name, email address, password, and your role (healthcare professional or employer). Professionals may add a specialty, credentials, and availability; employers may add an organization name and job posting details.',
           },
           {
             b: 'Profile and application data.',
-            rest:
-              ' Information you choose to include in your profile, job posts, applications, and messages exchanged with other users on the platform.',
+            rest: ' Information you choose to include in your profile, job posts, applications, and messages exchanged with other users on the platform.',
           },
           {
             b: 'Usage data.',
-            rest:
-              ' Basic technical information such as browser type, pages visited, and approximate location derived from your IP address, used to keep the service secure and improve it.',
+            rest: ' Basic technical information such as browser type, pages visited, and approximate location derived from your IP address, used to keep the service secure and improve it.',
           },
         ],
       },
@@ -94,7 +84,8 @@ const CONTENT: Record<Locale, Doc> = {
         heading: '8. Contact',
         paras: [],
         cross: {
-          before: 'Questions about this policy or your data? Contact us at privacy@medboard.example. See also our ',
+          before:
+            'Questions about this policy or your data? Contact us at privacy@medboard.example. See also our ',
           label: 'Terms of Service',
           href: '/terms',
           after: '.',
@@ -113,18 +104,15 @@ const CONTENT: Record<Locale, Doc> = {
         paras: [
           {
             b: 'Дані акаунта.',
-            rest:
-              ' Під час реєстрації ми збираємо ваше ім’я, електронну пошту, пароль і роль (медичний працівник або роботодавець). Фахівці можуть додати спеціальність, документи та доступність; роботодавці — назву організації та деталі вакансій.',
+            rest: ' Під час реєстрації ми збираємо ваше ім’я, електронну пошту, пароль і роль (медичний працівник або роботодавець). Фахівці можуть додати спеціальність, документи та доступність; роботодавці — назву організації та деталі вакансій.',
           },
           {
             b: 'Дані профілю та заявок.',
-            rest:
-              ' Інформація, яку ви додаєте до профілю, вакансій, заявок і повідомлень з іншими користувачами платформи.',
+            rest: ' Інформація, яку ви додаєте до профілю, вакансій, заявок і повідомлень з іншими користувачами платформи.',
           },
           {
             b: 'Дані використання.',
-            rest:
-              ' Базова технічна інформація — тип браузера, переглянуті сторінки та приблизне місцезнаходження за IP-адресою — для безпеки й покращення сервісу.',
+            rest: ' Базова технічна інформація — тип браузера, переглянуті сторінки та приблизне місцезнаходження за IP-адресою — для безпеки й покращення сервісу.',
           },
         ],
       },
@@ -168,7 +156,8 @@ const CONTENT: Record<Locale, Doc> = {
         heading: '8. Контакти',
         paras: [],
         cross: {
-          before: 'Питання щодо політики чи ваших даних? Напишіть нам на privacy@medboard.example. Дивіться також наші ',
+          before:
+            'Питання щодо політики чи ваших даних? Напишіть нам на privacy@medboard.example. Дивіться також наші ',
           label: 'Умови користування',
           href: '/terms',
           after: '.',

@@ -35,8 +35,7 @@ export function MessageList({
   const handleScroll = () => {
     const el = containerRef.current;
     if (!el) return;
-    nearBottomRef.current =
-      el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
+    nearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
     if (el.scrollTop < LOAD_OLDER_TRIGGER_PX && hasMore && !loadingOlder && onLoadOlder) {
       prependHeightRef.current = el.scrollHeight;
       onLoadOlder();

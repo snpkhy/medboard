@@ -3,9 +3,7 @@
 import { Chip, Stack, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
-export const ChipsRow = styled(Stack)(({ theme }) =>
-  theme.unstable_sx({ mb: 2.5, rowGap: 1 }),
-);
+export const ChipsRow = styled(Stack)(({ theme }) => theme.unstable_sx({ mb: 2.5, rowGap: 1 }));
 
 export const RowLabel = styled(Typography)(({ theme }) =>
   theme.unstable_sx({

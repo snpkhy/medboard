@@ -51,9 +51,7 @@ export const CoverLetterDialogContent = styled(DialogContent)(({ theme }) =>
   theme.unstable_sx({ pt: 1 }),
 );
 
-export const DialogHint = styled(Typography)(({ theme }) =>
-  theme.unstable_sx({ mb: 2.5 }),
-);
+export const DialogHint = styled(Typography)(({ theme }) => theme.unstable_sx({ mb: 2.5 }));
 
 export const CoverLetterField = styled(TextField)(({ theme }) =>
   theme.unstable_sx({
@@ -67,10 +65,6 @@ export const CoverLetterDialogActions = styled(DialogActions)(({ theme }) =>
   theme.unstable_sx({ px: 3, pb: 3, pt: 1, gap: 1.5 }),
 );
 
-export const CancelButton = styled(Button)(({ theme }) =>
-  theme.unstable_sx({ px: 3 }),
-);
+export const CancelButton = styled(Button)(({ theme }) => theme.unstable_sx({ px: 3 }));
 
-export const SubmitButton = styled(Button)(({ theme }) =>
-  theme.unstable_sx({ px: 4 }),
-);
+export const SubmitButton = styled(Button)(({ theme }) => theme.unstable_sx({ px: 4 }));

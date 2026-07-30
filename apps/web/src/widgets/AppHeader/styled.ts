@@ -21,8 +21,7 @@ import Link from 'next/link';
 export const HeaderBar = styled(AppBar)(({ theme }) =>
   theme.unstable_sx({
     height: 70,
-    background:
-      theme.palette.mode === 'dark' ? 'rgba(22,30,46,0.85)' : 'rgba(255,255,255,0.85)',
+    background: theme.palette.mode === 'dark' ? 'rgba(22,30,46,0.85)' : 'rgba(255,255,255,0.85)',
     backdropFilter: 'saturate(1.4) blur(12px)',
     borderBottom: '1px solid',
     borderColor: 'divider',

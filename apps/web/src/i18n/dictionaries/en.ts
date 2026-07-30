@@ -396,7 +396,8 @@ export const en = {
   },
   certificates: {
     deleteConfirmTitle: 'Delete certificate?',
-    deleteConfirmBody: 'This permanently removes the certificate and its file. This action cannot be undone.',
+    deleteConfirmBody:
+      'This permanently removes the certificate and its file. This action cannot be undone.',
     title: 'Certificates & licenses',
     subtitle: 'Certificates are visible to employers reviewing your applications.',
     add: 'Add certificate',
@@ -424,8 +425,7 @@ export const en = {
   applications: {
     title: 'My applications',
     intro: "Here you can track the status of every application you've submitted.",
-    loadFailed:
-      'Failed to load your applications. Please check your connection and try again.',
+    loadFailed: 'Failed to load your applications. Please check your connection and try again.',
     withdrawn: 'Application withdrawn.',
     withdrawFailed: 'Failed to withdraw the application.',
     openChatFailed: 'Failed to open the conversation.',

@@ -58,9 +58,7 @@ export class PrismaChatContextReader implements ChatContextReader {
     });
   }
 
-  async getApplicationParticipants(
-    applicationId: string,
-  ): Promise<ApplicationParticipants | null> {
+  async getApplicationParticipants(applicationId: string): Promise<ApplicationParticipants | null> {
     if (!UUID_RE.test(applicationId)) return null;
     const row = await this.prisma.jobApplication.findUnique({
       where: { id: applicationId },

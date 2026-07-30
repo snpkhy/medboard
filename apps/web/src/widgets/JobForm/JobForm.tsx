@@ -51,11 +51,17 @@ export function JobForm({ mode, initial }: JobFormProps) {
   const [specialization, setSpecialization] = useState(initial?.specialization ?? '');
   const [summary, setSummary] = useState(initial?.summary ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
-  const [employmentType, setEmploymentType] = useState<string>(initial?.employmentType ?? 'FULL_TIME');
+  const [employmentType, setEmploymentType] = useState<string>(
+    initial?.employmentType ?? 'FULL_TIME',
+  );
   const [shift, setShift] = useState<string>(initial?.shift ?? '');
   const [experience, setExperience] = useState(initial?.experience ?? '');
-  const [salaryMin, setSalaryMin] = useState(initial?.salaryMin != null ? String(initial.salaryMin) : '');
-  const [salaryMax, setSalaryMax] = useState(initial?.salaryMax != null ? String(initial.salaryMax) : '');
+  const [salaryMin, setSalaryMin] = useState(
+    initial?.salaryMin != null ? String(initial.salaryMin) : '',
+  );
+  const [salaryMax, setSalaryMax] = useState(
+    initial?.salaryMax != null ? String(initial.salaryMax) : '',
+  );
   const [salaryPeriod, setSalaryPeriod] = useState<string>(initial?.salaryPeriod ?? 'YEAR');
   const [currency, setCurrency] = useState(initial?.currency ?? 'USD');
   const [city, setCity] = useState(initial?.city ?? '');

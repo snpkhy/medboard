@@ -86,7 +86,8 @@ const CONTENT: Record<Locale, Doc> = {
         heading: '10. Contact',
         paras: [],
         cross: {
-          before: 'Questions about these Terms? Contact us at legal@medboard.example. See also our ',
+          before:
+            'Questions about these Terms? Contact us at legal@medboard.example. See also our ',
           label: 'Privacy Policy',
           href: '/privacy',
           after: '.',
@@ -159,7 +160,8 @@ const CONTENT: Record<Locale, Doc> = {
         heading: '10. Контакти',
         paras: [],
         cross: {
-          before: 'Питання щодо цих Умов? Напишіть нам на legal@medboard.example. Дивіться також нашу ',
+          before:
+            'Питання щодо цих Умов? Напишіть нам на legal@medboard.example. Дивіться також нашу ',
           label: 'Політику конфіденційності',
           href: '/privacy',
           after: '.',

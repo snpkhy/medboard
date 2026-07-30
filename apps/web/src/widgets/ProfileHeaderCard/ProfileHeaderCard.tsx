@@ -112,7 +112,8 @@ export function ProfileHeaderCard({ user }: { user: User }) {
         />
         {filled < total && (
           <ItemsLeftHint variant="caption" color="text.secondary">
-            {total - filled} {total - filled === 1 ? 'item' : 'items'} left to complete your profile.
+            {total - filled} {total - filled === 1 ? 'item' : 'items'} left to complete your
+            profile.
           </ItemsLeftHint>
         )}
       </CompletenessBlock>

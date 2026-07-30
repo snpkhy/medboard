@@ -1,6 +1,18 @@
 'use client';
 
-import { Avatar, Box, Button, Chip, Container, Link as MuiLink, ListItem, ListItemIcon, Paper, Stack, Typography } from '@mui/material';
+import {
+  Avatar,
+  Box,
+  Button,
+  Chip,
+  Container,
+  Link as MuiLink,
+  ListItem,
+  ListItemIcon,
+  Paper,
+  Stack,
+  Typography,
+} from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 export const PageContainer = styled(Container)(({ theme }) => theme.unstable_sx({ py: 5 }));

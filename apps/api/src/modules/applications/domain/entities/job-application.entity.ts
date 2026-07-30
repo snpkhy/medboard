@@ -12,7 +12,10 @@ export interface JobApplicationProps {
 }
 
 export class JobApplication extends AggregateRoot<string> {
-  private constructor(id: string, private props: JobApplicationProps) {
+  private constructor(
+    id: string,
+    private props: JobApplicationProps,
+  ) {
     super(id);
   }
 

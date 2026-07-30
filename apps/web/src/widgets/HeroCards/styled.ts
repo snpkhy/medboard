@@ -52,9 +52,7 @@ export const JobAvatar = styled(Box)(({ theme }) =>
   }),
 );
 
-export const CardBody = styled(Box)(({ theme }) =>
-  theme.unstable_sx({ flexGrow: 1, minWidth: 0 }),
-);
+export const CardBody = styled(Box)(({ theme }) => theme.unstable_sx({ flexGrow: 1, minWidth: 0 }));
 
 export const CardTitle = styled(Typography)(({ theme }) =>
   theme.unstable_sx({

@@ -7,5 +7,9 @@ import { IncompleteProfileAlert } from './styled';
 export function IncompleteProfileNotice() {
   const { t } = useI18n();
 
-  return <IncompleteProfileAlert severity="warning">{t('profile.completePrompt')}</IncompleteProfileAlert>;
+  return (
+    <IncompleteProfileAlert severity="warning">
+      {t('profile.completePrompt')}
+    </IncompleteProfileAlert>
+  );
 }
