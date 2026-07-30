@@ -12,10 +12,7 @@ import {
   MESSAGE_REPOSITORY,
   MessageRepository,
 } from '../../domain/repositories/message.repository';
-import {
-  CHAT_EVENTS_PUBLISHER,
-  ChatEventsPublisher,
-} from '../ports/chat-events.publisher';
+import { CHAT_EVENTS_PUBLISHER, ChatEventsPublisher } from '../ports/chat-events.publisher';
 import { MessageReadModel } from '../read-models/conversation.read-model';
 import { toMessageReadModel } from '../read-models/message.read-model.mapper';
 

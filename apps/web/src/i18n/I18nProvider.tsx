@@ -36,9 +36,7 @@ function resolve(dict: unknown, path: string): string | undefined {
 
 function interpolate(template: string, vars?: Vars): string {
   if (!vars) return template;
-  return template.replace(/\{(\w+)\}/g, (_, k: string) =>
-    k in vars ? String(vars[k]) : `{${k}}`,
-  );
+  return template.replace(/\{(\w+)\}/g, (_, k: string) => (k in vars ? String(vars[k]) : `{${k}}`));
 }
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {

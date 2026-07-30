@@ -22,7 +22,13 @@ export function AuthSubmitButton({ label, busyLabel, isSubmitting }: AuthSubmitB
       ) : (
         <>
           <span>{label}</span>
-          <svg width="14" height="10" viewBox="0 0 14 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg
+            width="14"
+            height="10"
+            viewBox="0 0 14 10"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
             <path
               d="M9 1L13 5M13 5L9 9M13 5H1"
               stroke="currentColor"

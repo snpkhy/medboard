@@ -155,7 +155,9 @@ function SpecialtyFilter() {
   // While searching, every match is shown — the result set is already narrow.
   const collapsed = !query && !showAll && matches.length > SPECIALTY_PREVIEW_COUNT;
   const visible = collapsed
-    ? matches.filter((option, index) => index < SPECIALTY_PREVIEW_COUNT || selected.includes(option))
+    ? matches.filter(
+        (option, index) => index < SPECIALTY_PREVIEW_COUNT || selected.includes(option),
+      )
     : matches;
 
   return (

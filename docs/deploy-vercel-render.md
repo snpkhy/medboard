@@ -2,6 +2,11 @@
 
 Web on Vercel, API on Render, Postgres/auth/storage on Supabase.
 
+> This document covers **bringing the platforms up for the first time**. Once
+> they exist, releases are driven by `.github/workflows/deploy.yml` and neither
+> platform deploys on its own any more — see [`ci-cd.md`](ci-cd.md) for the
+> pipeline, the required GitHub secrets, and the branch ruleset.
+
 ## Order to bring things up
 
 The two services reference each other — the API needs `WEB_ORIGIN` (the Vercel URL)
@@ -78,24 +83,31 @@ what stops Apollo attaching stack traces to error responses), but pnpm reads the
 same variable at install time and skips devDependencies — which is where `prisma`
 and `nx` live. Without the flag the build dies on `prisma: not found`.
 
-### Migrations are not part of the deploy
+### Turn Auto-Deploy off
+
+Settings → Build & Deploy → **Auto-Deploy: Off**. Releases are triggered by
+`deploy.yml` after the test gates pass; leaving Render watching the branch means
+every merge ships regardless of CI. (Changing an environment variable still
+triggers a redeploy — that is separate from Auto-Deploy and is what closes the
+loop in step 5 above.)
+
+### Migrations
 
 Render's *pre-deploy command* — the usual place for `prisma migrate deploy` — is
-**paid-plan only**, so on free there is nothing running migrations for you. The API
-does not create its own schema, so deploying against an un-migrated database makes
-every query fail.
+**paid-plan only**, so nothing on Render runs migrations. The API does not create
+its own schema, so deploying against an un-migrated database makes every query
+fail.
 
-Apply them yourself before the first API deploy:
+For the **first** deploy, apply them from your machine:
 
 ```bash
-DATABASE_URL='<supabase direct connection string>' pnpm prisma:migrate:deploy
+DATABASE_URL='<supabase session pooler string, port 5432>' pnpm prisma:migrate:deploy
 ```
 
-Use the **direct** connection string, not the pooler — migrations need a session
-connection. For subsequent schema changes, either repeat this or add a GitHub
-Actions job on pushes to `main`. Folding it into Render's *build* command also
-works, but a build that fails after the migration step leaves the database ahead
-of the deployed code.
+After that the `migrate` job in `deploy.yml` does it on every release, before the
+API deploy. That ordering means the new schema is briefly live in front of the
+old code, so migrations must be expand/contract — the rule is spelled out in
+[`ci-cd.md`](ci-cd.md#migrations-are-now-automated--and-that-has-a-rule-attached).
 
 Add a free **Key Value** instance for Redis. No persistence is fine here: the auth
 cache has a 60 s TTL and chat pub/sub keeps no state.
@@ -130,6 +142,20 @@ prefixed `NEXT_PUBLIC_` is inlined into the client bundle.
 
 `NEXT_PUBLIC_*` values are baked in at build time, so changing one requires a
 redeploy, not just a restart.
+
+### Block production builds from Git
+
+Settings → **Build and Deployment** → bottom of the page → **Ignored Build Step**
+→ *Custom*:
+
+```sh
+[ "$VERCEL_ENV" = "production" ] && exit 0 || exit 1
+```
+
+Exit `0` means "skip the build", so production deploys from a Git push stop
+happening and `deploy.yml` becomes the only way to ship. **Preview deployments
+on pull requests are unaffected** — they are what PR review runs against. CLI
+deploys ignore this setting, which is how the workflow still gets through.
 
 ## 4. Keep the API warm
 

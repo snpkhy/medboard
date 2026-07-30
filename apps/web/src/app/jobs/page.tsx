@@ -1,4 +1,9 @@
-import { type EmploymentType, type JobFilter, type JobSortOrder, type Shift } from '@medboard/shared-types';
+import {
+  type EmploymentType,
+  type JobFilter,
+  type JobSortOrder,
+  type Shift,
+} from '@medboard/shared-types';
 
 import { fetchJobs } from '../../lib/api/jobs';
 import { AppHeader } from '../../widgets/AppHeader';

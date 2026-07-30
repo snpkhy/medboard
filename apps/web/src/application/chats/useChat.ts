@@ -119,9 +119,7 @@ export function useChat(conversationId: string): UseChatResult {
       // flight — discard the page so it isn't spliced into the wrong thread.
       if (activeConversationRef.current !== conversationId) return;
       setHasMore(detail.messages.length >= PAGE_SIZE);
-      const olderFirst = [...detail.messages]
-        .reverse()
-        .filter((m) => !seenIds.current.has(m.id));
+      const olderFirst = [...detail.messages].reverse().filter((m) => !seenIds.current.has(m.id));
       olderFirst.forEach((m) => seenIds.current.add(m.id));
       if (olderFirst.length > 0) {
         setMessages((prev) => [...olderFirst, ...prev]);
@@ -165,5 +163,15 @@ export function useChat(conversationId: string): UseChatResult {
     [conversationId, conversation],
   );
 
-  return { conversation, messages, loading, error, sending, send, hasMore, loadingOlder, loadOlder };
+  return {
+    conversation,
+    messages,
+    loading,
+    error,
+    sending,
+    send,
+    hasMore,
+    loadingOlder,
+    loadOlder,
+  };
 }

@@ -10,7 +10,11 @@ import {
   EMPLOYER_DIRECTORY_READER,
   EmployerDirectoryReader,
 } from '../ports/employer-directory.reader';
-import { JobSummaryReadModel, toJobSummary, withEmployerNames } from '../read-models/job.read-model';
+import {
+  JobSummaryReadModel,
+  toJobSummary,
+  withEmployerNames,
+} from '../read-models/job.read-model';
 
 export interface JobSearchResult {
   items: JobSummaryReadModel[];

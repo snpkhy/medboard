@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Box } from '@mui/material';
@@ -7,7 +7,10 @@ import React, { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { useSignUp } from '../../application/auth/useSignUp';
-import { signUpCredentialsSchema, type SignUpCredentials } from '../../domain/auth/credentials.schema';
+import {
+  signUpCredentialsSchema,
+  type SignUpCredentials,
+} from '../../domain/auth/credentials.schema';
 import { useI18n } from '../../i18n/I18nProvider';
 import { AuthPasswordField } from '../../ui-kit/AuthPasswordField';
 import { AuthSubmitButton } from '../../ui-kit/AuthSubmitButton';
@@ -225,9 +228,7 @@ export default function SignUpForm() {
         isSubmitting={isSubmitting}
       />
 
-      <FootnoteText>
-        {isClinic ? t('auth.clinicFootnote') : t('auth.doctorFootnote')}
-      </FootnoteText>
+      <FootnoteText>{isClinic ? t('auth.clinicFootnote') : t('auth.doctorFootnote')}</FootnoteText>
     </FormRoot>
   );
 }

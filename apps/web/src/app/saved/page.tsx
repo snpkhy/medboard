@@ -42,10 +42,7 @@ function SavedJobsContent() {
         </PageIntro>
 
         {error ? (
-          <EmptyState
-            title={t('saved.loadErrorTitle')}
-            description={t('saved.loadErrorDesc')}
-          />
+          <EmptyState title={t('saved.loadErrorTitle')} description={t('saved.loadErrorDesc')} />
         ) : jobs === null ? (
           <SkeletonGrid>
             {[0, 1, 2].map((i) => (

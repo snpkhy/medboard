@@ -36,7 +36,8 @@ describe('ActiveFilterChips', () => {
   });
 
   it('renders one chip per applied filter, with localized enum labels', () => {
-    search = 'query=nurse&specializations=Cardiology&employmentTypes=PART_TIME&shifts=NIGHT&remote=true';
+    search =
+      'query=nurse&specializations=Cardiology&employmentTypes=PART_TIME&shifts=NIGHT&remote=true';
     render(<ActiveFilterChips />);
 
     expect(screen.getByText('“nurse”')).toBeInTheDocument();

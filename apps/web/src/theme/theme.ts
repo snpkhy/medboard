@@ -98,11 +98,35 @@ export function createAppTheme(mode: ThemeMode): Theme {
       fontFamily: inter.style.fontFamily,
       // clamp() scales headings down on small screens — MUI defaults (h3 = 48px)
       // are desktop-only sizes and look enormous on mobile.
-      h1: { fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1.05, fontSize: 'clamp(2.25rem, 1.5rem + 3vw, 3.5rem)' },
-      h2: { fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1, fontSize: 'clamp(1.875rem, 1.35rem + 2.2vw, 2.75rem)' },
-      h3: { fontWeight: 800, letterSpacing: '-0.025em', lineHeight: 1.15, fontSize: 'clamp(1.625rem, 1.25rem + 1.6vw, 2.25rem)' },
-      h4: { fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2, fontSize: 'clamp(1.375rem, 1.15rem + 1vw, 1.75rem)' },
-      h5: { fontWeight: 750, letterSpacing: '-0.015em', fontSize: 'clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem)' },
+      h1: {
+        fontWeight: 800,
+        letterSpacing: '-0.035em',
+        lineHeight: 1.05,
+        fontSize: 'clamp(2.25rem, 1.5rem + 3vw, 3.5rem)',
+      },
+      h2: {
+        fontWeight: 800,
+        letterSpacing: '-0.03em',
+        lineHeight: 1.1,
+        fontSize: 'clamp(1.875rem, 1.35rem + 2.2vw, 2.75rem)',
+      },
+      h3: {
+        fontWeight: 800,
+        letterSpacing: '-0.025em',
+        lineHeight: 1.15,
+        fontSize: 'clamp(1.625rem, 1.25rem + 1.6vw, 2.25rem)',
+      },
+      h4: {
+        fontWeight: 800,
+        letterSpacing: '-0.02em',
+        lineHeight: 1.2,
+        fontSize: 'clamp(1.375rem, 1.15rem + 1vw, 1.75rem)',
+      },
+      h5: {
+        fontWeight: 750,
+        letterSpacing: '-0.015em',
+        fontSize: 'clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem)',
+      },
       h6: { fontWeight: 750, letterSpacing: '-0.01em', fontSize: '1.125rem' },
       subtitle1: { fontWeight: 650, fontSize: '1rem' },
       subtitle2: { fontWeight: 650, fontSize: '0.875rem' },

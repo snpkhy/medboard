@@ -1,6 +1,11 @@
 import { gql, type GraphQLClient } from 'graphql-request';
 
-import { type JobDetail, type JobFilter, type JobsPage, type JobSummary } from '@medboard/shared-types';
+import {
+  type JobDetail,
+  type JobFilter,
+  type JobsPage,
+  type JobSummary,
+} from '@medboard/shared-types';
 
 import { gqlClient } from '../graphql/client';
 
@@ -179,7 +184,6 @@ export async function fetchMyJobs(): Promise<JobDetail[]> {
   const data = await gqlClient.request<{ myJobs: JobDetail[] }>(MY_JOBS_QUERY);
   return data.myJobs;
 }
-
 
 const SAVED_JOBS_QUERY = gql`
   query SavedJobs {

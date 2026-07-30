@@ -33,23 +33,17 @@ describe('RolesGuard', () => {
   });
 
   it('allows a user whose role matches a required role', () => {
-    reflector.getAllAndOverride
-      .mockReturnValueOnce(false)
-      .mockReturnValueOnce(['EMPLOYER']);
+    reflector.getAllAndOverride.mockReturnValueOnce(false).mockReturnValueOnce(['EMPLOYER']);
     expect(guard.canActivate(httpContext({ role: 'EMPLOYER' }))).toBe(true);
   });
 
   it('forbids a user whose role does not match', () => {
-    reflector.getAllAndOverride
-      .mockReturnValueOnce(false)
-      .mockReturnValueOnce(['EMPLOYER']);
+    reflector.getAllAndOverride.mockReturnValueOnce(false).mockReturnValueOnce(['EMPLOYER']);
     expect(guard.canActivate(httpContext({ role: 'DOCTOR' }))).toBe(false);
   });
 
   it('forbids when there is no user on the request', () => {
-    reflector.getAllAndOverride
-      .mockReturnValueOnce(false)
-      .mockReturnValueOnce(['EMPLOYER']);
+    reflector.getAllAndOverride.mockReturnValueOnce(false).mockReturnValueOnce(['EMPLOYER']);
     expect(guard.canActivate(httpContext(undefined))).toBe(false);
   });
 });

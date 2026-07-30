@@ -26,9 +26,7 @@ export const Mark = styled(Box, {
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-    boxShadow: light
-      ? 'none'
-      : '0 1px 2px rgba(30,50,80,0.06), 0 1px 3px rgba(30,50,80,0.05)',
+    boxShadow: light ? 'none' : '0 1px 2px rgba(30,50,80,0.06), 0 1px 3px rgba(30,50,80,0.05)',
   }),
 );
 

@@ -61,16 +61,22 @@ export class PrismaJobRepository implements JobRepository {
     };
   }
 
-  private static buildOrderBy(
-    criteria: JobSearchCriteria,
-  ): Prisma.JobOrderByWithRelationInput[] {
+  private static buildOrderBy(criteria: JobSearchCriteria): Prisma.JobOrderByWithRelationInput[] {
     // `id` is the unique tie-breaker so offset pagination is stable when the
     // primary sort key (publishedAt / salary) has duplicate values.
     switch (criteria.sort) {
       case 'SALARY_DESC':
-        return [{ salaryMax: { sort: 'desc', nulls: 'last' } }, { publishedAt: 'desc' }, { id: 'desc' }];
+        return [
+          { salaryMax: { sort: 'desc', nulls: 'last' } },
+          { publishedAt: 'desc' },
+          { id: 'desc' },
+        ];
       case 'SALARY_ASC':
-        return [{ salaryMin: { sort: 'asc', nulls: 'last' } }, { publishedAt: 'desc' }, { id: 'desc' }];
+        return [
+          { salaryMin: { sort: 'asc', nulls: 'last' } },
+          { publishedAt: 'desc' },
+          { id: 'desc' },
+        ];
       case 'NEWEST':
       default:
         return [{ publishedAt: 'desc' }, { id: 'desc' }];

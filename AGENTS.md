@@ -139,12 +139,26 @@ clear and actionable in both en and uk?"*
 
 ## 7. CI / production safety
 
-CI (`.github/workflows/`) runs on every PR: **lint · test · build · e2e**, plus
-**security** (TruffleHog secret scan + advisory `pnpm audit`). Dependabot
-(alerts + security updates) runs from repo settings. Keep them green. If you add a
-package, run `pnpm install` so the lockfile stays in sync (`--frozen-lockfile` is
-enforced). Never weaken a security gate to make a PR pass — fix the finding or
-justify it in the PR.
+CI (`.github/workflows/`) runs on every PR: **lint · test · build · e2e**
+(`quality.yml`, called by `ci.yml`), plus **security** (TruffleHog secret scan +
+advisory `pnpm audit`). Dependabot (alerts + security updates) runs from repo
+settings. Keep them green. If you add a package, run `pnpm install` so the
+lockfile stays in sync (`--frozen-lockfile` is enforced). Never weaken a security
+gate to make a PR pass — fix the finding or justify it in the PR.
+
+**Production is gated.** `deploy.yml` is the only path to prod, and it is
+**manually triggered** (Actions → Deploy → Run workflow) — merging to `main`
+ships nothing. It re-runs every gate, then migrate → deploy API → smoke →
+deploy web → smoke. Render Auto-Deploy and Vercel production Git builds are
+switched off. Two consequences when writing code:
+
+- **Migrations must be expand/contract.** `migrate` runs before the API deploy,
+  so the new schema is briefly live in front of old code. Add nullable columns
+  and new tables now; drop and rename in a later release.
+- **Adding a check to `quality.yml` does not gate merges by itself** — the
+  branch ruleset matches required checks by exact name and needs updating too.
+
+Full setup and rationale: [`docs/ci-cd.md`](docs/ci-cd.md).
 
 > CodeQL and GitHub's dependency-review need GitHub Advanced Security, which
 > isn't available on this private personal repo — re-add them if the repo moves
@@ -186,3 +200,6 @@ Tool-native entry points that reference these same playbooks:
 - Two dictionaries must stay in sync: the `Dictionary` type is derived from `en.ts`,
   so a key present in `en.ts` but missing in `uk.ts` is a **type error** (good — it forces translation).
 - e2e perf specs are gated behind `RUN_PERF=1` and excluded from CI e2e.
+- Three Playwright suites, don't mix them up: `apps/web/e2e` (feature coverage,
+  boots its own dev server, gates PRs), `apps/web/e2e-smoke` (post-deploy, needs
+  `SMOKE_BASE_URL`, must stay tiny), and `perf.spec.ts` (local only).

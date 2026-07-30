@@ -1,12 +1,14 @@
 name: Security
 
 on:
-  push:
-    branches: [main]
   pull_request:
   schedule:
     # Weekly re-scan so newly disclosed advisories surface even without a push.
     - cron: '0 6 * * 1'
+  # Called by deploy.yml, so a commit cannot reach production without a clean
+  # secret scan. There is deliberately no `push: [main]` trigger: deploy.yml
+  # already runs this on every merge, and two triggers would double every run.
+  workflow_call:
 
 concurrency:
   group: security-${{ github.ref }}
@@ -30,6 +32,7 @@ jobs:
   secret-scan:
     name: Secret scan (TruffleHog)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,11 +44,13 @@ jobs:
           extra_args: --only-verified
 
   # Advisory: reports known vulnerabilities in the dependency tree. Non-blocking
-  # because most findings are transitive/tooling-only — triage, don't hard-fail.
-  # Promote to a gate once the tree is clean: drop continue-on-error.
+  # because the current 20 high findings are all transitive under next@14
+  # (postcss, and friends) — nothing this repo can fix without upgrading Next.
+  # Promote to a gate once that upgrade lands: drop continue-on-error.
   audit:
     name: Dependency audit (advisory)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - name: Setup pnpm

@@ -9,10 +9,7 @@ import {
   MESSAGE_REPOSITORY,
   MessageRepository,
 } from '../../domain/repositories/message.repository';
-import {
-  CHAT_CONTEXT_READER,
-  ChatContextReader,
-} from '../ports/chat-context.reader';
+import { CHAT_CONTEXT_READER, ChatContextReader } from '../ports/chat-context.reader';
 import { ConversationDetailReadModel } from '../read-models/conversation.read-model';
 import { toMessageReadModel } from '../read-models/message.read-model.mapper';
 
@@ -24,9 +21,10 @@ export interface GetConversationInput {
 }
 
 @Injectable()
-export class GetConversationUseCase
-  implements UseCase<GetConversationInput, ConversationDetailReadModel>
-{
+export class GetConversationUseCase implements UseCase<
+  GetConversationInput,
+  ConversationDetailReadModel
+> {
   constructor(
     @Inject(CONVERSATION_REPOSITORY) private readonly conversations: ConversationRepository,
     @Inject(MESSAGE_REPOSITORY) private readonly messages: MessageRepository,

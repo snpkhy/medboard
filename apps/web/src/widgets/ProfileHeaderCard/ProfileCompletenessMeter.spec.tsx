@@ -8,7 +8,9 @@ import ProfileForm from '../ProfileForm/ProfileForm';
 
 import { ProfileCompletenessMeter } from './ProfileCompletenessMeter';
 
-jest.mock('next/navigation', () => ({ useRouter: () => ({ refresh: jest.fn(), push: jest.fn() }) }));
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: jest.fn(), push: jest.fn() }),
+}));
 jest.mock('../../lib/api/users', () => ({
   updateDoctorProfile: jest.fn(),
   updateEmployerProfile: jest.fn(),

@@ -15,7 +15,11 @@ const user: CachedAuthUser = {
 describe('AuthUserCache', () => {
   describe('get', () => {
     it('parses and returns a cached user', async () => {
-      const client = { get: jest.fn().mockResolvedValue(JSON.stringify(user)), set: jest.fn(), del: jest.fn() };
+      const client = {
+        get: jest.fn().mockResolvedValue(JSON.stringify(user)),
+        set: jest.fn(),
+        del: jest.fn(),
+      };
       await expect(makeCache(client).get('u1')).resolves.toEqual(user);
       expect(client.get).toHaveBeenCalledWith('auth:user:u1');
     });
@@ -26,7 +30,11 @@ describe('AuthUserCache', () => {
     });
 
     it('swallows redis errors and returns null', async () => {
-      const client = { get: jest.fn().mockRejectedValue(new Error('redis down')), set: jest.fn(), del: jest.fn() };
+      const client = {
+        get: jest.fn().mockRejectedValue(new Error('redis down')),
+        set: jest.fn(),
+        del: jest.fn(),
+      };
       await expect(makeCache(client).get('u1')).resolves.toBeNull();
     });
   });
@@ -39,7 +47,11 @@ describe('AuthUserCache', () => {
     });
 
     it('swallows redis errors', async () => {
-      const client = { get: jest.fn(), set: jest.fn().mockRejectedValue(new Error('down')), del: jest.fn() };
+      const client = {
+        get: jest.fn(),
+        set: jest.fn().mockRejectedValue(new Error('down')),
+        del: jest.fn(),
+      };
       await expect(makeCache(client).set(user)).resolves.toBeUndefined();
     });
   });
@@ -52,7 +64,11 @@ describe('AuthUserCache', () => {
     });
 
     it('PROPAGATES redis errors (must not swallow)', async () => {
-      const client = { get: jest.fn(), set: jest.fn(), del: jest.fn().mockRejectedValue(new Error('del failed')) };
+      const client = {
+        get: jest.fn(),
+        set: jest.fn(),
+        del: jest.fn().mockRejectedValue(new Error('del failed')),
+      };
       await expect(makeCache(client).invalidate('u1')).rejects.toThrow('del failed');
     });
   });

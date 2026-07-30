@@ -1,6 +1,10 @@
 import { gql } from 'graphql-request';
 
-import { type ChatMessage, type ConversationDetail, type ConversationSummary } from '@medboard/shared-types';
+import {
+  type ChatMessage,
+  type ConversationDetail,
+  type ConversationSummary,
+} from '@medboard/shared-types';
 
 import { gqlClient } from '../graphql/client';
 import { getWsClient } from '../graphql/ws-client';
@@ -93,10 +97,10 @@ export async function fetchConversation(
   id: string,
   opts: { before?: string; limit?: number } = {},
 ): Promise<ConversationDetail> {
-  const data = await gqlClient.request<{ conversation: ConversationDetail }>(
-    CONVERSATION_QUERY,
-    { id, ...opts },
-  );
+  const data = await gqlClient.request<{ conversation: ConversationDetail }>(CONVERSATION_QUERY, {
+    id,
+    ...opts,
+  });
   return data.conversation;
 }
 
@@ -108,10 +112,9 @@ export async function sendMessage(conversationId: string, body: string): Promise
 }
 
 export async function startConversation(applicationId: string): Promise<string> {
-  const data = await gqlClient.request<{ startConversation: string }>(
-    START_CONVERSATION_MUTATION,
-    { applicationId },
-  );
+  const data = await gqlClient.request<{ startConversation: string }>(START_CONVERSATION_MUTATION, {
+    applicationId,
+  });
   return data.startConversation;
 }
 

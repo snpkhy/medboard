@@ -7,21 +7,27 @@ import { EmployerDirectoryReader } from '../ports/employer-directory.reader';
 
 import { GetJobDetailUseCase } from './get-job-detail.use-case';
 
-
 describe('GetJobDetailUseCase', () => {
   let jobs: jest.Mocked<JobRepository>;
   let employers: jest.Mocked<EmployerDirectoryReader>;
   let useCase: GetJobDetailUseCase;
 
   beforeEach(() => {
-    jobs = { findById: jest.fn(), search: jest.fn(),
-      count: jest.fn(), save: jest.fn(), delete: jest.fn() };
+    jobs = {
+      findById: jest.fn(),
+      search: jest.fn(),
+      count: jest.fn(),
+      save: jest.fn(),
+      delete: jest.fn(),
+    };
     employers = { getCompanyNames: jest.fn() };
     useCase = new GetJobDetailUseCase(jobs, employers);
   });
 
   it('returns an enriched detail for a PUBLISHED job', async () => {
-    jobs.findById.mockResolvedValue(makeJob({ id: 'j1', employerId: 'emp-1', status: JobStatus.PUBLISHED }));
+    jobs.findById.mockResolvedValue(
+      makeJob({ id: 'j1', employerId: 'emp-1', status: JobStatus.PUBLISHED }),
+    );
     employers.getCompanyNames.mockResolvedValue(new Map([['emp-1', 'Acme']]));
 
     const result = await useCase.execute('j1');

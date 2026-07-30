@@ -18,7 +18,13 @@ export class SalaryRange extends ValueObject<Props> {
     return new SalaryRange({ min, max, currency: currency.toUpperCase() });
   }
 
-  get min(): number { return this.props.min; }
-  get max(): number { return this.props.max; }
-  get currency(): string { return this.props.currency; }
+  get min(): number {
+    return this.props.min;
+  }
+  get max(): number {
+    return this.props.max;
+  }
+  get currency(): string {
+    return this.props.currency;
+  }
 }

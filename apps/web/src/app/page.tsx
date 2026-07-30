@@ -113,7 +113,17 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function HowStep({ n, icon, title, body }: { n: string; icon: React.ReactNode; title: string; body: string }) {
+function HowStep({
+  n,
+  icon,
+  title,
+  body,
+}: {
+  n: string;
+  icon: React.ReactNode;
+  title: string;
+  body: string;
+}) {
   return (
     <HowStepCard>
       <HowStepTop>
@@ -130,16 +140,17 @@ export default function HomePage() {
   const { t } = useI18n();
   return (
     <Box>
-
       <LandingHeader component="header">
         <LandingHeaderContainer maxWidth="xl">
           <Logo size={26} />
           <HeaderNav component="nav">
-            {([
-              [t('landing.forProfessionals'), '/jobs'],
-              [t('landing.forClinics'), '/register'],
-              [t('landing.howItWorks'), '#how-it-works'],
-            ] as const).map(([label, href]) => (
+            {(
+              [
+                [t('landing.forProfessionals'), '/jobs'],
+                [t('landing.forClinics'), '/register'],
+                [t('landing.howItWorks'), '#how-it-works'],
+              ] as const
+            ).map(([label, href]) => (
               <HeaderNavLink key={href} component={Link} href={href}>
                 {label}
               </HeaderNavLink>
@@ -154,20 +165,15 @@ export default function HomePage() {
 
       <HeroSection component="section">
         <HeroContainer maxWidth="xl">
-
           <Box>
             <TrustChip>
               <TrustChipIcon />
               {t('landing.trustBadge')}
             </TrustChip>
 
-            <HeroTitle variant="h1">
-              {t('landing.heroTitle')}
-            </HeroTitle>
+            <HeroTitle variant="h1">{t('landing.heroTitle')}</HeroTitle>
 
-            <HeroSubtitle>
-              {t('landing.heroSubtitle')}
-            </HeroSubtitle>
+            <HeroSubtitle>{t('landing.heroSubtitle')}</HeroSubtitle>
 
             <HeroCtaRow>
               <Button
@@ -200,29 +206,20 @@ export default function HomePage() {
           </Box>
 
           <HeroVisual>
-
             <HeroBackdrop />
 
             <HeroJobCard>
               <CardHeaderRow>
                 <Monogram name="Beacon Hill Medical Center" size={46} />
                 <CardTitleBlock>
-                  <JobCardTitle>
-                    ICU Registered Nurse
-                  </JobCardTitle>
-                  <JobCardOrg>
-                    Beacon Hill Medical Center
-                  </JobCardOrg>
+                  <JobCardTitle>ICU Registered Nurse</JobCardTitle>
+                  <JobCardOrg>Beacon Hill Medical Center</JobCardOrg>
                 </CardTitleBlock>
-                <UrgentBadge>
-                  {t('landing.heroUrgent')}
-                </UrgentBadge>
+                <UrgentBadge>{t('landing.heroUrgent')}</UrgentBadge>
               </CardHeaderRow>
               <JobTagRow>
                 {['Boston, MA', 'Full-time', 'Night'].map((tag) => (
-                  <JobTag key={tag}>
-                    {tag}
-                  </JobTag>
+                  <JobTag key={tag}>{tag}</JobTag>
                 ))}
               </JobTagRow>
               <JobCardFooter>
@@ -230,9 +227,7 @@ export default function HomePage() {
                   <SalaryLabel>{t('landing.heroSalary')}</SalaryLabel>
                   <SalaryValue>
                     $96k–$124k
-                    <SalaryUnit component="span">
-                      /yr
-                    </SalaryUnit>
+                    <SalaryUnit component="span">/yr</SalaryUnit>
                   </SalaryValue>
                 </Box>
               </JobCardFooter>
@@ -240,16 +235,10 @@ export default function HomePage() {
 
             <ProCard>
               <CardHeaderRow>
-                <ProAvatar>
-                  JW
-                </ProAvatar>
+                <ProAvatar>JW</ProAvatar>
                 <Box>
-                  <ProName>
-                    James Whitfield
-                  </ProName>
-                  <ProRole>
-                    Critical Care RN · BSN
-                  </ProRole>
+                  <ProName>James Whitfield</ProName>
+                  <ProRole>Critical Care RN · BSN</ProRole>
                 </Box>
               </CardHeaderRow>
               <AvailablePill>
@@ -260,22 +249,18 @@ export default function HomePage() {
 
             <VerifiedPill>
               <VerifiedPillIcon />
-              <VerifiedPillText component="span">
-                {t('landing.licenseVerified')}
-              </VerifiedPillText>
+              <VerifiedPillText component="span">{t('landing.licenseVerified')}</VerifiedPillText>
             </VerifiedPill>
           </HeroVisual>
         </HeroContainer>
       </HeroSection>
 
       <LogoStrip maxWidth="xl">
-        <LogoStripLabel>
-          {t('landing.logoStripLabel')}
-        </LogoStripLabel>
+        <LogoStripLabel>{t('landing.logoStripLabel')}</LogoStripLabel>
         <LogoStripItems>
           {[
             'Beacon Hill Medical',
-            'Riverside Children\'s',
+            "Riverside Children's",
             'Summit Cardiology',
             'Harbor View Health',
             'Lakeside Surgical',
@@ -293,12 +278,8 @@ export default function HomePage() {
           <AudienceIconBadge>
             <AudienceHospitalIcon />
           </AudienceIconBadge>
-          <AudienceTitle variant="h4">
-            {t('landing.audienceProTitle')}
-          </AudienceTitle>
-          <AudienceBody>
-            {t('landing.audienceProBody')}
-          </AudienceBody>
+          <AudienceTitle variant="h4">{t('landing.audienceProTitle')}</AudienceTitle>
+          <AudienceBody>{t('landing.audienceProBody')}</AudienceBody>
           <AudienceCta>
             {t('landing.findJob')} <AudienceCtaArrow />
           </AudienceCta>
@@ -308,12 +289,8 @@ export default function HomePage() {
           <AudienceIconBadge>
             <AudienceBusinessIcon />
           </AudienceIconBadge>
-          <AudienceTitle variant="h4">
-            {t('landing.audienceClinicTitle')}
-          </AudienceTitle>
-          <AudienceBody>
-            {t('landing.audienceClinicBody')}
-          </AudienceBody>
+          <AudienceTitle variant="h4">{t('landing.audienceClinicTitle')}</AudienceTitle>
+          <AudienceBody>{t('landing.audienceClinicBody')}</AudienceBody>
           <AudienceCta>
             {t('landing.hireStaff')} <AudienceCtaArrow />
           </AudienceCta>
@@ -322,12 +299,8 @@ export default function HomePage() {
 
       <HowSection id="how-it-works" maxWidth="xl">
         <SectionIntro>
-          <SectionTitle variant="h2">
-            {t('landing.howTitle')}
-          </SectionTitle>
-          <SectionSubtitle>
-            {t('landing.howSubtitle')}
-          </SectionSubtitle>
+          <SectionTitle variant="h2">{t('landing.howTitle')}</SectionTitle>
+          <SectionSubtitle>{t('landing.howSubtitle')}</SectionSubtitle>
         </SectionIntro>
         <HowStepsRow>
           <HowStep
@@ -353,19 +326,12 @@ export default function HomePage() {
 
       <SpecialtySection maxWidth="xl">
         <SpecialtyIntro>
-          <SectionTitle variant="h2">
-            {t('landing.specialtyTitle')}
-          </SectionTitle>
+          <SectionTitle variant="h2">{t('landing.specialtyTitle')}</SectionTitle>
         </SpecialtyIntro>
         <SpecialtyGrid>
           {SPECIALTIES.map((s) => (
-            <SpecialtyTile
-              key={s}
-              href={`/jobs?specializations=${encodeURIComponent(s)}`}
-            >
-              <SpecialtyName component="span">
-                {s}
-              </SpecialtyName>
+            <SpecialtyTile key={s} href={`/jobs?specializations=${encodeURIComponent(s)}`}>
+              <SpecialtyName component="span">{s}</SpecialtyName>
               <SpecialtyArrow />
             </SpecialtyTile>
           ))}
@@ -375,12 +341,8 @@ export default function HomePage() {
       <CtaSection maxWidth="xl">
         <CtaCard>
           <CtaTextBlock>
-            <CtaTitle variant="h2">
-              {t('landing.ctaTitle')}
-            </CtaTitle>
-            <CtaSubtitle>
-              {t('landing.ctaSubtitle')}
-            </CtaSubtitle>
+            <CtaTitle variant="h2">{t('landing.ctaTitle')}</CtaTitle>
+            <CtaSubtitle>{t('landing.ctaSubtitle')}</CtaSubtitle>
           </CtaTextBlock>
           <CtaActions>
             <CtaPrimaryButton component={Link} href="/jobs" size="large">

@@ -5,7 +5,10 @@ import { Throttle } from '@nestjs/throttler';
 import { GqlUserThrottlerGuard } from '../../../../shared/presentation/gql-user-throttler.guard';
 import { CurrentUser } from '../../../auth/presentation/decorators/current-user.decorator';
 import { Roles } from '../../../auth/presentation/decorators/roles.decorator';
-import { CERTIFICATE_STORAGE, CertificateStorage } from '../../application/ports/certificate-storage';
+import {
+  CERTIFICATE_STORAGE,
+  CertificateStorage,
+} from '../../application/ports/certificate-storage';
 import { AddCertificateUseCase } from '../../application/use-cases/add-certificate.use-case';
 import { DeleteCertificateUseCase } from '../../application/use-cases/delete-certificate.use-case';
 import { GetCertificatesUseCase } from '../../application/use-cases/get-certificates.use-case';

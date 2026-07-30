@@ -77,7 +77,11 @@ describe('MessageList', () => {
 
   it('shows the loading spinner only when loadingOlder is true', () => {
     const { rerender, container } = render(
-      <MessageList messages={[msg({ id: 'a' })]} counterpartId={COUNTERPART} loadingOlder={false} />,
+      <MessageList
+        messages={[msg({ id: 'a' })]}
+        counterpartId={COUNTERPART}
+        loadingOlder={false}
+      />,
     );
     expect(container.querySelector('.MuiCircularProgress-root')).not.toBeInTheDocument();
     rerender(

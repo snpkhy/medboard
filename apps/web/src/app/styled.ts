@@ -110,8 +110,7 @@ export const LandingHeader = styled(Box)(({ theme }) =>
     top: 0,
     zIndex: 30,
     height: 70,
-    background:
-      theme.palette.mode === 'dark' ? 'rgba(14,20,32,0.8)' : 'rgba(255,255,255,0.8)',
+    background: theme.palette.mode === 'dark' ? 'rgba(14,20,32,0.8)' : 'rgba(255,255,255,0.8)',
     backdropFilter: 'saturate(1.4) blur(12px)',
     borderBottom: '1px solid',
     borderColor: 'divider',
@@ -555,7 +554,13 @@ export const AudienceTitle = styled(Typography)(({ theme }) =>
 );
 
 export const AudienceBody = styled(Typography)(({ theme }) =>
-  theme.unstable_sx({ color: 'text.secondary', fontSize: '0.97rem', lineHeight: 1.55, mt: 1.25, maxWidth: '42ch' }),
+  theme.unstable_sx({
+    color: 'text.secondary',
+    fontSize: '0.97rem',
+    lineHeight: 1.55,
+    mt: 1.25,
+    maxWidth: '42ch',
+  }),
 );
 
 export const AudienceCta = styled(Box)(({ theme }) =>
@@ -690,7 +695,13 @@ export const CtaCard = styled(Box)(({ theme }) =>
 );
 
 export const CtaTextBlock = styled(Box)(({ theme }) =>
-  theme.unstable_sx({ display: 'flex', flexDirection: 'column', gap: 1, position: 'relative', zIndex: 1 }),
+  theme.unstable_sx({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 1,
+    position: 'relative',
+    zIndex: 1,
+  }),
 );
 
 export const CtaTitle = styled(Typography)(({ theme }) =>
@@ -702,7 +713,13 @@ export const CtaSubtitle = styled(Typography)(({ theme }) =>
 );
 
 export const CtaActions = styled(Box)(({ theme }) =>
-  theme.unstable_sx({ display: 'flex', gap: 1.5, flexWrap: 'wrap', position: 'relative', zIndex: 1 }),
+  theme.unstable_sx({
+    display: 'flex',
+    gap: 1.5,
+    flexWrap: 'wrap',
+    position: 'relative',
+    zIndex: 1,
+  }),
 );
 
 export const CtaPrimaryButton = styled(Button)(({ theme }) =>
@@ -749,7 +766,9 @@ export const CenteredActions = styled(Box)(({ theme }) =>
   theme.unstable_sx({ display: 'flex', gap: 1.5, justifyContent: 'center' }),
 );
 
-export const WideButton = styled(Button)(({ theme }) => theme.unstable_sx({ px: 4 })) as typeof Button;
+export const WideButton = styled(Button)(({ theme }) =>
+  theme.unstable_sx({ px: 4 }),
+) as typeof Button;
 
 export const NotFoundCode = styled(Typography)(({ theme }) =>
   theme.unstable_sx({

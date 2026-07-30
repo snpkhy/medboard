@@ -26,8 +26,17 @@ interface ChatWindowProps {
 }
 
 export function ChatWindow({ conversationId }: ChatWindowProps) {
-  const { conversation, messages, loading, error, sending, send, hasMore, loadingOlder, loadOlder } =
-    useChat(conversationId);
+  const {
+    conversation,
+    messages,
+    loading,
+    error,
+    sending,
+    send,
+    hasMore,
+    loadingOlder,
+    loadOlder,
+  } = useChat(conversationId);
 
   if (loading) {
     return (

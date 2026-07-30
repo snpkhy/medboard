@@ -68,17 +68,11 @@ test.describe('page performance budgets', () => {
       console.log(summary);
 
       expect(metrics.ttfb, 'TTFB').toBeLessThan(BUDGETS.ttfbMs);
-      expect(metrics.domContentLoaded, 'DOMContentLoaded').toBeLessThan(
-        BUDGETS.domContentLoadedMs,
-      );
+      expect(metrics.domContentLoaded, 'DOMContentLoaded').toBeLessThan(BUDGETS.domContentLoadedMs);
       if (metrics.fcp !== undefined) {
-        expect(metrics.fcp, 'First Contentful Paint').toBeLessThan(
-          BUDGETS.firstContentfulPaintMs,
-        );
+        expect(metrics.fcp, 'First Contentful Paint').toBeLessThan(BUDGETS.firstContentfulPaintMs);
       }
-      expect(metrics.transferredBytes / 1024, 'transferred KB').toBeLessThan(
-        BUDGETS.transferredKb,
-      );
+      expect(metrics.transferredBytes / 1024, 'transferred KB').toBeLessThan(BUDGETS.transferredKb);
     });
   }
 });

@@ -51,7 +51,9 @@ describe('JobCard', () => {
   });
 
   it('renders a formatted salary when bounds are present', () => {
-    render(<JobCard job={makeJob({ salaryMin: 96000, salaryMax: 124000, salaryPeriod: 'YEAR' })} />);
+    render(
+      <JobCard job={makeJob({ salaryMin: 96000, salaryMax: 124000, salaryPeriod: 'YEAR' })} />,
+    );
     expect(screen.getByText(/96/)).toBeInTheDocument();
     expect(screen.getByText(/124/)).toBeInTheDocument();
     expect(screen.queryByText('Salary negotiable')).not.toBeInTheDocument();

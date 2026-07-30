@@ -74,9 +74,7 @@ export function AppHeader() {
     await logout();
   };
 
-  const navItems = [
-    { label: t('nav.jobs'), href: '/jobs' },
-  ];
+  const navItems = [{ label: t('nav.jobs'), href: '/jobs' }];
 
   if (isAuthenticated && !loading) {
     if (role === 'DOCTOR') {
@@ -221,10 +219,7 @@ export function AppHeader() {
               selected={isActive(n.href)}
               onClick={() => setDrawerOpen(false)}
             >
-              <ListItemText
-                primary={navLabel(n)}
-                primaryTypographyProps={{ fontWeight: 650 }}
-              />
+              <ListItemText primary={navLabel(n)} primaryTypographyProps={{ fontWeight: 650 }} />
             </ListItemButton>
           ))}
           {isAuthenticated && !loading && (
@@ -234,7 +229,10 @@ export function AppHeader() {
               selected={pathname === '/profile'}
               onClick={() => setDrawerOpen(false)}
             >
-              <ListItemText primary={t('common.profile')} primaryTypographyProps={{ fontWeight: 650 }} />
+              <ListItemText
+                primary={t('common.profile')}
+                primaryTypographyProps={{ fontWeight: 650 }}
+              />
             </ListItemButton>
           )}
           {!isAuthenticated && !loading && (
@@ -245,7 +243,10 @@ export function AppHeader() {
                 selected={pathname === '/login'}
                 onClick={() => setDrawerOpen(false)}
               >
-                <ListItemText primary={t('common.signIn')} primaryTypographyProps={{ fontWeight: 650 }} />
+                <ListItemText
+                  primary={t('common.signIn')}
+                  primaryTypographyProps={{ fontWeight: 650 }}
+                />
               </ListItemButton>
               <ListItemButton
                 component={Link}
@@ -253,13 +254,22 @@ export function AppHeader() {
                 selected={pathname === '/register'}
                 onClick={() => setDrawerOpen(false)}
               >
-                <ListItemText primary={t('common.signUp')} primaryTypographyProps={{ fontWeight: 650 }} />
+                <ListItemText
+                  primary={t('common.signUp')}
+                  primaryTypographyProps={{ fontWeight: 650 }}
+                />
               </ListItemButton>
             </>
           )}
         </List>
 
-        <Stack direction="row" alignItems="center" justifyContent="center" spacing={1} sx={{ mt: 'auto', py: 1.5 }}>
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="center"
+          spacing={1}
+          sx={{ mt: 'auto', py: 1.5 }}
+        >
           <LanguageSwitcher />
           <ThemeToggle />
         </Stack>

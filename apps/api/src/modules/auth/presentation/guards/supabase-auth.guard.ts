@@ -1,8 +1,17 @@
-import { CanActivate, ExecutionContext, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Inject,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { GqlExecutionContext } from '@nestjs/graphql';
 
-import { USER_REPOSITORY, UserRepository } from '../../../../modules/users/domain/repositories/user.repository';
+import {
+  USER_REPOSITORY,
+  UserRepository,
+} from '../../../../modules/users/domain/repositories/user.repository';
 import { UserRole } from '../../../../modules/users/domain/value-objects/user-role.vo';
 import { SyncUserFromSupabaseUseCase } from '../../application/use-cases/sync-user-from-supabase.use-case';
 import { AuthUserCache, CachedAuthUser } from '../../infrastructure/cache/auth-user-cache.service';

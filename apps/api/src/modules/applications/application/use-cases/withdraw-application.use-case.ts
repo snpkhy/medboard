@@ -1,7 +1,10 @@
 import { Inject, Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 
 import { UseCase } from '../../../../shared/application/use-case.interface';
-import { JOB_APPLICATION_REPOSITORY, JobApplicationRepository } from '../../domain/repositories/job-application.repository';
+import {
+  JOB_APPLICATION_REPOSITORY,
+  JobApplicationRepository,
+} from '../../domain/repositories/job-application.repository';
 
 export interface WithdrawApplicationInput {
   id: string;

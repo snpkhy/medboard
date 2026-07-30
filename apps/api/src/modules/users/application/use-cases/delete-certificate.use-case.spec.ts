@@ -32,9 +32,9 @@ describe('DeleteCertificateUseCase', () => {
 
   it("throws NotFound for another user's certificate", async () => {
     prisma.certificate.findFirst.mockResolvedValue(null);
-    await expect(
-      useCase.execute({ userId: 'intruder', certificateId: 'cert-1' }),
-    ).rejects.toThrow(NotFoundException);
+    await expect(useCase.execute({ userId: 'intruder', certificateId: 'cert-1' })).rejects.toThrow(
+      NotFoundException,
+    );
     expect(prisma.certificate.delete).not.toHaveBeenCalled();
   });
 
@@ -42,8 +42,8 @@ describe('DeleteCertificateUseCase', () => {
     prisma.certificate.findFirst.mockResolvedValue({ id: 'cert-1', filePath: 'p/f.pdf' });
     storage.remove.mockRejectedValue(new Error('bucket unavailable'));
 
-    await expect(
-      useCase.execute({ userId: 'user-1', certificateId: 'cert-1' }),
-    ).resolves.toBe('cert-1');
+    await expect(useCase.execute({ userId: 'user-1', certificateId: 'cert-1' })).resolves.toBe(
+      'cert-1',
+    );
   });
 });

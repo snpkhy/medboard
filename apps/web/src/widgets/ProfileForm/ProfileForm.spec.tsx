@@ -74,7 +74,6 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-
 /**
  * The sticky save bar only appears once the form is dirty — a pristine profile has
  * nothing to submit. Toggling a preference pill is the cheapest real change that
@@ -126,7 +125,7 @@ describe('DoctorProfileForm', () => {
           country: 'Ukraine',
           bio: 'Experienced cardiologist.',
         }),
-      )
+      ),
     );
     expect(await screen.findByText('Profile updated successfully!')).toBeInTheDocument();
     expect(refresh).toHaveBeenCalled();
@@ -157,7 +156,9 @@ describe('DoctorProfileForm', () => {
 
     expect(screen.getByRole('button', { name: 'Locum', pressed: true })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Night', pressed: true })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Open to remote/, pressed: true })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Open to remote/, pressed: true }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /Open to relocation/, pressed: false }),
     ).toBeInTheDocument();
@@ -266,7 +267,7 @@ describe('EmployerProfileForm', () => {
         description: 'A regional hospital. Updated.',
         city: 'Lviv',
         country: 'Ukraine',
-      })
+      }),
     );
     expect(await screen.findByText('Profile updated successfully!')).toBeInTheDocument();
     expect(refresh).toHaveBeenCalled();

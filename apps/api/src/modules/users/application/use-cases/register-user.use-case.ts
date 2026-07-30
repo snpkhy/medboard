@@ -8,11 +8,11 @@ import { RegisterUserInput, RegisterUserOutput } from '../dtos/register-user.dto
 
 @Injectable()
 export class RegisterUserUseCase implements UseCase<RegisterUserInput, RegisterUserOutput> {
-  constructor(
-    @Inject(USER_REPOSITORY) private readonly users: UserRepository,
-  ) {}
+  constructor(@Inject(USER_REPOSITORY) private readonly users: UserRepository) {}
 
-  async execute(input: RegisterUserInput & { supabaseUserId: string }): Promise<RegisterUserOutput> {
+  async execute(
+    input: RegisterUserInput & { supabaseUserId: string },
+  ): Promise<RegisterUserOutput> {
     const email = Email.create(input.email);
 
     const existing = await this.users.findByEmail(email.value);

@@ -64,7 +64,9 @@ export const EmployerAvatar = styled(Avatar)(({ theme }) =>
 );
 
 /** pr reserves room for the absolute bookmark button */
-export const TitleBlock = styled(Box)(({ theme }) => theme.unstable_sx({ pr: { xs: 3.5, sm: 4.5 } }));
+export const TitleBlock = styled(Box)(({ theme }) =>
+  theme.unstable_sx({ pr: { xs: 3.5, sm: 4.5 } }),
+);
 
 export const JobTitle = styled(Typography)(({ theme }) =>
   theme.unstable_sx({

@@ -32,9 +32,7 @@ export function TogglePillGroup<T extends string>({
   disabled = false,
 }: TogglePillGroupProps<T>) {
   const toggle = (value: T) => {
-    onChange(
-      selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value],
-    );
+    onChange(selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value]);
   };
 
   return (

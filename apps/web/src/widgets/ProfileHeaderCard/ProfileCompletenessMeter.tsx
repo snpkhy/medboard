@@ -57,7 +57,9 @@ export function ProfileCompletenessMeter({ user }: { user: User }) {
       />
       {left > 0 && (
         <ItemsLeftHint variant="caption" color="text.secondary">
-          {left === 1 ? t('profile.itemLeft', { count: left }) : t('profile.itemsLeft', { count: left })}
+          {left === 1
+            ? t('profile.itemLeft', { count: left })
+            : t('profile.itemsLeft', { count: left })}
         </ItemsLeftHint>
       )}
     </CompletenessBlock>

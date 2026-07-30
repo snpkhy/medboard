@@ -12,11 +12,19 @@ export interface MessageProps {
 }
 
 export class Message extends Entity<string> {
-  private constructor(id: string, private props: MessageProps) {
+  private constructor(
+    id: string,
+    private props: MessageProps,
+  ) {
     super(id);
   }
 
-  static create(args: { id: string; conversationId: string; senderId: string; body: string }): Message {
+  static create(args: {
+    id: string;
+    conversationId: string;
+    senderId: string;
+    body: string;
+  }): Message {
     const body = args.body.trim();
     if (body.length === 0) {
       throw new DomainException('Message body cannot be empty');
@@ -36,9 +44,19 @@ export class Message extends Entity<string> {
     return new Message(id, props);
   }
 
-  get conversationId(): string { return this.props.conversationId; }
-  get senderId(): string { return this.props.senderId; }
-  get body(): string { return this.props.body; }
-  get readAt(): Date | undefined { return this.props.readAt; }
-  get createdAt(): Date { return this.props.createdAt; }
+  get conversationId(): string {
+    return this.props.conversationId;
+  }
+  get senderId(): string {
+    return this.props.senderId;
+  }
+  get body(): string {
+    return this.props.body;
+  }
+  get readAt(): Date | undefined {
+    return this.props.readAt;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
 }

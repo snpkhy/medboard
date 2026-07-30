@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { Box, CircularProgress } from '@mui/material';
 import Link from 'next/link';
@@ -88,8 +88,7 @@ export default function CheckEmailNotice({
       <Box>
         <NoticeTitle>{t('auth.checkInbox')}</NoticeTitle>
         <NoticeBody>
-          {t('auth.confirmSentPrefix')}{' '}
-          <EmailHighlight component="b">{email}</EmailHighlight>
+          {t('auth.confirmSentPrefix')} <EmailHighlight component="b">{email}</EmailHighlight>
           .
           <br />
           {t('auth.confirmSentBody')}

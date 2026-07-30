@@ -19,7 +19,11 @@ import { useRouter } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 
 import { useI18n } from '../../i18n/I18nProvider';
-import { type ApplicationView, fetchMyApplications, withdrawApplication } from '../../lib/api/applications';
+import {
+  type ApplicationView,
+  fetchMyApplications,
+  withdrawApplication,
+} from '../../lib/api/applications';
 import { startConversation } from '../../lib/api/chats';
 import { getErrorMessage } from '../../lib/errors';
 import { getAppStatusStyle } from '../../lib/format';
@@ -151,7 +155,12 @@ function DoctorApplicationsContent() {
               return (
                 <ApplicationCard key={app.id} variant="outlined">
                   <ApplicationCardContent>
-                    <CardHeaderRow direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} gap={2}>
+                    <CardHeaderRow
+                      direction={{ xs: 'column', sm: 'row' }}
+                      justifyContent="space-between"
+                      alignItems={{ xs: 'flex-start', sm: 'center' }}
+                      gap={2}
+                    >
                       <TitleBlock>
                         <JobTitleLink
                           component={Link}
@@ -190,8 +199,12 @@ function DoctorApplicationsContent() {
 
                     <CardDivider />
 
-                    <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} gap={2}>
-
+                    <Stack
+                      direction={{ xs: 'column', sm: 'row' }}
+                      justifyContent="space-between"
+                      alignItems={{ xs: 'flex-start', sm: 'center' }}
+                      gap={2}
+                    >
                       {!isWithdrawDisabled ? (
                         <PillButton
                           variant="outlined"
@@ -199,9 +212,17 @@ function DoctorApplicationsContent() {
                           size="small"
                           disabled={isWithdrawing}
                           onClick={() => setWithdrawTarget(app.id)}
-                          startIcon={isWithdrawing ? <CircularProgress size={12} color="error" /> : <RemoveCircleOutlineIcon />}
+                          startIcon={
+                            isWithdrawing ? (
+                              <CircularProgress size={12} color="error" />
+                            ) : (
+                              <RemoveCircleOutlineIcon />
+                            )
+                          }
                         >
-                          {isWithdrawing ? t('applications.withdrawing') : t('applications.withdrawApplication')}
+                          {isWithdrawing
+                            ? t('applications.withdrawing')
+                            : t('applications.withdrawApplication')}
                         </PillButton>
                       ) : (
                         <Typography variant="caption" color="text.secondary" fontWeight={600}>
@@ -232,12 +253,15 @@ function DoctorApplicationsContent() {
           </Stack>
         )}
 
-        <Dialog open={!!withdrawTarget} onClose={() => setWithdrawTarget(null)} maxWidth="xs" fullWidth>
+        <Dialog
+          open={!!withdrawTarget}
+          onClose={() => setWithdrawTarget(null)}
+          maxWidth="xs"
+          fullWidth
+        >
           <WithdrawDialogTitle>{t('applications.withdrawTitle')}</WithdrawDialogTitle>
           <DialogContent>
-            <DialogContentText>
-              {t('applications.withdrawBody')}
-            </DialogContentText>
+            <DialogContentText>{t('applications.withdrawBody')}</DialogContentText>
           </DialogContent>
           <WithdrawDialogActions>
             <Button variant="outlined" onClick={() => setWithdrawTarget(null)}>

@@ -13,7 +13,10 @@ export interface UserProps {
 }
 
 export class User extends AggregateRoot<string> {
-  private constructor(id: string, private props: UserProps) {
+  private constructor(
+    id: string,
+    private props: UserProps,
+  ) {
     super(id);
   }
 
@@ -41,12 +44,24 @@ export class User extends AggregateRoot<string> {
     return new User(id, props);
   }
 
-  get email(): Email { return this.props.email; }
-  get role(): UserRole { return this.props.role; }
-  get firstName(): string { return this.props.firstName; }
-  get lastName(): string { return this.props.lastName; }
-  get createdAt(): Date { return this.props.createdAt; }
-  get updatedAt(): Date { return this.props.updatedAt; }
+  get email(): Email {
+    return this.props.email;
+  }
+  get role(): UserRole {
+    return this.props.role;
+  }
+  get firstName(): string {
+    return this.props.firstName;
+  }
+  get lastName(): string {
+    return this.props.lastName;
+  }
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+  get updatedAt(): Date {
+    return this.props.updatedAt;
+  }
 
   rename(firstName: string, lastName: string): void {
     this.props.firstName = firstName;

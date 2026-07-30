@@ -45,6 +45,9 @@ describe('JobList', () => {
     render(<JobList jobs={[]} />);
     expect(screen.getByText('No jobs match these filters')).toBeInTheDocument();
     // Empty state offers a "clear filters" link back to /jobs.
-    expect(screen.getByRole('link', { name: 'Clear all filters' })).toHaveAttribute('href', '/jobs');
+    expect(screen.getByRole('link', { name: 'Clear all filters' })).toHaveAttribute(
+      'href',
+      '/jobs',
+    );
   });
 });

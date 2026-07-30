@@ -24,4 +24,3 @@ import { ApplicationsResolver } from './presentation/graphql/applications.resolv
   ],
 })
 export class ApplicationsModule {}
-

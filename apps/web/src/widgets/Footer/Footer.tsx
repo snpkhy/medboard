@@ -20,9 +20,7 @@ export function Footer() {
     <Root component="footer">
       <Inner maxWidth="xl">
         <Logo size={24} />
-        <Copyright variant="body2">
-          {t('footer.copyright')}
-        </Copyright>
+        <Copyright variant="body2">{t('footer.copyright')}</Copyright>
         <LinkRow>
           {footerLinks.map(({ label, href }) => (
             <FooterLink key={href} component={Link} href={href}>

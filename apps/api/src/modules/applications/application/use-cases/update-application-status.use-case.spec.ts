@@ -31,7 +31,13 @@ describe('UpdateApplicationStatusUseCase', () => {
       findByJobId: jest.fn(),
       save: jest.fn().mockResolvedValue(undefined),
     };
-    jobs = { findById: jest.fn(), search: jest.fn(), count: jest.fn(), save: jest.fn(), delete: jest.fn() };
+    jobs = {
+      findById: jest.fn(),
+      search: jest.fn(),
+      count: jest.fn(),
+      save: jest.fn(),
+      delete: jest.fn(),
+    };
     useCase = new UpdateApplicationStatusUseCase(applications, jobs);
   });
 
@@ -73,7 +79,11 @@ describe('UpdateApplicationStatusUseCase', () => {
     applications.findById.mockResolvedValue(app);
     jobs.findById.mockResolvedValue(makeJob({ employerId: 'emp-1' }));
 
-    await useCase.execute({ id: 'app-1', employerId: 'emp-1', status: ApplicationStatus.INTERVIEW });
+    await useCase.execute({
+      id: 'app-1',
+      employerId: 'emp-1',
+      status: ApplicationStatus.INTERVIEW,
+    });
 
     expect(app.status).toBe(ApplicationStatus.INTERVIEW);
     expect(applications.save).toHaveBeenCalledWith(app);

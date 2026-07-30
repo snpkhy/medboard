@@ -8,8 +8,11 @@ describe('GetDoctorApplicationsUseCase', () => {
   it('delegates to findByDoctorId and returns its result', async () => {
     const apps = [
       JobApplication.restore('a1', {
-        jobId: 'j', doctorId: 'doc-1', status: ApplicationStatus.SUBMITTED,
-        createdAt: new Date(), updatedAt: new Date(),
+        jobId: 'j',
+        doctorId: 'doc-1',
+        status: ApplicationStatus.SUBMITTED,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       }),
     ];
     const repo: jest.Mocked<JobApplicationRepository> = {

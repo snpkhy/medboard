@@ -42,7 +42,10 @@ function JobsContent({ data, page, pageSize }: JobsViewProps) {
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const countLabel =
-    data && (data.total === 1 ? t('jobs.jobFound', { count: 1 }) : t('jobs.jobsFound', { count: data.total }));
+    data &&
+    (data.total === 1
+      ? t('jobs.jobFound', { count: 1 })
+      : t('jobs.jobsFound', { count: data.total }));
 
   return (
     <PageContainer maxWidth="lg">

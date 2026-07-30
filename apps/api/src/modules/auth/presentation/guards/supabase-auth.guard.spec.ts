@@ -79,7 +79,11 @@ describe('SupabaseAuthGuard', () => {
   it('returns the cached user without hitting the repository on a cache hit', async () => {
     jwt.verify.mockResolvedValue({ sub: 'sub-1' } as any);
     const cached: CachedAuthUser = {
-      id: 'sub-1', email: 'u@example.com', role: 'DOCTOR', firstName: 'J', lastName: 'D',
+      id: 'sub-1',
+      email: 'u@example.com',
+      role: 'DOCTOR',
+      firstName: 'J',
+      lastName: 'D',
     };
     cache.get.mockResolvedValue(cached);
     const request: any = { cookies: { 'sb-access-token': 'tok' } };
