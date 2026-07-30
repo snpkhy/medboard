@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import { json } from 'express';
 
 import { AppModule } from './app.module';
+import { parseAllowedOrigins } from './shared/presentation/cors-origins';
 import { DomainExceptionFilter } from './shared/presentation/domain-exception.filter';
 
 async function bootstrap() {
@@ -16,12 +17,10 @@ async function bootstrap() {
     throw new Error('WEB_ORIGIN must be set outside development');
   }
 
-  // Accept a comma-separated list so a single deployment can serve the docker
-  // web origin and a local dev origin at once.
-  const allowedOrigins = webOrigin
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
+  const allowedOrigins = parseAllowedOrigins(webOrigin);
+  if (allowedOrigins.length === 0) {
+    throw new Error(`WEB_ORIGIN contains no usable origin: ${JSON.stringify(webOrigin)}`);
+  }
 
   app.enableCors({
     origin: allowedOrigins,
@@ -56,7 +55,11 @@ async function bootstrap() {
   const host = process.env.API_HOST ?? '0.0.0.0';
   await app.listen(port, host);
   // eslint-disable-next-line no-console
-  console.log(`🚀 API ready at http://${host}:${port}/api`);
+  // Printed because a mismatched allow-list fails silently — the browser just
+  // gets no CORS header, with nothing in the logs to point at the cause.
+  console.log(
+    `🚀 API ready at http://${host}:${port}/api · CORS allows: ${allowedOrigins.join(', ')}`,
+  );
 }
 
 bootstrap();
