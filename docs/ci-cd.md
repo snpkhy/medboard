@@ -156,11 +156,12 @@ is not a gate).
 
 - ✅ Restrict deletions
 - ✅ Block force pushes
-- ✅ Require linear history
 - ✅ Require a pull request before merging
   - Required approvals: see the note below
   - ✅ Require conversation resolution before merging
-- ✅ Require status checks to pass
+- ✅ **Require status checks to pass** — the one that actually matters. Without
+  it the ruleset enforces process (a PR exists) but not correctness: a branch
+  with failing tests still merges.
   - ✅ Require branches to be up to date before merging
   - Add these three:
     - `CI / quality / Lint · Test · Build`
@@ -180,6 +181,12 @@ any such rename, open a throwaway PR and confirm the checks still show as
 
 `Dependency audit (advisory)` is deliberately not in the list; see
 [What is not gated yet](#what-is-not-gated-yet).
+
+**Do not enable `Require linear history`.** It forbids merge commits, and this
+repository's `main` is built from them — every PR lands as "Merge pull request
+#N". Turning it on removes the "Merge pull request" button and leaves only
+squash and rebase. That is a change of workflow, not a safety control; pick it
+deliberately if you want it, not as part of hardening.
 
 > **Solo maintainer:** GitHub does not let you approve your own pull request, so
 > "Required approvals: 1" locks you out of your own repository — the PR shows
