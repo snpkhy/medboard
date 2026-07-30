@@ -145,6 +145,11 @@ in the smoke scripts rather than failing loudly.
 
 ### 3. Branch ruleset on `main`
 
+First check **Settings → Branches** for a leftover classic protection rule.
+Classic rules and rulesets both apply, and the strictest wins — a forgotten
+"require 1 approval" there will keep blocking merges no matter what the ruleset
+says, which is confusing to debug.
+
 Settings → Rules → Rulesets → New branch ruleset. Target `main`, enforcement
 **Active**, bypass list **empty** (an escape hatch you can use without thinking
 is not a gate).
@@ -157,32 +162,57 @@ is not a gate).
   - ✅ Require conversation resolution before merging
 - ✅ Require status checks to pass
   - ✅ Require branches to be up to date before merging
-  - Add these three checks by **exact name**:
-    - `quality / Lint · Test · Build`
-    - `quality / E2E (Playwright)`
-    - `Secret scan (TruffleHog)`
+  - Add these three:
+    - `CI / quality / Lint · Test · Build`
+    - `CI / quality / E2E (Playwright)`
+    - `Security / Secret scan (TruffleHog)`
 
-The `quality / …` prefix comes from the job id in `ci.yml` that calls the
-reusable workflow. If those job ids are ever renamed, the required checks stop
-matching and the ruleset silently passes everything — re-add them after any
-rename.
+**Use the picker's search rather than typing those names.** The displayed name
+is `<workflow name> / <caller job id> / <called job name>`, assembled from three
+places, and a name that matches nothing is not an error — the ruleset just
+silently requires a check that never reports, or requires nothing at all.
+Selecting from the suggestions avoids guessing at the exact string.
+
+Renaming the `CI` workflow, the `quality` job id in `ci.yml`, or a job name in
+`quality.yml` all change these strings and quietly break the requirement. After
+any such rename, open a throwaway PR and confirm the checks still show as
+**Required**.
 
 `Dependency audit (advisory)` is deliberately not in the list; see
 [What is not gated yet](#what-is-not-gated-yet).
 
 > **Solo maintainer:** GitHub does not let you approve your own pull request, so
-> "Required approvals: 1" would lock you out of your own repository. Either add
-> a second account or a collaborator as reviewer, or set required approvals to
-> **0** — you still get "no direct pushes to `main`" plus mandatory green
-> checks, which is the bulk of the protection. Starting the deploy by hand is
-> what gives you the final say, and that step is entirely yours.
+> "Required approvals: 1" locks you out of your own repository — the PR shows
+> "Merging is blocked" with no way to satisfy it except ticking "Merge without
+> waiting for requirements to be met". A gate you bypass on every merge is worse
+> than no gate, because it trains you to tick the box without reading it.
+>
+> Set required approvals to **0**. You still get "no direct pushes to `main`",
+> mandatory green checks, and a diff to read before merging — the bulk of the
+> protection. Starting the deploy by hand is what gives you the final say, and
+> that step is entirely yours. Raise it to 1 the day someone else joins.
 
 ### 4. First run
 
 1. Merge this branch.
 2. Actions → **Deploy** → **Run workflow** → branch `main`.
-3. Follow `quality` + `security` → `migrate` → `deploy-api` → `smoke-api` →
-   `deploy-web` → `smoke-web`.
+3. Follow `quality` + `security` + `preflight` → `migrate` → `deploy-api` →
+   `smoke-api` → `deploy-web` → `smoke-web`.
+
+### How to tell nothing shipped
+
+A pull request page says nothing about production — "This branch was
+successfully deployed / 1 active deployment" is Vercel's **Preview**, and
+_Show environments_ confirms it. Production has exactly one source of truth,
+and three independent places to verify it:
+
+| Where                                    | Expected when nothing shipped     |
+| ---------------------------------------- | --------------------------------- |
+| GitHub → Actions → **Deploy**            | no runs — it is dispatch-only     |
+| Render → the service → **Deploys**       | no new deploy (Auto-Deploy off)   |
+| Vercel → **Deployments**, filter to Prod | only Preview (Ignored Build Step) |
+
+Merging cannot deploy: three separate mechanisms prevent it.
 
 If `deploy-web` fails inside `vercel build`, the likely cause is that the CLI
 cannot reproduce the dashboard's monorepo build settings. Fallback: drop
