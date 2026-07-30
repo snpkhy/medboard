@@ -28,7 +28,7 @@ export type Specialization = (typeof SPECIALIZATIONS)[number];
 export type EmploymentType = 'FULL_TIME' | 'PART_TIME' | 'CONTRACT' | 'LOCUM' | 'INTERNSHIP';
 export type JobStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED' | 'ARCHIVED';
 export type Shift = 'DAY' | 'NIGHT' | 'ROTATING' | 'WEEKEND';
-export type SalaryPeriod = 'YEAR' | 'WEEK' | 'HOUR';
+export type SalaryPeriod = 'YEAR' | 'WEEK' | 'HOUR' | 'MONTH';
 
 export interface JobSummary {
   id: string;

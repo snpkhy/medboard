@@ -12,7 +12,7 @@ export class SalaryRange extends ValueObject<Props> {
     super(props);
   }
 
-  static create(min: number, max: number, currency = 'USD'): SalaryRange {
+  static create(min: number, max: number, currency = 'UAH'): SalaryRange {
     if (min < 0 || max < 0) throw new DomainException('Salary cannot be negative');
     if (min > max) throw new DomainException('Salary min cannot exceed max');
     return new SalaryRange({ min, max, currency: currency.toUpperCase() });

@@ -111,7 +111,7 @@ export class PrismaJobRepository implements JobRepository {
       salaryMin: job.salary?.min ?? null,
       salaryMax: job.salary?.max ?? null,
       salaryPeriod: job.salaryPeriod as unknown as PrismaSalaryPeriod,
-      currency: job.salary?.currency ?? 'USD',
+      currency: job.salary?.currency ?? 'UAH',
       requirements: job.requirements,
       benefits: job.benefits,
       city: job.city ?? null,

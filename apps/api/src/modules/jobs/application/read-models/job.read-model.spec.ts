@@ -6,14 +6,14 @@ import { toJobSummary, toJobDetail, withEmployerNames } from './job.read-model';
 
 describe('job read-model mappers', () => {
   describe('toJobSummary', () => {
-    it('maps core fields and defaults currency to USD without salary', () => {
+    it('maps core fields and defaults currency to UAH without salary', () => {
       const job = makeJob({ id: 'j1', employerId: 'emp-1' });
       const summary = toJobSummary(job);
       expect(summary.id).toBe('j1');
       expect(summary.employerId).toBe('emp-1');
       expect(summary.salaryMin).toBeUndefined();
       expect(summary.salaryMax).toBeUndefined();
-      expect(summary.currency).toBe('USD');
+      expect(summary.currency).toBe('UAH');
     });
 
     it('exposes salary bounds and currency when present', () => {

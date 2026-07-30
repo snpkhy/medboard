@@ -3,11 +3,11 @@ import { DomainException } from '../../../../shared/domain/domain.exception';
 import { SalaryRange } from './salary-range.vo';
 
 describe('SalaryRange value object', () => {
-  it('creates a valid range and defaults currency to USD', () => {
+  it('creates a valid range and defaults currency to UAH', () => {
     const range = SalaryRange.create(100, 200);
     expect(range.min).toBe(100);
     expect(range.max).toBe(200);
-    expect(range.currency).toBe('USD');
+    expect(range.currency).toBe('UAH');
   });
 
   it('upper-cases the supplied currency', () => {

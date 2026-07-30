@@ -54,8 +54,8 @@ import {
   SubmitButton,
 } from './styled';
 
-const CURRENCIES = ['USD', 'EUR', 'GBP', 'UAH', 'PLN'] as const;
-const SALARY_PERIODS = ['YEAR', 'WEEK', 'HOUR'] as const;
+const CURRENCIES = ['UAH', 'USD', 'EUR', 'PLN', 'GBP'] as const;
+const SALARY_PERIODS = ['MONTH', 'HOUR', 'WEEK', 'YEAR'] as const;
 
 /** Empty numeric inputs arrive as '' or NaN; both mean "not stated". */
 const optionalPositiveInt = z
@@ -129,8 +129,8 @@ export function DoctorProfileForm({ user }: { user: User }) {
     openToRelocation: profile?.openToRelocation ?? false,
     desiredSalaryMin: profile?.desiredSalaryMin ?? null,
     desiredSalaryMax: profile?.desiredSalaryMax ?? null,
-    desiredSalaryCurrency: profile?.desiredSalaryCurrency || 'USD',
-    desiredSalaryPeriod: profile?.desiredSalaryPeriod || 'YEAR',
+    desiredSalaryCurrency: profile?.desiredSalaryCurrency || 'UAH',
+    desiredSalaryPeriod: profile?.desiredSalaryPeriod || 'MONTH',
     availableFrom: toDateInput(profile?.availableFrom),
     languages: profile?.languages ?? [],
   };

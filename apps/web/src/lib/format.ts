@@ -1,35 +1,63 @@
 import { type JobSummary, type SalaryPeriod } from '@medboard/shared-types';
 
-const PERIOD_SUFFIX: Record<SalaryPeriod, string> = {
-  YEAR: '/yr',
-  WEEK: '/wk',
-  HOUR: '/hr',
+/**
+ * Dictionary keys for a pay period.
+ *
+ * Centralised because JobCard and JobDetailView each carried the same
+ * three-branch ternary, and both fell through to "per hour" for anything they
+ * did not name — so adding MONTH would have labelled monthly salaries hourly in
+ * two places. A lookup keyed by the union type makes a new period a compile
+ * error instead.
+ */
+const PERIOD_KEYS: Record<SalaryPeriod, { short: string; full: string }> = {
+  MONTH: { short: 'jobs.perMonth', full: 'jobs.perMonthFull' },
+  YEAR: { short: 'jobs.perYear', full: 'jobs.perYearFull' },
+  WEEK: { short: 'jobs.perWeek', full: 'jobs.perWeekFull' },
+  HOUR: { short: 'jobs.perHour', full: 'jobs.perHourFull' },
 };
 
-const compact = (n: number, currency: string): string =>
-  n >= 1000
-    ? `${new Intl.NumberFormat('en', {
-        style: 'currency',
-        currency,
-        maximumFractionDigits: 0,
-      }).format(Number((n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)))}k`
-    : new Intl.NumberFormat('en', { style: 'currency', currency, maximumFractionDigits: 0 }).format(
-        n,
-      );
+export function salaryPeriodKeys(period: SalaryPeriod): { short: string; full: string } {
+  return PERIOD_KEYS[period] ?? PERIOD_KEYS.MONTH;
+}
 
+/**
+ * Compact "k" notation reads well for an annual US figure ($96k–$124k) and
+ * badly for a Ukrainian monthly one: salaries here are written in full
+ * ("25 000–35 000 ₴"), and rounding to thousands hides the digits candidates
+ * actually compare on. So only yearly ranges compact.
+ */
+const COMPACTED: readonly SalaryPeriod[] = ['YEAR'];
+
+const money = (locale: string, currency: string) =>
+  new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 });
+
+function compact(n: number, locale: string, currency: string): string {
+  const fmt = money(locale, currency);
+  if (n < 1000) return fmt.format(n);
+  return `${fmt.format(Number((n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)))}k`;
+}
+
+/**
+ * The amount range only — the period is rendered by the caller through
+ * `salaryPeriodKeys`, so it stays translated. The previous version appended a
+ * hardcoded English "/yr" here *and* callers rendered a translated period next
+ * to it, which produced "$40–$60/hr / hour" on a job card.
+ *
+ * `locale` also drives currency presentation: without it `Intl` renders UAH as
+ * "UAH 25,000" instead of "25 000 ₴".
+ */
 export function formatSalary(
   job: Pick<JobSummary, 'salaryMin' | 'salaryMax' | 'salaryPeriod' | 'currency'>,
+  locale: string,
 ): string | null {
   if (job.salaryMin == null || job.salaryMax == null) return null;
-  const suffix = PERIOD_SUFFIX[job.salaryPeriod] ?? '';
-  if (job.salaryPeriod === 'YEAR')
-    return `${compact(job.salaryMin, job.currency)}–${compact(job.salaryMax, job.currency)}`;
-  const fmt = new Intl.NumberFormat('en', {
-    style: 'currency',
-    currency: job.currency,
-    maximumFractionDigits: 0,
-  });
-  return `${fmt.format(job.salaryMin)}–${fmt.format(job.salaryMax)}${suffix}`;
+
+  if (COMPACTED.includes(job.salaryPeriod)) {
+    return `${compact(job.salaryMin, locale, job.currency)}–${compact(job.salaryMax, locale, job.currency)}`;
+  }
+
+  const fmt = money(locale, job.currency);
+  return `${fmt.format(job.salaryMin)}–${fmt.format(job.salaryMax)}`;
 }
 
 const DAY_MS = 86_400_000;

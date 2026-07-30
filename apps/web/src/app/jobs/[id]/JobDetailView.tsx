@@ -14,7 +14,7 @@ import { type JobDetail } from '@medboard/shared-types';
 
 import { employmentTypeKey, shiftKey } from '../../../application/jobs/job-filter-options';
 import { useI18n } from '../../../i18n/I18nProvider';
-import { formatSalary } from '../../../lib/format';
+import { formatSalary, salaryPeriodKeys } from '../../../lib/format';
 import { ApplySection } from '../../../widgets/ApplySection';
 import { SaveJobButton } from '../../../widgets/SaveJobButton';
 
@@ -85,24 +85,15 @@ function Fact({
 }
 
 export function JobDetailView({ job }: { job: JobDetail }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
-  const salary = formatSalary(job);
+  const salary = formatSalary(job, locale);
   const shift = job.shift ? t(shiftKey(job.shift)) : null;
   const avatarLetter = (job.employerName || job.title).charAt(0).toUpperCase();
 
-  const periodShort =
-    job.salaryPeriod === 'YEAR'
-      ? t('jobs.perYear')
-      : job.salaryPeriod === 'WEEK'
-        ? t('jobs.perWeek')
-        : t('jobs.perHour');
-  const periodFull =
-    job.salaryPeriod === 'YEAR'
-      ? t('jobs.perYearFull')
-      : job.salaryPeriod === 'WEEK'
-        ? t('jobs.perWeekFull')
-        : t('jobs.perHourFull');
+  const periodKeys = salaryPeriodKeys(job.salaryPeriod);
+  const periodShort = t(periodKeys.short);
+  const periodFull = t(periodKeys.full);
 
   return (
     <DetailContainer maxWidth="lg">
