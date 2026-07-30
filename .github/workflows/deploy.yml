@@ -7,7 +7,7 @@ name: Deploy
 # and every gate below is decorative:
 #
 #   Render → Settings → Build & Deploy → Auto-Deploy: Off
-#   Vercel → Settings → Git → Ignored Build Step:
+#   Vercel → Settings → Build and Deployment → Ignored Build Step:
 #            [ "$VERCEL_ENV" = "production" ] && exit 0 || exit 1
 #            (exit 0 means "skip the build"; previews keep working, which is
 #             what PR review depends on — only production builds are blocked)
@@ -43,9 +43,14 @@ jobs:
   # --------------------------------------------------------------- approval ---
   # A do-nothing job whose only purpose is to reference an environment that has
   # "required reviewers" set, so the run parks here until a human clicks
-  # Approve. It is separate from the `production` environment because GitHub
-  # asks for approval once per job that references a protected environment —
-  # gating each deploy job would mean four clicks instead of one.
+  # Approve. It is separate from `production-deploy` because GitHub asks for
+  # approval once per job that references a protected environment — gating each
+  # deploy job would mean five clicks instead of one.
+  #
+  # Both names avoid GitHub's existing `Production` / `Preview` environments,
+  # which the Vercel integration created and owns for its own deployment
+  # records. Putting our branch rules and secrets on those would entangle two
+  # unrelated things.
   approval:
     name: Await production approval
     needs: [quality, security]
@@ -66,7 +71,7 @@ jobs:
     name: Prisma migrate deploy
     needs: approval
     runs-on: ubuntu-latest
-    environment: production
+    environment: production-deploy
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -101,7 +106,7 @@ jobs:
     name: Deploy API (Render)
     needs: migrate
     runs-on: ubuntu-latest
-    environment: production
+    environment: production-deploy
     timeout-minutes: 30
     steps:
       # Deploy the exact commit that passed the gates. Without `commitId`,
@@ -155,7 +160,7 @@ jobs:
     name: Smoke test API
     needs: deploy-api
     runs-on: ubuntu-latest
-    environment: production
+    environment: production-deploy
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -175,7 +180,7 @@ jobs:
     name: Deploy web (Vercel)
     needs: smoke-api
     runs-on: ubuntu-latest
-    environment: production
+    environment: production-deploy
     timeout-minutes: 30
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -208,7 +213,7 @@ jobs:
     name: Smoke test web
     needs: deploy-web
     runs-on: ubuntu-latest
-    environment: production
+    environment: production-deploy
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7

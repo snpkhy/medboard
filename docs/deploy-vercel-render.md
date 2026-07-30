@@ -145,7 +145,8 @@ redeploy, not just a restart.
 
 ### Block production builds from Git
 
-Settings → Git → **Ignored Build Step** → *Custom*:
+Settings → **Build and Deployment** → bottom of the page → **Ignored Build Step**
+→ *Custom*:
 
 ```sh
 [ "$VERCEL_ENV" = "production" ] && exit 0 || exit 1

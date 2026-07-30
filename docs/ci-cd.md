@@ -76,20 +76,27 @@ setting entirely, so `deploy.yml` is unaffected.
 
 ### 2. GitHub environments
 
-Settings → Environments. Two of them, because GitHub asks for approval once per
-job that references a protected environment — putting reviewers on the
-environment that holds the secrets would mean approving four times per deploy.
+Settings → Environments → **New environment**, twice:
 
-| Environment       | Protection                          | Holds                           |
-| ----------------- | ----------------------------------- | ------------------------------- |
-| `production-gate` | **Required reviewers: you**         | nothing                         |
-| `production`      | Deployment branch rule: `main` only | all secrets and variables below |
+| Environment         | Protection                          | Holds                           |
+| ------------------- | ----------------------------------- | ------------------------------- |
+| `production-gate`   | **Required reviewers: you**         | nothing                         |
+| `production-deploy` | Deployment branch rule: `main` only | all secrets and variables below |
 
-The branch rule on `production` is the part that matters for security: a
+Two of them, because GitHub asks for approval once per job that references a
+protected environment — putting reviewers on the environment that holds the
+secrets would mean approving five times per deploy.
+
+> **Leave the existing `Production` and `Preview` environments alone.** The
+> Vercel GitHub integration created them and uses them for its own deployment
+> records. Ours are deliberately named differently: reusing `Production` would
+> both entangle the two and depend on how GitHub matches environment-name case.
+
+The branch rule on `production-deploy` is the part that matters for security: a
 workflow running from any other branch cannot read these secrets even if
 someone changes the workflow file in a PR.
 
-**Secrets** (`production`):
+**Secrets** (`production-deploy`):
 
 | Secret                    | Where to get it                                                                                                                                 |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -100,7 +107,7 @@ someone changes the workflow file in a PR.
 | `VERCEL_ORG_ID`           | `vercel link` locally, then read `.vercel/project.json`                                                                                         |
 | `VERCEL_PROJECT_ID`       | same file                                                                                                                                       |
 
-**Variables** (`production`) — public URLs, so not secrets:
+**Variables** (`production-deploy`) — public URLs, so not secrets:
 
 | Variable       | Value                            |
 | -------------- | -------------------------------- |
@@ -189,8 +196,8 @@ means the web app was never updated at all.
 
 One check runs but cannot fail the build:
 
-| Check                                  | Why it is advisory                                                                                     | To promote                                                                                                                |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Check                                  | Why it is advisory                                                                                     | To promote                                                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm audit --prod --audit-level=high` | 20 high advisories, all transitive under `next@14` (postcss and friends) — unfixable without upgrading | merge the Next 15 Dependabot PR, re-check, then drop `continue-on-error` in `security.yml` and add the check to the ruleset |
 
 Leaving it visible-but-advisory is intentional: a gate that everyone routinely
