@@ -246,8 +246,29 @@ and three independent places to verify it:
 
 Merging cannot deploy: three separate mechanisms prevent it.
 
-If `deploy-web` fails inside `vercel build`, the likely cause is that the CLI
-cannot reproduce the dashboard's monorepo build settings. Fallback: drop
+#### Building off-platform has two traps
+
+`vercel build` runs on the GitHub runner, not on Vercel, and two things that
+Vercel's own builder provides are then missing:
+
+- **pnpm.** The CLI shells out to the package manager it detects from the
+  lockfile. Without `pnpm/action-setup` in the job it fails with
+  `spawn pnpm ENOENT`, which reads like a Vercel problem rather than a missing
+  tool on the runner.
+- **`process.env.VERCEL`.** `next.config.js` uses it as the only switch between
+  a standalone server bundle and the serverless output Vercel can route:
+
+  ```js
+  if (process.env.VERCEL) return undefined; // else 'standalone'
+  ```
+
+  Off-platform it is unset, so the build emits standalone, Vercel deploys it
+  successfully, and **every path returns a 404** — the failure 534e294 fixed.
+  `deploy-web` therefore sets `VERCEL: '1'` by hand. `smoke-web` would catch it
+  anyway, but after the bad deploy is already live.
+
+If `deploy-web` still fails inside `vercel build`, the likely cause is that the
+CLI cannot reproduce the dashboard's monorepo build settings. Fallback: drop
 `--prebuilt` and let Vercel build server-side —
 
 ```yaml
