@@ -71,15 +71,15 @@
 
 ---
 
-## ADR-006: Фронт — Next.js App Router + MUI, графік клієнта без Apollo ✅
+## ADR-006: Фронт — Next.js App Router + MUI, графік клієнта без Apollo, FSD-ish ✅
 
-**Контекст.** Потрібен SSR для SEO публічних вакансій і швидкий старт UI без власної дизайн-системи.
+**Контекст.** Потрібен SSR для SEO публічних вакансій і швидкий старт UI без власної дизайн-системи. Потрібна структурована архітектура для фронтенду, щоб він не перетворився на кашу.
 
-**Рішення.** Next.js 14 App Router + React 18 + MUI 5 (тема в `src/theme`). Дані — `graphql-request` + хелпери в `lib/api/*`; форми — `react-hook-form` + `zod` (схеми в `src/domain`); Supabase-клієнти в `lib/supabase` (browser/server через `@supabase/ssr`).
+**Рішення.** Next.js 14 App Router + React 18 + MUI 5 (тема в `src/theme`). Архітектура наближена до Feature-Sliced Design (FSD): `app/` (роути) → `widgets/` (композиція фіч) → `ui-kit/` (примітиви). Дані — `graphql-request` + хелпери в `lib/api/*`; форми — `react-hook-form` + `zod` (схеми в `src/domain`); Supabase-клієнти в `lib/supabase` (browser/server через `@supabase/ssr`). Усі користувацькі рядки локалізуються через `i18n/`.
 
 **Наслідки.**
 - Без Apollo Client: немає нормалізованого кешу — стейт запитів тримаємо просто (своя обгортка/хуки), для прототипу достатньо.
-- На фронті теж легкий поділ шарів: `domain` (zod-схеми) / `application` (хуки, сервіси) / `components` / `lib`.
+- На фронті чіткий поділ шарів: `app/` → `widgets/` → `ui-kit/`, з горизонтальними шарами `domain` (zod-схеми), `application` (хуки, сервіси), `lib` та `i18n`. Жодних крос-імпортів знизу вгору.
 
 ---
 
