@@ -1,0 +1,24 @@
+# Supabase project configuration
+
+project_id = "medboard"
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true
+
+[auth.email.template.confirmation]
+subject = "Підтвердьте адресу · Confirm your Medboard email"
+content_path = "./docs/auth-emails/confirm-signup.uk-en.html"
+
+[auth.email.template.recovery]
+subject = "Скидання пароля Medboard · Reset your password"
+content_path = "./docs/auth-emails/reset-password.html"
+
+[auth.email.template.magic_link]
+subject = "Вхід у Medboard · Your sign-in link"
+content_path = "./docs/auth-emails/magic-link.html"

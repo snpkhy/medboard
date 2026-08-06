@@ -1,8 +1,8 @@
 # MedBoard
 
-Веб-платформа для пошуку роботи медикам. Nx-монорепа: NestJS API (GraphQL) + Next.js (Material UI), PostgreSQL + Redis, Prisma, auth через Supabase. Архітектура — DDD + SOLID.
+Веб-платформа для пошуку роботи медикам. Nx-монорепа: NestJS API (GraphQL, DDD) + Next.js web (MUI, FSD-ish), PostgreSQL + Redis, Prisma, auth через Supabase. Архітектура — DDD + SOLID (API) та Feature-Sliced Design (Web).
 
-Чому все влаштовано саме так — у [docs/ADR.md](docs/ADR.md).
+Єдине джерело правди для AI-агентів (Claude, Cursor, Antigravity) — [AGENTS.md](AGENTS.md). Чому все влаштовано саме так — у [docs/ADR.md](docs/ADR.md).
 
 ## Стек
 
@@ -43,17 +43,16 @@ medboard/
 │   │           ├── jobs/             ← так само
 │   │           ├── applications/     ← placeholder (за тією ж схемою)
 │   │           └── chats/            ← в розробці (гілка backend/chats)
-│   └── web/                          Next.js + MUI
+│   └── web/                          Next.js + MUI (FSD-ish)
 │       └── src/
-│           ├── app/                  App Router: лендінг, /jobs, (auth)/login|register
+│           ├── app/                  App Router: роути (+ error.tsx, not-found.tsx)
+│           ├── widgets/              Компоненти фіч (Component.tsx + styled.ts + index.ts)
+│           ├── ui-kit/               Перевикористовувані примітиви
+│           ├── application/          Хуки/сервіси (useSignIn, auth.service, useChat)
 │           ├── domain/               zod-схеми (credentials тощо)
-│           ├── application/          хуки/сервіси (useSignIn, useSignUp, auth.service)
-│           ├── components/           auth/, jobs/, layout/, ui/
-│           ├── lib/
-│           │   ├── api/              GraphQL/REST-клієнти до API
-│           │   ├── graphql/          graphql-request клієнт
-│           │   └── supabase/         browser/server клієнти (@supabase/ssr)
-│           └── theme/
+│           ├── lib/                  API-клієнти, Supabase, env, обробка помилок
+│           ├── i18n/                 Словники (en, uk) та I18nProvider
+│           └── theme/                MUI-тема
 ├── libs/
 │   └── shared/
 │       └── types/                    @medboard/shared-types — спільні DTO між web/api
@@ -115,7 +114,7 @@ medboard/
 ## Локальний запуск
 
 ```bash
-# 1. Залежності
+# 1. Залежності (Node 22, pnpm 9)
 pnpm install
 
 # 2. Env: скопіюй і заповни Supabase-ключі (URL, anon key, JWT secret, webhook secret)
