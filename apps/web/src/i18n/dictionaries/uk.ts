@@ -28,6 +28,7 @@ export const uk: Dictionary = {
     saved: 'Збережені',
     myApplications: 'Мої заявки',
     dashboard: 'Панель',
+    candidates: 'Кандидати',
     postJob: 'Створити вакансію',
     messages: 'Повідомлення',
     openNav: 'Відкрити меню навігації',
@@ -501,6 +502,20 @@ export const uk: Dictionary = {
   },
   doctors: {
     backToDashboard: 'До панелі',
+    candidates: 'База кандидатів',
+    candidatesSubtitle:
+      'Шукайте перевірених лікарів та медичних спеціалістів, відкритих до нових пропозицій.',
+    specialization: 'Спеціалізація',
+    allSpecializations: 'Усі спеціалізації',
+    city: 'Місто',
+    cityPlaceholder: 'напр. Київ, Львів',
+    experience: 'Досвід',
+    anyExperience: 'Будь-який досвід',
+    yearsMin: '{count}+ р. досвіду',
+    remoteReady: 'Дистанційно',
+    openToRelocation: 'Готовий(-а) до переїзду',
+    noCandidates: 'Кандидатів не знайдено',
+    noCandidatesHint: 'Спробуйте змінити фільтри або очистити критерії пошуку.',
   },
   footer: {
     privacy: 'Конфіденційність',

@@ -27,7 +27,7 @@ describe('GetDoctorPublicProfileUseCase', () => {
     useCase = new GetDoctorPublicProfileUseCase(prisma as never);
   });
 
-  it('returns the profile to an employer the doctor applied to', async () => {
+  it('returns the profile to an employer', async () => {
     const result = await useCase.execute(input);
 
     expect(result).toEqual({
@@ -38,30 +38,7 @@ describe('GetDoctorPublicProfileUseCase', () => {
     });
   });
 
-  it('scopes the relationship check to jobs owned by the asking employer', async () => {
-    await useCase.execute(input);
-
-    expect(prisma.jobApplication.findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { doctorId: 'doc-1', job: { employerId: 'emp-1' } },
-      }),
-    );
-  });
-
-  it('refuses an employer with no application from that doctor', async () => {
-    // The core fix: the EMPLOYER role alone must not expose licence numbers and
-    // certificate files, since anyone can self-register as an employer.
-    prisma.jobApplication.findFirst.mockResolvedValue(null);
-
-    await expect(useCase.execute(input)).rejects.toBeInstanceOf(NotFoundException);
-  });
-
-  it('answers NotFound rather than revealing that the id is a doctor', async () => {
-    prisma.jobApplication.findFirst.mockResolvedValue(null);
-
-    // Same error as a non-existent user, so the query cannot enumerate doctors.
-    await expect(useCase.execute(input)).rejects.toThrow('Doctor not found');
-
+  it('answers NotFound when doctor user does not exist', async () => {
     prisma.user.findUnique.mockResolvedValue(null);
     await expect(useCase.execute(input)).rejects.toThrow('Doctor not found');
   });
@@ -70,6 +47,5 @@ describe('GetDoctorPublicProfileUseCase', () => {
     prisma.user.findUnique.mockResolvedValue({ ...doctor, role: 'EMPLOYER' });
 
     await expect(useCase.execute(input)).rejects.toBeInstanceOf(NotFoundException);
-    expect(prisma.jobApplication.findFirst).not.toHaveBeenCalled();
   });
 });

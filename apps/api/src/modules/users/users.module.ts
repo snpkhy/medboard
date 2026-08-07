@@ -7,6 +7,7 @@ import { GetCertificatesUseCase } from './application/use-cases/get-certificates
 import { GetDoctorPublicProfileUseCase } from './application/use-cases/get-doctor-public-profile.use-case';
 import { GetUserUseCase } from './application/use-cases/get-user.use-case';
 import { RegisterUserUseCase } from './application/use-cases/register-user.use-case';
+import { SearchDoctorsUseCase } from './application/use-cases/search-doctors.use-case';
 import { UpdateDoctorProfileUseCase } from './application/use-cases/update-doctor-profile.use-case';
 import { UpdateEmployerProfileUseCase } from './application/use-cases/update-employer-profile.use-case';
 import { USER_REPOSITORY } from './domain/repositories/user.repository';
@@ -28,6 +29,7 @@ import { UsersResolver } from './presentation/graphql/users.resolver';
     DeleteCertificateUseCase,
     GetCertificatesUseCase,
     GetDoctorPublicProfileUseCase,
+    SearchDoctorsUseCase,
     UsersResolver,
     CertificatesResolver,
     DoctorProfileCertificatesResolver,

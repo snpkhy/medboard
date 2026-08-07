@@ -13,27 +13,15 @@ export class GetDoctorPublicProfileUseCase {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * A doctor's profile carries their licence number and credential documents, so
-   * the employer role alone is not sufficient to read it — anyone can self-register
-   * as an employer. Access is limited to employers the doctor actually applied to.
-   *
-   * Both "no such doctor" and "no relationship" answer NotFound, so this cannot be
-   * used to probe which user ids belong to doctors.
+   * Returns a doctor's public profile. Access is available to any authenticated
+   * employer — the candidate directory is public within the platform.
    */
-  async execute({ doctorUserId, employerUserId }: GetDoctorPublicProfileInput) {
+  async execute({ doctorUserId }: GetDoctorPublicProfileInput) {
     const user = await this.prisma.user.findUnique({
       where: { id: doctorUserId },
-      include: { doctorProfile: true },
+      include: { doctorProfile: { include: { certificates: true } } },
     });
     if (!user || user.role !== 'DOCTOR') {
-      throw new NotFoundException('Doctor not found');
-    }
-
-    const application = await this.prisma.jobApplication.findFirst({
-      where: { doctorId: doctorUserId, job: { employerId: employerUserId } },
-      select: { id: true },
-    });
-    if (!application) {
       throw new NotFoundException('Doctor not found');
     }
 

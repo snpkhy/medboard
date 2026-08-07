@@ -57,6 +57,7 @@ export function AppHeader() {
 
   const isActive = (href: string) => {
     if (href === '/jobs') return pathname.startsWith('/jobs') && pathname !== '/jobs/new';
+    if (href === '/doctors') return pathname.startsWith('/doctors');
     if (href === '/messages') return pathname.startsWith('/messages');
     return pathname === href;
   };
@@ -81,6 +82,7 @@ export function AppHeader() {
       navItems.push({ label: t('nav.saved'), href: '/saved' });
       navItems.push({ label: t('nav.myApplications'), href: '/applications' });
     } else if (role === 'EMPLOYER') {
+      navItems.push({ label: t('nav.candidates'), href: '/doctors' });
       navItems.push({ label: t('nav.dashboard'), href: '/dashboard' });
       navItems.push({ label: t('nav.postJob'), href: '/jobs/new' });
     }
