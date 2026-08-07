@@ -16,7 +16,10 @@ function graphqlUpstream() {
   const explicit = process.env.GRAPHQL_INTERNAL_URL;
   if (explicit) return explicit;
 
-  const api = process.env.API_INTERNAL_URL ?? 'http://127.0.0.1:3001/api';
+  const api =
+    process.env.API_INTERNAL_URL ??
+    process.env.NEXT_PUBLIC_API_URL ??
+    'http://127.0.0.1:3001/api';
   return api.replace(/\/api\/?$/, '') + '/graphql';
 }
 
