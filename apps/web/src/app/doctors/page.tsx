@@ -18,7 +18,10 @@ function parsePage(sp: SearchParams): number {
 }
 
 function buildFilter(sp: SearchParams): DoctorSearchFilter {
-  const one = (k: string) => (typeof sp[k] === 'string' ? (sp[k] as string) : undefined);
+  const one = (k: string) => {
+    const v = sp[k];
+    return typeof v === 'string' && v.trim() ? v.trim() : undefined;
+  };
   const page = parsePage(sp);
   const minExpRaw = parseInt(one('minExperience') ?? '', 10);
   return {
