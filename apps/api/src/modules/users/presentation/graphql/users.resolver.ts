@@ -3,10 +3,13 @@ import { Args, Mutation, Parent, Query, ResolveField, Resolver } from '@nestjs/g
 import { CurrentUser } from '../../../auth/presentation/decorators/current-user.decorator';
 import { Roles } from '../../../auth/presentation/decorators/roles.decorator';
 import { GetUserUseCase } from '../../application/use-cases/get-user.use-case';
+import { SearchDoctorsUseCase } from '../../application/use-cases/search-doctors.use-case';
 import { UpdateDoctorProfileUseCase } from '../../application/use-cases/update-doctor-profile.use-case';
 import { UpdateEmployerProfileUseCase } from '../../application/use-cases/update-employer-profile.use-case';
 
 import { DoctorProfileType } from './doctor-profile.type';
+import { DoctorSearchResultType } from './doctor-search-result.type';
+import { DoctorSearchInput } from './doctor-search.input';
 import { EmployerProfileType } from './employer-profile.type';
 import { UpdateDoctorProfileInput } from './update-doctor-profile.input';
 import { UpdateEmployerProfileInput } from './update-employer-profile.input';
@@ -18,7 +21,16 @@ export class UsersResolver {
     private readonly getUserUseCase: GetUserUseCase,
     private readonly updateDoctorProfileUseCase: UpdateDoctorProfileUseCase,
     private readonly updateEmployerProfileUseCase: UpdateEmployerProfileUseCase,
+    private readonly searchDoctorsUseCase: SearchDoctorsUseCase,
   ) {}
+
+  @Query(() => DoctorSearchResultType, { name: 'searchDoctors' })
+  @Roles('EMPLOYER')
+  async searchDoctors(
+    @Args('filter', { nullable: true }) filter?: DoctorSearchInput,
+  ): Promise<DoctorSearchResultType> {
+    return this.searchDoctorsUseCase.execute(filter ?? {});
+  }
 
   @Query(() => UserType, { name: 'me' })
   async me(@CurrentUser() user: { id: string }): Promise<UserType> {
