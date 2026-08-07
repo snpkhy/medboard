@@ -23,9 +23,36 @@ export const Inner = styled(Container)(({ theme }) =>
   }),
 );
 
+export const BrandBlock = styled(Box)(({ theme }) =>
+  theme.unstable_sx({
+    display: 'flex',
+    alignItems: 'center',
+    gap: 1.75,
+    flexWrap: 'wrap',
+  }),
+);
+
 export const Copyright = styled(Typography)(({ theme }) =>
   theme.unstable_sx({ color: 'brand.muted', fontSize: 13 }),
 );
+
+export const AuthorBadge = styled(Typography)(({ theme }) =>
+  theme.unstable_sx({
+    color: 'brand.muted',
+    fontSize: 13,
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 0.5,
+  }),
+) as typeof Typography;
+
+export const AuthorName = styled(Typography)(({ theme }) =>
+  theme.unstable_sx({
+    color: 'text.primary',
+    fontWeight: 650,
+    fontSize: 'inherit',
+  }),
+) as typeof Typography;
 
 export const LinkRow = styled(Box)(({ theme }) =>
   theme.unstable_sx({
