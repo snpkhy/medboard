@@ -85,9 +85,12 @@ const JOB_QUERY = gql`
   }
 `;
 
-export async function fetchJobs(filter: JobFilter = {}): Promise<JobsPage | null> {
+export async function fetchJobs(
+  filter: JobFilter = {},
+  client: GraphQLClient = gqlClient,
+): Promise<JobsPage | null> {
   try {
-    const data = await gqlClient.request<{ jobs: JobsPage }>(JOBS_QUERY, { filter });
+    const data = await client.request<{ jobs: JobsPage }>(JOBS_QUERY, { filter });
     return data.jobs;
   } catch (err) {
     console.error('FETCH JOBS ERROR:', err);
@@ -95,9 +98,12 @@ export async function fetchJobs(filter: JobFilter = {}): Promise<JobsPage | null
   }
 }
 
-export async function fetchJob(id: string): Promise<JobDetail | null> {
+export async function fetchJob(
+  id: string,
+  client: GraphQLClient = gqlClient,
+): Promise<JobDetail | null> {
   try {
-    const data = await gqlClient.request<{ job: JobDetail }>(JOB_QUERY, { id });
+    const data = await client.request<{ job: JobDetail }>(JOB_QUERY, { id });
     return data.job;
   } catch {
     return null;

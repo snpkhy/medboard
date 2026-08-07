@@ -6,6 +6,8 @@ import { AppHeader } from '../../../widgets/AppHeader';
 
 import { DoctorProfileView } from './DoctorProfileView';
 
+export const dynamic = 'force-dynamic';
+
 export default async function DoctorPublicProfilePage({ params }: { params: { id: string } }) {
   let doctor;
   try {

@@ -223,14 +223,20 @@ export function JobForm({ mode, initial }: JobFormProps) {
             </Grid>
 
             <Grid item xs={12} sm={6}>
-              <TextField
-                label={t('jobForm.shiftSchedule')}
-                placeholder={t('jobForm.shiftPlaceholder')}
-                fullWidth
-                variant="outlined"
-                value={shift}
-                onChange={(e) => setShift(e.target.value)}
-              />
+              <FormControl fullWidth>
+                <InputLabel>{t('jobForm.shiftSchedule')}</InputLabel>
+                <Select
+                  value={shift}
+                  label={t('jobForm.shiftSchedule')}
+                  onChange={(e) => setShift(e.target.value)}
+                >
+                  <MenuItem value="">{t('jobForm.notSpecified')}</MenuItem>
+                  <MenuItem value="DAY">{t('jobs.shifts.DAY')}</MenuItem>
+                  <MenuItem value="NIGHT">{t('jobs.shifts.NIGHT')}</MenuItem>
+                  <MenuItem value="ROTATING">{t('jobs.shifts.ROTATING')}</MenuItem>
+                  <MenuItem value="WEEKEND">{t('jobs.shifts.WEEKEND')}</MenuItem>
+                </Select>
+              </FormControl>
             </Grid>
 
             <Grid item xs={12} sm={6}>

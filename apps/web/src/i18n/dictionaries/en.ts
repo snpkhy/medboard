@@ -290,6 +290,7 @@ export const en = {
     contract: 'Contract',
     locum: 'Locum',
     internship: 'Internship',
+    notSpecified: 'Not specified',
     shiftSchedule: 'Shift / work schedule',
     shiftPlaceholder: 'e.g. Day, 24-hour',
     requiredExperience: 'Required experience',

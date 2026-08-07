@@ -290,6 +290,7 @@ export const uk: Dictionary = {
     contract: 'Контракт',
     locum: 'Тимчасове заміщення',
     internship: 'Стажування',
+    notSpecified: 'Не вказано',
     shiftSchedule: 'Зміна / графік роботи',
     shiftPlaceholder: 'напр. Денна, 24-годинна',
     requiredExperience: 'Необхідний досвід',

@@ -30,4 +30,5 @@ export const GRAPHQL_URL = resolveGraphqlUrl();
 
 export const gqlClient = new GraphQLClient(GRAPHQL_URL, {
   credentials: 'include',
+  fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
 });
