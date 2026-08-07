@@ -6,9 +6,12 @@ import {
 } from '@medboard/shared-types';
 
 import { fetchJobs } from '../../lib/api/jobs';
+import { createServerGqlClient } from '../../lib/graphql/server';
 import { AppHeader } from '../../widgets/AppHeader';
 
 import { JobsView } from './JobsView';
+
+export const dynamic = 'force-dynamic';
 
 const PAGE_SIZE = 12;
 
@@ -45,7 +48,8 @@ function buildFilter(sp: SearchParams): JobFilter {
 export default async function JobsPage({ searchParams }: { searchParams: SearchParams }) {
   const filter = buildFilter(searchParams);
   const page = parsePage(searchParams);
-  const data = await fetchJobs(filter);
+  const client = await createServerGqlClient();
+  const data = await fetchJobs(filter, client);
 
   return (
     <>

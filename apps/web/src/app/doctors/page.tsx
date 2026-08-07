@@ -6,6 +6,8 @@ import { AppHeader } from '../../widgets/AppHeader';
 
 import { DoctorsView } from './DoctorsView';
 
+export const dynamic = 'force-dynamic';
+
 const PAGE_SIZE = 12;
 
 type SearchParams = Record<string, string | string[] | undefined>;
