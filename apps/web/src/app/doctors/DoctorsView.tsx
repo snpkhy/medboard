@@ -15,11 +15,12 @@ import {
   Typography,
 } from '@mui/material';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { type DoctorsPage, SPECIALIZATIONS } from '@medboard/shared-types';
 
 import { useI18n } from '../../i18n/I18nProvider';
+import { fetchDoctors } from '../../lib/api/users';
 import { TogglePill } from '../../ui-kit/TogglePillGroup';
 import { DoctorCard } from '../../widgets/DoctorCard';
 import { RoleGuard } from '../../widgets/RoleGuard';
@@ -30,15 +31,37 @@ interface Props {
   pageSize: number;
 }
 
-export function DoctorsView({ data, page, pageSize }: Props) {
+export function DoctorsView({ data: initialData, page, pageSize }: Props) {
   const { t } = useI18n();
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  const [data, setData] = useState<DoctorsPage | null>(initialData);
   const [specialization, setSpecialization] = useState(searchParams.get('specialization') ?? '');
   const [city, setCity] = useState(searchParams.get('city') ?? '');
   const [minExp, setMinExp] = useState(searchParams.get('minExperience') ?? '');
   const [remoteOnly, setRemoteOnly] = useState(searchParams.get('openToRemote') === 'true');
+
+  useEffect(() => {
+    setData(initialData);
+  }, [initialData]);
+
+  useEffect(() => {
+    if (initialData === null) {
+      const minExpRaw = parseInt(searchParams.get('minExperience') ?? '', 10);
+      fetchDoctors({
+        specialization: searchParams.get('specialization') || undefined,
+        city: searchParams.get('city') || undefined,
+        minExperience: Number.isFinite(minExpRaw) && minExpRaw > 0 ? minExpRaw : undefined,
+        openToRemote: searchParams.get('openToRemote') === 'true' ? true : undefined,
+        openToRelocation: searchParams.get('openToRelocation') === 'true' ? true : undefined,
+        limit: pageSize,
+        offset: (page - 1) * pageSize,
+      }).then((res) => {
+        if (res) setData(res);
+      });
+    }
+  }, [initialData, searchParams, page, pageSize]);
 
   const totalPages = data ? Math.ceil(data.total / pageSize) : 0;
 
