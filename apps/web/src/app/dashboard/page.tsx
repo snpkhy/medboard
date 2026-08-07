@@ -35,6 +35,7 @@ import { startConversation } from '../../lib/api/chats';
 import { fetchMyJobs, publishJob, closeJob } from '../../lib/api/jobs';
 import { getErrorMessage } from '../../lib/errors';
 import { getJobStatusStyle, getAppStatusStyle } from '../../lib/format';
+import { getSpecializationLabel } from '../../lib/specializations';
 import { EmptyState, useToast } from '../../ui-kit';
 import { AppHeader } from '../../widgets/AppHeader';
 import { RoleGuard } from '../../widgets/RoleGuard';
@@ -345,7 +346,7 @@ function EmployerDashboardContent() {
                                   {job.title}
                                 </TruncatedTitle>
                                 <Typography variant="body2" color="text.secondary" fontWeight={600}>
-                                  {job.specialization}
+                                  {getSpecializationLabel(job.specialization, t)}
                                 </Typography>
                               </JobTitleBox>
                               <JobStatusChip
@@ -503,7 +504,9 @@ function EmployerDashboardContent() {
                                             color="text.secondary"
                                             fontWeight={600}
                                           >
-                                            {profile.specialization || t('common.doctor')} •{' '}
+                                            {getSpecializationLabel(profile.specialization, t) ||
+                                              t('common.doctor')}{' '}
+                                            •{' '}
                                             {t('dashboard.yrsExperience', {
                                               count: profile.yearsOfExp || 0,
                                             })}

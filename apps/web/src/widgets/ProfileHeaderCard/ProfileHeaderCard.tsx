@@ -1,8 +1,12 @@
+'use client';
+
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 import { Stack, Typography } from '@mui/material';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import type { User } from '../../lib/api/users';
+import { getSpecializationLabel } from '../../lib/specializations';
 
 import { ProfileCompletenessMeter } from './ProfileCompletenessMeter';
 import {
@@ -32,6 +36,7 @@ function getInitials(user: User): string {
 }
 
 export function ProfileHeaderCard({ user }: { user: User }) {
+  const { t } = useI18n();
   const fullName =
     [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email || 'My profile';
   const isDoctor = user.role === 'DOCTOR';
@@ -54,7 +59,7 @@ export function ProfileHeaderCard({ user }: { user: User }) {
             <FullName variant="h5" fontWeight={800}>
               {fullName}
             </FullName>
-            <RoleChip label={isDoctor ? 'Doctor' : 'Employer'} size="small" />
+            <RoleChip label={isDoctor ? t('common.doctor') : t('common.employer')} size="small" />
           </Stack>
 
           {user.email && (
@@ -72,7 +77,7 @@ export function ProfileHeaderCard({ user }: { user: User }) {
                       <WorkOutlineOutlinedIcon />
                     </MetaIconWrap>
                     <Typography variant="body2" color="text.secondary" fontWeight={650}>
-                      {specialization}
+                      {getSpecializationLabel(specialization, t)}
                     </Typography>
                   </Stack>
                 )}

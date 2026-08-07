@@ -21,6 +21,7 @@ import { type DoctorsPage, SPECIALIZATIONS } from '@medboard/shared-types';
 
 import { useI18n } from '../../i18n/I18nProvider';
 import { fetchDoctors } from '../../lib/api/users';
+import { getSpecializationLabel } from '../../lib/specializations';
 import { TogglePill } from '../../ui-kit/TogglePillGroup';
 import { DoctorCard } from '../../widgets/DoctorCard';
 import { RoleGuard } from '../../widgets/RoleGuard';
@@ -112,7 +113,7 @@ export function DoctorsView({ data: initialData, page, pageSize }: Props) {
               <MenuItem value="">{t('doctors.allSpecializations')}</MenuItem>
               {SPECIALIZATIONS.map((s) => (
                 <MenuItem key={s} value={s}>
-                  {s}
+                  {getSpecializationLabel(s, t)}
                 </MenuItem>
               ))}
             </Select>

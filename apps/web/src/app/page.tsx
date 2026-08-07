@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { SPECIALIZATIONS } from '@medboard/shared-types';
 
 import { useI18n } from '../i18n/I18nProvider';
+import { getSpecializationLabel } from '../lib/specializations';
 import { LanguageSwitcher } from '../ui-kit/LanguageSwitcher';
 import { Logo } from '../ui-kit/Logo';
 import { Monogram } from '../ui-kit/Monogram';
@@ -333,7 +334,7 @@ export default function HomePage() {
         <SpecialtyGrid>
           {SPECIALTIES.map((s) => (
             <SpecialtyTile key={s} href={`/jobs?specializations=${encodeURIComponent(s)}`}>
-              <SpecialtyName component="span">{s}</SpecialtyName>
+              <SpecialtyName component="span">{getSpecializationLabel(s, t)}</SpecialtyName>
               <SpecialtyArrow />
             </SpecialtyTile>
           ))}

@@ -22,6 +22,7 @@ import { useI18n } from '../../i18n/I18nProvider';
 // TODO(fsd-migration): repoint to ../../ui-kit/DynamicListInput once it moves into ui-kit/.
 import { createJob, publishJob, updateJob } from '../../lib/api/jobs';
 import { getErrorMessage } from '../../lib/errors';
+import { getSpecializationLabel } from '../../lib/specializations';
 import { DynamicListInput } from '../../ui-kit/DynamicListInput';
 
 import {
@@ -198,7 +199,7 @@ export function JobForm({ mode, initial }: JobFormProps) {
                 >
                   {SPECIALIZATIONS.map((s) => (
                     <MenuItem key={s} value={s}>
-                      {s}
+                      {getSpecializationLabel(s, t)}
                     </MenuItem>
                   ))}
                 </Select>

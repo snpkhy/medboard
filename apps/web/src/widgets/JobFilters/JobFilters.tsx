@@ -8,8 +8,6 @@ import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import { Collapse, InputAdornment } from '@mui/material';
 import { useMemo, useState } from 'react';
 
-import { SPECIALIZATIONS } from '@medboard/shared-types';
-
 import {
   EMPLOYMENT_TYPE_OPTIONS,
   SHIFT_OPTIONS,
@@ -18,6 +16,7 @@ import {
 } from '../../application/jobs/job-filter-options';
 import { useJobsQuery } from '../../application/jobs/JobsQueryProvider';
 import { useI18n } from '../../i18n/I18nProvider';
+import { SPECIALIZATIONS, getSpecializationLabel } from '../../lib/specializations';
 import { DebouncedTextField } from '../../ui-kit/DebouncedTextField';
 import { TogglePill, TogglePillGroup } from '../../ui-kit/TogglePillGroup';
 
@@ -147,10 +146,15 @@ function SpecialtyFilter() {
     const needle = query.toLowerCase();
     if (!needle) return SPECIALIZATIONS as readonly string[];
     // Selected options stay visible so a filter can always be un-ticked.
-    return SPECIALIZATIONS.filter(
-      (option) => option.toLowerCase().includes(needle) || selected.includes(option),
-    );
-  }, [query, selected]);
+    return SPECIALIZATIONS.filter((option) => {
+      const localized = getSpecializationLabel(option, t).toLowerCase();
+      return (
+        option.toLowerCase().includes(needle) ||
+        localized.includes(needle) ||
+        selected.includes(option)
+      );
+    });
+  }, [query, selected, t]);
 
   // While searching, every match is shown — the result set is already narrow.
   const collapsed = !query && !showAll && matches.length > SPECIALTY_PREVIEW_COUNT;
@@ -183,7 +187,7 @@ function SpecialtyFilter() {
         {visible.map((option) => (
           <CheckRow
             key={option}
-            label={option}
+            label={getSpecializationLabel(option, t)}
             checked={selected.includes(option)}
             onToggle={() => toggleMulti('specializations', option)}
           />

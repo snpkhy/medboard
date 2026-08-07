@@ -12,6 +12,7 @@ import { type JobSummary } from '@medboard/shared-types';
 import { employmentTypeKey, shiftKey } from '../../application/jobs/job-filter-options';
 import { useI18n } from '../../i18n/I18nProvider';
 import { formatSalary, relativePosted, salaryPeriodKeys } from '../../lib/format';
+import { getSpecializationLabel } from '../../lib/specializations';
 import { SaveJobButton } from '../SaveJobButton';
 
 import {
@@ -109,7 +110,10 @@ export function JobCard({ job }: Props) {
 
             <Stack direction="row" spacing={1.5} alignItems="center">
               {posted && <PostedText component="span">{posted}</PostedText>}
-              <SpecializationChip label={job.specialization} size="small" />
+              <SpecializationChip
+                label={getSpecializationLabel(job.specialization, t)}
+                size="small"
+              />
             </Stack>
           </FooterRow>
         </CardBody>
