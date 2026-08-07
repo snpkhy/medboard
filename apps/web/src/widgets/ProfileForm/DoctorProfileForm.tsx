@@ -35,6 +35,7 @@ import { useProfileDraft } from '../../application/profile/ProfileDraftProvider'
 import { useI18n } from '../../i18n/I18nProvider';
 import { updateDoctorProfile, type User } from '../../lib/api/users';
 import { getErrorMessage } from '../../lib/errors';
+import { getSpecializationLabel } from '../../lib/specializations';
 import { DynamicListInput } from '../../ui-kit/DynamicListInput';
 import { TogglePill, TogglePillGroup, TogglePillRow } from '../../ui-kit/TogglePillGroup';
 
@@ -210,7 +211,7 @@ export function DoctorProfileForm({ user }: { user: User }) {
                     >
                       {specializationOptions.map((s) => (
                         <MenuItem key={s} value={s}>
-                          {s}
+                          {getSpecializationLabel(s, t)}
                         </MenuItem>
                       ))}
                     </Select>

@@ -10,6 +10,7 @@ import Link from 'next/link';
 
 import { useI18n } from '../../../i18n/I18nProvider';
 import { type DoctorPublicProfile } from '../../../lib/api/users';
+import { getSpecializationLabel } from '../../../lib/specializations';
 
 import {
   BackButton,
@@ -44,8 +45,13 @@ export function DoctorProfileView({ doctor }: { doctor: DoctorPublicProfile }) {
   const certificates = profile?.certificates ?? [];
 
   return (
-    <PageContainer maxWidth="md">
-      <BackButton component={Link} href="/dashboard" startIcon={<ArrowBackIcon />}>
+    <PageContainer maxWidth="lg">
+      <BackButton
+        component={Link}
+        href="/doctors"
+        startIcon={<ArrowBackIcon />}
+        sx={{ textTransform: 'none', mb: 3 }}
+      >
         {t('doctors.backToDashboard')}
       </BackButton>
 
@@ -63,7 +69,7 @@ export function DoctorProfileView({ doctor }: { doctor: DoctorPublicProfile }) {
                     <WorkOutlineOutlinedIcon />
                   </MetaIconWrap>
                   <Typography color="text.secondary" fontWeight={650}>
-                    {profile.specialization}
+                    {getSpecializationLabel(profile.specialization, t)}
                     {profile.yearsOfExp != null &&
                       ` · ${t('dashboard.yrsExperience', { count: profile.yearsOfExp })}`}
                   </Typography>

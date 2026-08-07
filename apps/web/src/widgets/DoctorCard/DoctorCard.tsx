@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { type DoctorSummary } from '@medboard/shared-types';
 
 import { useI18n } from '../../i18n/I18nProvider';
+import { getSpecializationLabel } from '../../lib/specializations';
 
 import {
   ActionArea,
@@ -46,7 +47,7 @@ export function DoctorCard({ doctor }: Props) {
             <ContentColumn>
               <DoctorName variant="h6">{fullName}</DoctorName>
               <Specialization variant="body2">
-                {doctor.specialization || t('common.doctor')}
+                {getSpecializationLabel(doctor.specialization, t) || t('common.doctor')}
               </Specialization>
             </ContentColumn>
           </Stack>

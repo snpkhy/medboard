@@ -3,6 +3,7 @@
 import { employmentTypeKey, shiftKey } from '../../application/jobs/job-filter-options';
 import { useJobsQuery } from '../../application/jobs/JobsQueryProvider';
 import { useI18n } from '../../i18n/I18nProvider';
+import { getSpecializationLabel } from '../../lib/specializations';
 
 import { ChipsRow, ClearAllChip, FilterChip, RowLabel } from './styled';
 
@@ -37,7 +38,7 @@ export function ActiveFilterChips() {
   for (const value of getMulti('specializations')) {
     chips.push({
       id: `specializations:${value}`,
-      label: value,
+      label: getSpecializationLabel(value, t),
       onDelete: () => toggleMulti('specializations', value),
     });
   }

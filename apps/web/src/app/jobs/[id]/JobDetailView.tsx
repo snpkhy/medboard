@@ -15,6 +15,7 @@ import { type JobDetail } from '@medboard/shared-types';
 import { employmentTypeKey, shiftKey } from '../../../application/jobs/job-filter-options';
 import { useI18n } from '../../../i18n/I18nProvider';
 import { formatSalary, salaryPeriodKeys } from '../../../lib/format';
+import { getSpecializationLabel } from '../../../lib/specializations';
 import { ApplySection } from '../../../widgets/ApplySection';
 import { SaveJobButton } from '../../../widgets/SaveJobButton';
 
@@ -165,7 +166,7 @@ export function JobDetailView({ job }: { job: JobDetail }) {
             <Fact
               icon={<AutoAwesomeOutlinedIcon />}
               label={t('jobs.specialization')}
-              value={job.specialization}
+              value={getSpecializationLabel(job.specialization, t)}
             />
           </FactsGrid>
 
