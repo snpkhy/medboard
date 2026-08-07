@@ -1,6 +1,7 @@
 import { type DoctorSearchFilter } from '@medboard/shared-types';
 
 import { fetchDoctors } from '../../lib/api/users';
+import { createServerGqlClient } from '../../lib/graphql/server';
 import { AppHeader } from '../../widgets/AppHeader';
 
 import { DoctorsView } from './DoctorsView';
@@ -32,7 +33,8 @@ function buildFilter(sp: SearchParams): DoctorSearchFilter {
 export default async function DoctorsPage({ searchParams }: { searchParams: SearchParams }) {
   const filter = buildFilter(searchParams);
   const page = parsePage(searchParams);
-  const data = await fetchDoctors(filter);
+  const client = await createServerGqlClient();
+  const data = await fetchDoctors(filter, client);
 
   return (
     <>

@@ -331,9 +331,12 @@ const SEARCH_DOCTORS_QUERY = gql`
   }
 `;
 
-export async function fetchDoctors(filter: DoctorSearchFilter = {}): Promise<DoctorsPage | null> {
+export async function fetchDoctors(
+  filter: DoctorSearchFilter = {},
+  client: GraphQLClient = gqlClient,
+): Promise<DoctorsPage | null> {
   try {
-    const data = await gqlClient.request<{ searchDoctors: DoctorsPage }>(SEARCH_DOCTORS_QUERY, {
+    const data = await client.request<{ searchDoctors: DoctorsPage }>(SEARCH_DOCTORS_QUERY, {
       filter,
     });
     return data.searchDoctors;
