@@ -86,7 +86,6 @@ describe('SearchDoctorsUseCase', () => {
         where: {
           role: 'DOCTOR',
           doctorProfile: {
-            isNot: null,
             specialization: { contains: 'cardio', mode: 'insensitive' },
             city: { contains: 'kyiv', mode: 'insensitive' },
             yearsOfExp: { gte: 5 },

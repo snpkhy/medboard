@@ -55,10 +55,14 @@ export class SearchDoctorsUseCase {
       profileWhere.openToRelocation = true;
     }
 
-    const where = {
+    const hasProfileFilter = Object.keys(profileWhere).length > 0;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const where: Record<string, any> = {
       role: 'DOCTOR' as const,
-      doctorProfile: { isNot: null, ...profileWhere },
     };
+    if (hasProfileFilter) {
+      where.doctorProfile = profileWhere;
+    }
 
     const [users, total] = await Promise.all([
       this.prisma.user.findMany({
@@ -74,19 +78,18 @@ export class SearchDoctorsUseCase {
     const items: DoctorSummaryResult[] = [];
     for (const u of users) {
       const p = u.doctorProfile;
-      if (!p) continue;
       items.push({
         userId: u.id,
         firstName: u.firstName,
         lastName: u.lastName,
-        specialization: p.specialization,
-        yearsOfExp: p.yearsOfExp,
-        bio: p.bio ? p.bio.slice(0, 200) : null,
-        city: p.city,
-        country: p.country,
-        openToRemote: p.openToRemote,
-        openToRelocation: p.openToRelocation,
-        availableFrom: p.availableFrom,
+        specialization: p?.specialization || '',
+        yearsOfExp: p?.yearsOfExp ?? 0,
+        bio: p?.bio ? p.bio.slice(0, 200) : null,
+        city: p?.city ?? null,
+        country: p?.country ?? null,
+        openToRemote: p?.openToRemote ?? false,
+        openToRelocation: p?.openToRelocation ?? false,
+        availableFrom: p?.availableFrom ?? null,
       });
     }
 

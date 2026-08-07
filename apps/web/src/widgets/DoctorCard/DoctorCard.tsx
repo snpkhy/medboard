@@ -45,7 +45,9 @@ export function DoctorCard({ doctor }: Props) {
             <DoctorAvatar>{initials}</DoctorAvatar>
             <ContentColumn>
               <DoctorName variant="h6">{fullName}</DoctorName>
-              <Specialization variant="body2">{doctor.specialization}</Specialization>
+              <Specialization variant="body2">
+                {doctor.specialization || t('common.doctor')}
+              </Specialization>
             </ContentColumn>
           </Stack>
 
