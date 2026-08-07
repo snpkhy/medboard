@@ -59,10 +59,7 @@ export function ProfileHeaderCard({ user }: { user: User }) {
             <FullName variant="h5" fontWeight={800}>
               {fullName}
             </FullName>
-            <RoleChip
-              label={isDoctor ? t('common.doctor') : t('common.employer')}
-              size="small"
-            />
+            <RoleChip label={isDoctor ? t('common.doctor') : t('common.employer')} size="small" />
           </Stack>
 
           {user.email && (
