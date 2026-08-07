@@ -50,7 +50,7 @@ export function toJobSummary(job: Job): JobSummaryReadModel {
     salaryMin: job.salary?.min,
     salaryMax: job.salary?.max,
     salaryPeriod: job.salaryPeriod,
-    currency: job.salary?.currency ?? 'USD',
+    currency: job.salary?.currency ?? 'UAH',
     publishedAt: job.publishedAt,
   };
 }
