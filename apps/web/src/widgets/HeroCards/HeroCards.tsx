@@ -25,24 +25,23 @@ export default function HeroCards() {
   return (
     <Root>
       <JobCard>
-        <JobAvatar>BH</JobAvatar>
+        <JobAvatar>MC</JobAvatar>
 
         <CardBody>
-          <CardTitle>ICU Registered Nurse</CardTitle>
-          <CardSubtitle>Beacon Hill Medical Center</CardSubtitle>
+          <CardTitle>{t('landing.heroJobTitle')}</CardTitle>
+          <CardSubtitle>{t('landing.heroJobOrg')}</CardSubtitle>
         </CardBody>
 
         <SalaryBlock>
-          <SalaryText>$96k-</SalaryText>
-          <SalaryText>$124k</SalaryText>
+          <SalaryText>{t('landing.heroSalaryValue')}</SalaryText>
         </SalaryBlock>
       </JobCard>
 
       <CandidateCard>
-        <CandidateAvatar>JW</CandidateAvatar>
+        <CandidateAvatar>OM</CandidateAvatar>
 
         <CardBody>
-          <CardTitle>James Whitfield</CardTitle>
+          <CardTitle>{t('landing.heroProName')}</CardTitle>
 
           <AvailablePill>
             <AvailableDot />

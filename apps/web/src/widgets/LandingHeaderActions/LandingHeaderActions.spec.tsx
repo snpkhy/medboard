@@ -41,7 +41,7 @@ describe('LandingHeaderActions', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.queryByText('Sign in')).not.toBeInTheDocument();
-    expect(screen.queryByText('Go to app')).not.toBeInTheDocument();
+    expect(screen.queryByText('Dashboard')).not.toBeInTheDocument();
   });
 
   it('shows sign in / get started links when logged out', () => {
@@ -50,10 +50,10 @@ describe('LandingHeaderActions', () => {
 
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/register');
-    expect(screen.queryByText('Go to app')).not.toBeInTheDocument();
+    expect(screen.queryByText('Dashboard')).not.toBeInTheDocument();
   });
 
-  it('shows "Go to app" -> /dashboard plus initials avatar for an employer', () => {
+  it('shows "Dashboard" -> /dashboard plus initials avatar for an employer', () => {
     setAuth({
       isAuthenticated: true,
       role: 'EMPLOYER',
@@ -63,12 +63,12 @@ describe('LandingHeaderActions', () => {
     });
     renderWithI18n(<LandingHeaderActions />);
 
-    expect(screen.getByRole('link', { name: 'Go to app' })).toHaveAttribute('href', '/dashboard');
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/dashboard');
     expect(screen.getByText('AB')).toBeInTheDocument();
     expect(screen.queryByText('Sign in')).not.toBeInTheDocument();
   });
 
-  it('points "Go to app" at /jobs for a doctor', () => {
+  it('points "Dashboard" at /jobs for a doctor', () => {
     setAuth({
       isAuthenticated: true,
       role: 'DOCTOR',
@@ -78,7 +78,7 @@ describe('LandingHeaderActions', () => {
     });
     renderWithI18n(<LandingHeaderActions />);
 
-    expect(screen.getByRole('link', { name: 'Go to app' })).toHaveAttribute('href', '/jobs');
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/jobs');
     expect(screen.getByText('DC')).toBeInTheDocument();
   });
 

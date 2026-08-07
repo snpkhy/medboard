@@ -8,6 +8,7 @@ import Link from 'next/link';
 
 import { SPECIALIZATIONS } from '@medboard/shared-types';
 
+import { useAuth } from '../application/auth/useAuth';
 import { useI18n } from '../i18n/I18nProvider';
 import { getSpecializationLabel } from '../lib/specializations';
 import { LanguageSwitcher } from '../ui-kit/LanguageSwitcher';
@@ -66,11 +67,6 @@ import {
   JobTagRow,
   LandingHeader,
   LandingHeaderContainer,
-  LogoStrip,
-  LogoStripItem,
-  LogoStripItems,
-  LogoStripLabel,
-  LogoStripName,
   ProAvatar,
   ProCard,
   ProName,
@@ -87,11 +83,6 @@ import {
   SpecialtyName,
   SpecialtySection,
   SpecialtyTile,
-  StatBlock,
-  StatDivider,
-  StatLabel,
-  StatsRow,
-  StatValue,
   StepCheckIcon,
   StepPersonIcon,
   StepSearchIcon,
@@ -104,15 +95,6 @@ import {
 } from './styled';
 
 const SPECIALTIES = SPECIALIZATIONS.slice(0, 8);
-
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <StatBlock>
-      <StatValue>{value}</StatValue>
-      <StatLabel>{label}</StatLabel>
-    </StatBlock>
-  );
-}
 
 function HowStep({
   n,
@@ -139,6 +121,20 @@ function HowStep({
 
 export default function HomePage() {
   const { t } = useI18n();
+  const { isAuthenticated, role } = useAuth();
+
+  const employerDestination = isAuthenticated
+    ? role === 'EMPLOYER'
+      ? '/dashboard'
+      : '/doctors'
+    : '/register';
+
+  const hireDestination = isAuthenticated
+    ? role === 'EMPLOYER'
+      ? '/dashboard'
+      : '/jobs'
+    : '/register';
+
   return (
     <Box>
       <LandingHeader component="header">
@@ -148,11 +144,11 @@ export default function HomePage() {
             {(
               [
                 [t('landing.forProfessionals'), '/jobs'],
-                [t('landing.forClinics'), '/register'],
+                [t('landing.forClinics'), employerDestination],
                 [t('landing.howItWorks'), '#how-it-works'],
               ] as const
             ).map(([label, href]) => (
-              <HeaderNavLink key={href} component={Link} href={href}>
+              <HeaderNavLink key={label} component={Link} href={href}>
                 {label}
               </HeaderNavLink>
             ))}
@@ -188,7 +184,7 @@ export default function HomePage() {
               </Button>
               <HeroOutlinedButton
                 component={Link}
-                href="/register"
+                href={hireDestination}
                 variant="outlined"
                 size="large"
                 startIcon={<PeopleOutlineRoundedIcon />}
@@ -196,14 +192,6 @@ export default function HomePage() {
                 {t('landing.hireStaff')}
               </HeroOutlinedButton>
             </HeroCtaRow>
-
-            <StatsRow>
-              <Stat value="18k+" label={t('landing.statVacancies')} />
-              <StatDivider orientation="vertical" flexItem />
-              <Stat value="46k+" label={t('landing.statPros')} />
-              <StatDivider orientation="vertical" flexItem />
-              <Stat value="48 hr" label={t('landing.statTimeToHire')} />
-            </StatsRow>
           </Box>
 
           <HeroVisual>
@@ -211,10 +199,10 @@ export default function HomePage() {
 
             <HeroJobCard>
               <CardHeaderRow>
-                <Monogram name="Beacon Hill Medical Center" size={46} />
+                <Monogram name={t('landing.heroJobOrg')} size={46} />
                 <CardTitleBlock>
-                  <JobCardTitle>ICU Registered Nurse</JobCardTitle>
-                  <JobCardOrg>Beacon Hill Medical Center</JobCardOrg>
+                  <JobCardTitle>{t('landing.heroJobTitle')}</JobCardTitle>
+                  <JobCardOrg>{t('landing.heroJobOrg')}</JobCardOrg>
                 </CardTitleBlock>
                 <UrgentBadge>{t('landing.heroUrgent')}</UrgentBadge>
               </CardHeaderRow>
@@ -238,10 +226,10 @@ export default function HomePage() {
 
             <ProCard>
               <CardHeaderRow>
-                <ProAvatar>JW</ProAvatar>
+                <ProAvatar>OM</ProAvatar>
                 <Box>
-                  <ProName>James Whitfield</ProName>
-                  <ProRole>Critical Care RN · BSN</ProRole>
+                  <ProName>{t('landing.heroProName')}</ProName>
+                  <ProRole>{t('landing.heroProRole')}</ProRole>
                 </Box>
               </CardHeaderRow>
               <AvailablePill>
@@ -258,24 +246,6 @@ export default function HomePage() {
         </HeroContainer>
       </HeroSection>
 
-      <LogoStrip maxWidth="xl">
-        <LogoStripLabel>{t('landing.logoStripLabel')}</LogoStripLabel>
-        <LogoStripItems>
-          {[
-            'Beacon Hill Medical',
-            "Riverside Children's",
-            'Summit Cardiology',
-            'Harbor View Health',
-            'Lakeside Surgical',
-          ].map((c) => (
-            <LogoStripItem key={c}>
-              <Monogram name={c} size={30} radius={9} />
-              <LogoStripName>{c}</LogoStripName>
-            </LogoStripItem>
-          ))}
-        </LogoStripItems>
-      </LogoStrip>
-
       <AudienceGrid maxWidth="xl">
         <AudienceCard href="/jobs">
           <AudienceIconBadge>
@@ -288,7 +258,7 @@ export default function HomePage() {
           </AudienceCta>
         </AudienceCard>
 
-        <AudienceCard href="/register">
+        <AudienceCard href={employerDestination}>
           <AudienceIconBadge>
             <AudienceBusinessIcon />
           </AudienceIconBadge>
@@ -353,7 +323,7 @@ export default function HomePage() {
             </CtaPrimaryButton>
             <CtaSecondaryButton
               component={Link}
-              href="/register"
+              href={hireDestination}
               size="large"
               endIcon={<ArrowForwardRoundedIcon />}
             >

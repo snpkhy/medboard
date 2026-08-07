@@ -5,7 +5,16 @@ import Link from 'next/link';
 import { useI18n } from '../../i18n/I18nProvider';
 import { Logo } from '../../ui-kit/Logo';
 
-import { Copyright, FooterLink, Inner, LinkRow, Root } from './styled';
+import {
+  AuthorBadge,
+  AuthorName,
+  BrandBlock,
+  Copyright,
+  FooterLink,
+  Inner,
+  LinkRow,
+  Root,
+} from './styled';
 
 export function Footer() {
   const { t } = useI18n();
@@ -19,8 +28,16 @@ export function Footer() {
   return (
     <Root component="footer">
       <Inner maxWidth="xl">
-        <Logo size={24} />
-        <Copyright variant="body2">{t('footer.copyright')}</Copyright>
+        <BrandBlock>
+          <Logo size={24} />
+          <Copyright variant="body2">
+            {t('footer.copyright')}
+            <AuthorBadge component="span">
+              {' · '}
+              {t('footer.createdBy')} <AuthorName component="span">Vlad Sapozhnyk</AuthorName>
+            </AuthorBadge>
+          </Copyright>
+        </BrandBlock>
         <LinkRow>
           {footerLinks.map(({ label, href }) => (
             <FooterLink key={href} component={Link} href={href}>
