@@ -246,7 +246,37 @@ and three independent places to verify it:
 
 Merging cannot deploy: three separate mechanisms prevent it.
 
-#### Building off-platform has two traps
+#### Never mark a Vercel variable "Sensitive"
+
+Vercel's variable editor has a **Sensitive** toggle that permanently hides the
+value. Sensitive variables are write-only: Vercel's own builder can read them,
+`vercel pull` cannot. Since `deploy-web` builds off-platform, any variable the
+build needs must not carry that flag.
+
+None of this project's Vercel variables should: `NEXT_PUBLIC_*` are inlined into
+the browser bundle by definition, and `API_INTERNAL_URL` is the API's public URL,
+visible in every network request. The flag hides them from you in the dashboard
+and from nobody else. Real server-side secrets
+(`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_WEBHOOK_SECRET`) live on Render and must
+never be added to the Vercel project at all.
+
+The two failure modes are very different, and the dangerous one is quiet:
+
+| Variable                        | Off-platform build result                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------ |
+| `API_INTERNAL_URL`              | `Invalid rewrite found` — loud, but names neither the variable nor the cause   |
+| `NEXT_PUBLIC_SUPABASE_URL`      | **build succeeds**, placeholder baked into the bundle, auth dead in production |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same                                                                           |
+| `NEXT_PUBLIC_API_WS_URL`        | same — chat and subscriptions dead                                             |
+
+The `Pulled environment is usable` step in `deploy-web` checks for this after
+`vercel pull` and before the build, so the silent case fails loudly instead of
+shipping.
+
+Un-marking Sensitive requires **re-entering the value** — the editor cannot
+prefill what it cannot read, and saving the empty form wipes the variable.
+
+#### Building off-platform has two more traps
 
 `vercel build` runs on the GitHub runner, not on Vercel, and two things that
 Vercel's own builder provides are then missing:
