@@ -218,16 +218,18 @@ export default function HomePage() {
                 <UrgentBadge>{t('landing.heroUrgent')}</UrgentBadge>
               </CardHeaderRow>
               <JobTagRow>
-                {['Boston, MA', 'Full-time', 'Night'].map((tag) => (
-                  <JobTag key={tag}>{tag}</JobTag>
-                ))}
+                {[t('landing.heroJobCity'), t('jobForm.fullTime'), t('jobs.shifts.NIGHT')].map(
+                  (tag) => (
+                    <JobTag key={tag}>{tag}</JobTag>
+                  ),
+                )}
               </JobTagRow>
               <JobCardFooter>
                 <Box>
                   <SalaryLabel>{t('landing.heroSalary')}</SalaryLabel>
                   <SalaryValue>
-                    $96k–$124k
-                    <SalaryUnit component="span">/yr</SalaryUnit>
+                    {t('landing.heroSalaryValue')}
+                    <SalaryUnit component="span">/{t('jobs.perMonth')}</SalaryUnit>
                   </SalaryValue>
                 </Box>
               </JobCardFooter>

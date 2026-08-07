@@ -42,6 +42,7 @@ enum SalaryPeriod {
   YEAR
   WEEK
   HOUR
+  MONTH
 }
 
 enum ApplicationStatus {
@@ -167,8 +168,8 @@ model Job {
   experience     String?
   salaryMin      Int?           @map("salary_min")
   salaryMax      Int?           @map("salary_max")
-  salaryPeriod   SalaryPeriod   @default(YEAR) @map("salary_period")
-  currency       String         @default("USD")
+  salaryPeriod   SalaryPeriod   @default(MONTH) @map("salary_period")
+  currency       String         @default("UAH")
   requirements   String[]
   benefits       String[]
   city           String?

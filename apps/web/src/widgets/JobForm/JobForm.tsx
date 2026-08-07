@@ -62,8 +62,8 @@ export function JobForm({ mode, initial }: JobFormProps) {
   const [salaryMax, setSalaryMax] = useState(
     initial?.salaryMax != null ? String(initial.salaryMax) : '',
   );
-  const [salaryPeriod, setSalaryPeriod] = useState<string>(initial?.salaryPeriod ?? 'YEAR');
-  const [currency, setCurrency] = useState(initial?.currency ?? 'USD');
+  const [salaryPeriod, setSalaryPeriod] = useState<string>(initial?.salaryPeriod ?? 'MONTH');
+  const [currency, setCurrency] = useState(initial?.currency ?? 'UAH');
   const [city, setCity] = useState(initial?.city ?? '');
   const [country, setCountry] = useState(initial?.country ?? '');
   const [remote, setRemote] = useState(initial?.remote ?? false);
@@ -366,6 +366,7 @@ export function JobForm({ mode, initial }: JobFormProps) {
                   label={t('jobForm.payPeriod')}
                   onChange={(e) => setSalaryPeriod(e.target.value)}
                 >
+                  <MenuItem value="MONTH">{t('jobForm.perMonth')}</MenuItem>
                   <MenuItem value="HOUR">{t('jobForm.perHour')}</MenuItem>
                   <MenuItem value="WEEK">{t('jobForm.perWeek')}</MenuItem>
                   <MenuItem value="YEAR">{t('jobForm.perYear')}</MenuItem>

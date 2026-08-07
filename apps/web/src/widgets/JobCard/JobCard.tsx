@@ -11,7 +11,7 @@ import { type JobSummary } from '@medboard/shared-types';
 
 import { employmentTypeKey, shiftKey } from '../../application/jobs/job-filter-options';
 import { useI18n } from '../../i18n/I18nProvider';
-import { formatSalary, relativePosted } from '../../lib/format';
+import { formatSalary, relativePosted, salaryPeriodKeys } from '../../lib/format';
 import { SaveJobButton } from '../SaveJobButton';
 
 import {
@@ -42,16 +42,11 @@ interface Props {
 
 export function JobCard({ job }: Props) {
   const { t, locale } = useI18n();
-  const salary = formatSalary(job);
+  const salary = formatSalary(job, locale);
   const posted = relativePosted(job.publishedAt, locale);
 
   const avatarLetter = (job.employerName || job.title).charAt(0).toUpperCase();
-  const periodLabel =
-    job.salaryPeriod === 'YEAR'
-      ? t('jobs.perYear')
-      : job.salaryPeriod === 'WEEK'
-        ? t('jobs.perWeek')
-        : t('jobs.perHour');
+  const periodLabel = t(salaryPeriodKeys(job.salaryPeriod).short);
 
   return (
     <CardRoot variant="outlined">
