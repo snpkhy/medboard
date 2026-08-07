@@ -503,7 +503,8 @@ export const uk: Dictionary = {
   doctors: {
     backToDashboard: 'До панелі',
     candidates: 'База кандидатів',
-    candidatesSubtitle: 'Шукайте перевірених лікарів та медичних спеціалістів, відкритих до нових пропозицій.',
+    candidatesSubtitle:
+      'Шукайте перевірених лікарів та медичних спеціалістів, відкритих до нових пропозицій.',
     specialization: 'Спеціалізація',
     allSpecializations: 'Усі спеціалізації',
     city: 'Місто',

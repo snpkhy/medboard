@@ -141,9 +141,7 @@ export function DoctorsView({ data, page, pageSize }: Props) {
             <Typography variant="h6" color="text.secondary" fontWeight={700}>
               {t('doctors.noCandidates')}
             </Typography>
-            <Typography color="text.secondary">
-              {t('doctors.noCandidatesHint')}
-            </Typography>
+            <Typography color="text.secondary">{t('doctors.noCandidatesHint')}</Typography>
           </Stack>
         ) : (
           <>

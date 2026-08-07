@@ -1,6 +1,12 @@
 import { gql, type GraphQLClient } from 'graphql-request';
 
-import { type EmploymentType, type SalaryPeriod, type Shift, type DoctorSearchFilter, type DoctorsPage } from '@medboard/shared-types';
+import {
+  type EmploymentType,
+  type SalaryPeriod,
+  type Shift,
+  type DoctorSearchFilter,
+  type DoctorsPage,
+} from '@medboard/shared-types';
 
 import { gqlClient } from '../graphql/client';
 
@@ -325,14 +331,11 @@ const SEARCH_DOCTORS_QUERY = gql`
   }
 `;
 
-export async function fetchDoctors(
-  filter: DoctorSearchFilter = {},
-): Promise<DoctorsPage | null> {
+export async function fetchDoctors(filter: DoctorSearchFilter = {}): Promise<DoctorsPage | null> {
   try {
-    const data = await gqlClient.request<{ searchDoctors: DoctorsPage }>(
-      SEARCH_DOCTORS_QUERY,
-      { filter },
-    );
+    const data = await gqlClient.request<{ searchDoctors: DoctorsPage }>(SEARCH_DOCTORS_QUERY, {
+      filter,
+    });
     return data.searchDoctors;
   } catch (err) {
     console.error('FETCH DOCTORS ERROR:', err);

@@ -25,8 +25,6 @@ export class GetDoctorPublicProfileUseCase {
       throw new NotFoundException('Doctor not found');
     }
 
-
-
     return {
       userId: user.id,
       firstName: user.firstName,
