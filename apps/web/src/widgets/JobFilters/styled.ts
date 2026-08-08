@@ -146,6 +146,12 @@ export const CheckListColumn = styled(Box)(({ theme }) =>
   theme.unstable_sx({ display: 'flex', flexDirection: 'column', gap: 0.25 }),
 );
 
+export const CategorySelectWrapper = styled(Box)(({ theme }) =>
+  theme.unstable_sx({
+    mb: 1.25,
+  }),
+);
+
 export const SpecialtySearchField = styled(TextField)(({ theme }) =>
   theme.unstable_sx({
     mb: 0.75,

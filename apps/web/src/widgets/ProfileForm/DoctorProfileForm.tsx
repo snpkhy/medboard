@@ -10,7 +10,6 @@ import TravelExploreOutlinedIcon from '@mui/icons-material/TravelExploreOutlined
 import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined';
 import {
   FormControl,
-  FormHelperText,
   Grid,
   InputAdornment,
   InputLabel,
@@ -35,9 +34,9 @@ import { useProfileDraft } from '../../application/profile/ProfileDraftProvider'
 import { useI18n } from '../../i18n/I18nProvider';
 import { updateDoctorProfile, type User } from '../../lib/api/users';
 import { getErrorMessage } from '../../lib/errors';
-import { getSpecializationLabel } from '../../lib/specializations';
 import { DynamicListInput } from '../../ui-kit/DynamicListInput';
 import { TogglePill, TogglePillGroup, TogglePillRow } from '../../ui-kit/TogglePillGroup';
+import { CategorizedSpecializationSelect } from '../CategorizedSpecializationSelect';
 
 import {
   FieldGroup,
@@ -202,23 +201,16 @@ export function DoctorProfileForm({ user }: { user: User }) {
                 name="specialization"
                 control={control}
                 render={({ field }) => (
-                  <FormControl fullWidth required error={!!errors.specialization}>
-                    <InputLabel id="specialization-label">{t('profile.specialization')}</InputLabel>
-                    <Select
-                      {...field}
-                      labelId="specialization-label"
-                      label={`${t('profile.specialization')} *`}
-                    >
-                      {specializationOptions.map((s) => (
-                        <MenuItem key={s} value={s}>
-                          {getSpecializationLabel(s, t)}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                    {errors.specialization && (
-                      <FormHelperText>{errors.specialization.message}</FormHelperText>
-                    )}
-                  </FormControl>
+                  <CategorizedSpecializationSelect
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    required
+                    error={!!errors.specialization}
+                    helperText={errors.specialization?.message}
+                    customOptions={specializationOptions}
+                    specializationLabel={`${t('profile.specialization')} *`}
+                  />
                 )}
               />
             </Grid>

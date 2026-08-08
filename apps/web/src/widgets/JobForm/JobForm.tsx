@@ -16,14 +16,14 @@ import {
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 
-import { SPECIALIZATIONS, type JobDetail } from '@medboard/shared-types';
+import { type JobDetail } from '@medboard/shared-types';
 
 import { useI18n } from '../../i18n/I18nProvider';
 // TODO(fsd-migration): repoint to ../../ui-kit/DynamicListInput once it moves into ui-kit/.
 import { createJob, publishJob, updateJob } from '../../lib/api/jobs';
 import { getErrorMessage } from '../../lib/errors';
-import { getSpecializationLabel } from '../../lib/specializations';
 import { DynamicListInput } from '../../ui-kit/DynamicListInput';
+import { CategorizedSpecializationSelect } from '../CategorizedSpecializationSelect';
 
 import {
   ActionButton,
@@ -189,21 +189,12 @@ export function JobForm({ mode, initial }: JobFormProps) {
               />
             </Grid>
 
-            <Grid item xs={12} sm={6}>
-              <FormControl fullWidth required>
-                <InputLabel>{t('jobForm.specialization')}</InputLabel>
-                <Select
-                  value={specialization}
-                  label={`${t('jobForm.specialization')} *`}
-                  onChange={(e) => setSpecialization(e.target.value)}
-                >
-                  {SPECIALIZATIONS.map((s) => (
-                    <MenuItem key={s} value={s}>
-                      {getSpecializationLabel(s, t)}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+            <Grid item xs={12}>
+              <CategorizedSpecializationSelect
+                value={specialization}
+                onChange={(val) => setSpecialization(val)}
+                required
+              />
             </Grid>
 
             <Grid item xs={12} sm={6}>
