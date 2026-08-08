@@ -10,7 +10,9 @@ const DICTIONARIES = { en, uk } as const;
 
 type Vars = Record<string, string | number>;
 
-interface I18nContextValue {
+export type { Locale };
+
+export interface I18nContextValue {
   locale: Locale;
   setLocale: (locale: Locale) => void;
   t: (key: string, vars?: Vars) => string;

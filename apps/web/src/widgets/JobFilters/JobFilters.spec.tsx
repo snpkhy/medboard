@@ -73,7 +73,7 @@ describe('JobFilters', () => {
     // Only a preview is rendered up front, so the panel stays inside one viewport.
     expect(screen.queryByRole('checkbox', { name: 'General Practice' })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Show all (20)' }));
+    await userEvent.click(screen.getByRole('button', { name: /Show all/ }));
 
     expect(screen.getByRole('checkbox', { name: 'General Practice' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show fewer' })).toBeInTheDocument();

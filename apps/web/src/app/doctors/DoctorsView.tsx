@@ -17,11 +17,21 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
-import { type DoctorsPage, SPECIALIZATIONS } from '@medboard/shared-types';
+import {
+  type DoctorsPage,
+  SPECIALIZATION_CATEGORIES,
+  type SpecializationCategoryId,
+} from '@medboard/shared-types';
 
 import { useI18n } from '../../i18n/I18nProvider';
 import { fetchDoctors } from '../../lib/api/users';
-import { getSpecializationLabel } from '../../lib/specializations';
+import {
+  getSpecializationCategory,
+  getSpecializationCategoryLabel,
+  getSpecializationLabel,
+  getSpecializationsByCategory,
+  SPECIALIZATIONS,
+} from '../../lib/specializations';
 import { TogglePill } from '../../ui-kit/TogglePillGroup';
 import { DoctorCard } from '../../widgets/DoctorCard';
 import { RoleGuard } from '../../widgets/RoleGuard';
@@ -38,10 +48,19 @@ export function DoctorsView({ data: initialData, page, pageSize }: Props) {
   const searchParams = useSearchParams();
 
   const [data, setData] = useState<DoctorsPage | null>(initialData);
-  const [specialization, setSpecialization] = useState(searchParams.get('specialization') ?? '');
+  const initialSpec = searchParams.get('specialization') ?? '';
+  const [specialization, setSpecialization] = useState(initialSpec);
+  const [category, setCategory] = useState<string>(() => {
+    return getSpecializationCategory(initialSpec) || 'all';
+  });
   const [city, setCity] = useState(searchParams.get('city') ?? '');
   const [minExp, setMinExp] = useState(searchParams.get('minExperience') ?? '');
   const [remoteOnly, setRemoteOnly] = useState(searchParams.get('openToRemote') === 'true');
+
+  const availableSpecializations =
+    category === 'all'
+      ? SPECIALIZATIONS
+      : getSpecializationsByCategory(category as SpecializationCategoryId);
 
   useEffect(() => {
     setData(initialData);
@@ -100,18 +119,62 @@ export function DoctorsView({ data: initialData, page, pageSize }: Props) {
           sx={{ mb: 4 }}
           alignItems={{ sm: 'flex-end' }}
         >
+          <FormControl size="small" sx={{ minWidth: 180 }}>
+            <InputLabel>{t('specializationCategories.categoryLabel')}</InputLabel>
+            <Select
+              value={category}
+              label={t('specializationCategories.categoryLabel')}
+              onChange={(e) => {
+                const nextCat = e.target.value;
+                setCategory(nextCat);
+                if (specialization && nextCat !== 'all') {
+                  const catSpecs = getSpecializationsByCategory(
+                    nextCat as SpecializationCategoryId,
+                  );
+                  if (!(catSpecs as readonly string[]).includes(specialization)) {
+                    setSpecialization('');
+                    const params = new URLSearchParams();
+                    if (city.trim()) params.set('city', city.trim());
+                    if (minExp) params.set('minExperience', minExp);
+                    if (remoteOnly) params.set('openToRemote', 'true');
+                    params.set('page', '1');
+                    router.push(`/doctors?${params.toString()}`);
+                  }
+                }
+              }}
+            >
+              <MenuItem value="all">{t('specializationCategories.all')}</MenuItem>
+              {SPECIALIZATION_CATEGORIES.map((cat) => (
+                <MenuItem key={cat.id} value={cat.id}>
+                  {getSpecializationCategoryLabel(cat.id, t)}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
           <FormControl size="small" sx={{ minWidth: 200 }}>
             <InputLabel>{t('doctors.specialization')}</InputLabel>
             <Select
               value={specialization}
               label={t('doctors.specialization')}
               onChange={(e) => {
-                setSpecialization(e.target.value);
-                setTimeout(applyFilters, 0);
+                const nextSpec = e.target.value;
+                setSpecialization(nextSpec);
+                if (nextSpec && category === 'all') {
+                  const detected = getSpecializationCategory(nextSpec);
+                  if (detected) setCategory(detected);
+                }
+                const params = new URLSearchParams();
+                if (nextSpec) params.set('specialization', nextSpec);
+                if (city.trim()) params.set('city', city.trim());
+                if (minExp) params.set('minExperience', minExp);
+                if (remoteOnly) params.set('openToRemote', 'true');
+                params.set('page', '1');
+                router.push(`/doctors?${params.toString()}`);
               }}
             >
               <MenuItem value="">{t('doctors.allSpecializations')}</MenuItem>
-              {SPECIALIZATIONS.map((s) => (
+              {availableSpecializations.map((s) => (
                 <MenuItem key={s} value={s}>
                   {getSpecializationLabel(s, t)}
                 </MenuItem>

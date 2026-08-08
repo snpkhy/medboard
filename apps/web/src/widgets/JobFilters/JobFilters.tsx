@@ -5,8 +5,10 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
-import { Collapse, InputAdornment } from '@mui/material';
+import { Collapse, FormControl, InputAdornment, InputLabel, MenuItem, Select } from '@mui/material';
 import { useMemo, useState } from 'react';
+
+import { SPECIALIZATION_CATEGORIES, type SpecializationCategoryId } from '@medboard/shared-types';
 
 import {
   EMPLOYMENT_TYPE_OPTIONS,
@@ -16,11 +18,17 @@ import {
 } from '../../application/jobs/job-filter-options';
 import { useJobsQuery } from '../../application/jobs/JobsQueryProvider';
 import { useI18n } from '../../i18n/I18nProvider';
-import { SPECIALIZATIONS, getSpecializationLabel } from '../../lib/specializations';
+import {
+  SPECIALIZATIONS,
+  getSpecializationCategoryLabel,
+  getSpecializationLabel,
+  getSpecializationsByCategory,
+} from '../../lib/specializations';
 import { DebouncedTextField } from '../../ui-kit/DebouncedTextField';
 import { TogglePill, TogglePillGroup } from '../../ui-kit/TogglePillGroup';
 
 import {
+  CategorySelectWrapper,
   CheckBoxSquare,
   CheckListColumn,
   CheckMarkIcon,
@@ -62,8 +70,6 @@ function diffOne(before: readonly string[], after: readonly string[]): string {
   return after.find((v) => !before.includes(v)) ?? before.find((v) => !after.includes(v)) ?? '';
 }
 
-/** Below this many options a type-to-filter box is more friction than help. */
-const SPECIALTY_SEARCH_THRESHOLD = 10;
 /** Rows shown before "show all" — keeps the whole panel inside one viewport. */
 const SPECIALTY_PREVIEW_COUNT = 6;
 
@@ -137,16 +143,22 @@ function FilterSection({ title, activeCount = 0, children }: FilterSectionProps)
 function SpecialtyFilter() {
   const { t } = useI18n();
   const { getMulti, toggleMulti } = useJobsQuery();
+  const [category, setCategory] = useState<string>('all');
   const [search, setSearch] = useState('');
   const [showAll, setShowAll] = useState(false);
   const selected = getMulti('specializations');
   const query = search.trim();
 
+  const categoryOptions = useMemo(() => {
+    if (category === 'all') return SPECIALIZATIONS as readonly string[];
+    return getSpecializationsByCategory(category as SpecializationCategoryId);
+  }, [category]);
+
   const matches = useMemo(() => {
     const needle = query.toLowerCase();
-    if (!needle) return SPECIALIZATIONS as readonly string[];
+    if (!needle) return categoryOptions;
     // Selected options stay visible so a filter can always be un-ticked.
-    return SPECIALIZATIONS.filter((option) => {
+    return categoryOptions.filter((option) => {
       const localized = getSpecializationLabel(option, t).toLowerCase();
       return (
         option.toLowerCase().includes(needle) ||
@@ -154,7 +166,7 @@ function SpecialtyFilter() {
         selected.includes(option)
       );
     });
-  }, [query, selected, t]);
+  }, [categoryOptions, query, selected, t]);
 
   // While searching, every match is shown — the result set is already narrow.
   const collapsed = !query && !showAll && matches.length > SPECIALTY_PREVIEW_COUNT;
@@ -166,23 +178,45 @@ function SpecialtyFilter() {
 
   return (
     <>
-      {SPECIALIZATIONS.length > SPECIALTY_SEARCH_THRESHOLD && (
-        <SpecialtySearchField
-          size="small"
-          fullWidth
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t('jobs.specialtySearchPlaceholder')}
-          inputProps={{ 'aria-label': t('jobs.specialtySearchPlaceholder') }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchRoundedIcon fontSize="small" />
-              </InputAdornment>
-            ),
-          }}
-        />
-      )}
+      <CategorySelectWrapper>
+        <FormControl size="small" fullWidth>
+          <InputLabel id="job-filters-category-label">
+            {t('specializationCategories.categoryLabel')}
+          </InputLabel>
+          <Select
+            labelId="job-filters-category-label"
+            label={t('specializationCategories.categoryLabel')}
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              setShowAll(false);
+            }}
+          >
+            <MenuItem value="all">{t('specializationCategories.all')}</MenuItem>
+            {SPECIALIZATION_CATEGORIES.map((cat) => (
+              <MenuItem key={cat.id} value={cat.id}>
+                {getSpecializationCategoryLabel(cat.id, t)}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </CategorySelectWrapper>
+
+      <SpecialtySearchField
+        size="small"
+        fullWidth
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder={t('jobs.specialtySearchPlaceholder')}
+        inputProps={{ 'aria-label': t('jobs.specialtySearchPlaceholder') }}
+        InputProps={{
+          startAdornment: (
+            <InputAdornment position="start">
+              <SearchRoundedIcon fontSize="small" />
+            </InputAdornment>
+          ),
+        }}
+      />
       <CheckListColumn>
         {visible.map((option) => (
           <CheckRow
