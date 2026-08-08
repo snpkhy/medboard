@@ -8,10 +8,7 @@ import {
 } from '@mui/material';
 import React, { useEffect, useMemo, useState } from 'react';
 
-import {
-  SPECIALIZATION_CATEGORIES,
-  type SpecializationCategoryId,
-} from '@medboard/shared-types';
+import { SPECIALIZATION_CATEGORIES, type SpecializationCategoryId } from '@medboard/shared-types';
 
 import { useI18n } from '../../i18n';
 import {
@@ -109,27 +106,23 @@ export function CategorizedSpecializationSelect({
     }
   };
 
-  const resolvedCategoryLabel =
-    categoryLabel ?? t('specializationCategories.categoryLabel');
+  const resolvedCategoryLabel = categoryLabel ?? t('specializationCategories.categoryLabel');
   const resolvedSpecializationLabel =
-    specializationLabel ?? (required ? `${t('jobForm.specialization')} *` : t('jobForm.specialization'));
+    specializationLabel ??
+    (required ? `${t('jobForm.specialization')} *` : t('jobForm.specialization'));
 
   return (
     <SelectorContainer>
       <FieldsWrapper>
         <FormControl fullWidth size={size} disabled={disabled}>
-          <InputLabel id="specialization-category-label">
-            {resolvedCategoryLabel}
-          </InputLabel>
+          <InputLabel id="specialization-category-label">{resolvedCategoryLabel}</InputLabel>
           <Select
             labelId="specialization-category-label"
             label={resolvedCategoryLabel}
             value={category}
             onChange={handleCategoryChange}
           >
-            <MenuItem value="all">
-              {t('specializationCategories.all')}
-            </MenuItem>
+            <MenuItem value="all">{t('specializationCategories.all')}</MenuItem>
             {SPECIALIZATION_CATEGORIES.map((cat) => (
               <MenuItem key={cat.id} value={cat.id}>
                 {getSpecializationCategoryLabel(cat.id, t)}
@@ -138,16 +131,8 @@ export function CategorizedSpecializationSelect({
           </Select>
         </FormControl>
 
-        <FormControl
-          fullWidth
-          required={required}
-          error={error}
-          size={size}
-          disabled={disabled}
-        >
-          <InputLabel id="specialization-select-label">
-            {resolvedSpecializationLabel}
-          </InputLabel>
+        <FormControl fullWidth required={required} error={error} size={size} disabled={disabled}>
+          <InputLabel id="specialization-select-label">{resolvedSpecializationLabel}</InputLabel>
           <Select
             labelId="specialization-select-label"
             label={resolvedSpecializationLabel}

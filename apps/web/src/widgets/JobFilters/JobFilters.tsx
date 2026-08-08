@@ -8,10 +8,7 @@ import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import { Collapse, FormControl, InputAdornment, InputLabel, MenuItem, Select } from '@mui/material';
 import { useMemo, useState } from 'react';
 
-import {
-  SPECIALIZATION_CATEGORIES,
-  type SpecializationCategoryId,
-} from '@medboard/shared-types';
+import { SPECIALIZATION_CATEGORIES, type SpecializationCategoryId } from '@medboard/shared-types';
 
 import {
   EMPLOYMENT_TYPE_OPTIONS,

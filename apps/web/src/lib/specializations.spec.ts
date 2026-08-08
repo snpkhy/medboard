@@ -70,4 +70,3 @@ describe('specializations helper', () => {
     });
   });
 });
-

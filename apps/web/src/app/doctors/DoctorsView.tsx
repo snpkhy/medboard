@@ -57,9 +57,10 @@ export function DoctorsView({ data: initialData, page, pageSize }: Props) {
   const [minExp, setMinExp] = useState(searchParams.get('minExperience') ?? '');
   const [remoteOnly, setRemoteOnly] = useState(searchParams.get('openToRemote') === 'true');
 
-  const availableSpecializations = category === 'all'
-    ? SPECIALIZATIONS
-    : getSpecializationsByCategory(category as SpecializationCategoryId);
+  const availableSpecializations =
+    category === 'all'
+      ? SPECIALIZATIONS
+      : getSpecializationsByCategory(category as SpecializationCategoryId);
 
   useEffect(() => {
     setData(initialData);
@@ -127,7 +128,9 @@ export function DoctorsView({ data: initialData, page, pageSize }: Props) {
                 const nextCat = e.target.value;
                 setCategory(nextCat);
                 if (specialization && nextCat !== 'all') {
-                  const catSpecs = getSpecializationsByCategory(nextCat as SpecializationCategoryId);
+                  const catSpecs = getSpecializationsByCategory(
+                    nextCat as SpecializationCategoryId,
+                  );
                   if (!(catSpecs as readonly string[]).includes(specialization)) {
                     setSpecialization('');
                     const params = new URLSearchParams();

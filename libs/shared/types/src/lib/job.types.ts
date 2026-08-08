@@ -75,12 +75,7 @@ export const SPECIALIZATION_CATEGORIES = [
   },
   {
     id: 'sensory_organs',
-    specializations: [
-      'Ophthalmology',
-      'Otolaryngology',
-      'Surdology',
-      'Otoneurology',
-    ],
+    specializations: ['Ophthalmology', 'Otolaryngology', 'Surdology', 'Otoneurology'],
   },
   {
     id: 'dentistry',
@@ -111,21 +106,11 @@ export const SPECIALIZATION_CATEGORIES = [
   },
   {
     id: 'emergency_care',
-    specializations: [
-      'Anesthesiology',
-      'Intensive Care',
-      'Emergency Medicine',
-      'Urgent Care',
-    ],
+    specializations: ['Anesthesiology', 'Intensive Care', 'Emergency Medicine', 'Urgent Care'],
   },
   {
     id: 'oncology',
-    specializations: [
-      'Oncology',
-      'Oncohematology',
-      'Surgical Oncology',
-      'Radiation Oncology',
-    ],
+    specializations: ['Oncology', 'Oncohematology', 'Surgical Oncology', 'Radiation Oncology'],
   },
   {
     id: 'other_specialties',
