@@ -328,7 +328,13 @@ function FilterGroups() {
                     disableUnderline
                     value={currency}
                     onChange={(e) => setText('currency', e.target.value)}
-                    sx={{ mr: 1, '& .MuiSelect-select': { py: 0, '&:focus': { backgroundColor: 'transparent' } } }}
+                    sx={{
+                      mr: 1,
+                      '& .MuiSelect-select': {
+                        py: 0,
+                        '&:focus': { backgroundColor: 'transparent' },
+                      },
+                    }}
                   >
                     <MenuItem value="UAH">UAH ₴</MenuItem>
                     <MenuItem value="EUR">EUR €</MenuItem>

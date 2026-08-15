@@ -55,7 +55,7 @@ export function JobsQueryProvider({ children }: { children: React.ReactNode }) {
 
     const push = (next: URLSearchParams) => {
       const qs = next.toString();
-      startTransition(() => router.push(qs ? `/jobs?${qs}` : '/jobs'));
+      startTransition(() => router.push(qs ? `/jobs?${qs}` : '/jobs', { scroll: false }));
     };
 
     /** Any filter change invalidates the current page offset. */
