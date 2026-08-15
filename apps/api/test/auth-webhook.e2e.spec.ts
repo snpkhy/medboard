@@ -8,6 +8,7 @@ import { SyncUserFromSupabaseUseCase } from '../src/modules/auth/application/use
 import { AuthUserCache } from '../src/modules/auth/infrastructure/cache/auth-user-cache.service';
 import { AuthController } from '../src/modules/auth/presentation/auth.controller';
 import { USER_REPOSITORY } from '../src/modules/users/domain/repositories/user.repository';
+import { RedisService } from '../src/shared/infrastructure/cache/redis.service';
 
 const SECRET = 'test-webhook-secret';
 
@@ -20,6 +21,7 @@ describe('Auth webhook (e2e)', () => {
   const sync = { execute: jest.fn().mockResolvedValue(undefined) };
   const userRepository = { delete: jest.fn().mockResolvedValue(undefined) };
   const cache = { invalidate: jest.fn().mockResolvedValue(undefined) };
+  const redisService = { client: { set: jest.fn(), get: jest.fn(), del: jest.fn() } };
 
   beforeAll(async () => {
     process.env.SUPABASE_WEBHOOK_SECRET = SECRET;
@@ -30,6 +32,7 @@ describe('Auth webhook (e2e)', () => {
         { provide: SyncUserFromSupabaseUseCase, useValue: sync },
         { provide: USER_REPOSITORY, useValue: userRepository },
         { provide: AuthUserCache, useValue: cache },
+        { provide: RedisService, useValue: redisService },
       ],
     }).compile();
 
