@@ -46,7 +46,9 @@ describe('JobFilters', () => {
 
     await userEvent.click(screen.getByRole('checkbox', { name: 'Pediatrics' }));
 
-    expect(push).toHaveBeenCalledWith('/jobs?specializations=Oncology%2CPediatrics');
+    expect(push).toHaveBeenCalledWith('/jobs?specializations=Oncology%2CPediatrics', {
+      scroll: false,
+    });
   });
 
   it('un-ticks an applied filter and clears the param when it was the last one', async () => {
@@ -55,7 +57,7 @@ describe('JobFilters', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Night', pressed: true }));
 
-    expect(push).toHaveBeenCalledWith('/jobs');
+    expect(push).toHaveBeenCalledWith('/jobs', { scroll: false });
   });
 
   it('resets pagination whenever a filter changes', async () => {
@@ -64,7 +66,7 @@ describe('JobFilters', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Remote only', pressed: false }));
 
-    expect(push).toHaveBeenCalledWith('/jobs?remote=true');
+    expect(push).toHaveBeenCalledWith('/jobs?remote=true', { scroll: false });
   });
 
   it('expands the specialty list in place rather than scrolling inside the panel', async () => {

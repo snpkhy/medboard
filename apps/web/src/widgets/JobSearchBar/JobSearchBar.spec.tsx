@@ -37,7 +37,7 @@ describe('JobSearchBar', () => {
 
     // Debounced — nothing navigates mid-word.
     expect(push).not.toHaveBeenCalled();
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/jobs?query=nurse'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/jobs?query=nurse', { scroll: false }));
   });
 
   it('commits immediately on Enter', async () => {
@@ -45,7 +45,7 @@ describe('JobSearchBar', () => {
 
     await userEvent.type(screen.getByRole('textbox'), 'icu{Enter}');
 
-    expect(push).toHaveBeenCalledWith('/jobs?query=icu');
+    expect(push).toHaveBeenCalledWith('/jobs?query=icu', { scroll: false });
   });
 
   it('offers a clear button only when a query is applied', async () => {
@@ -56,7 +56,7 @@ describe('JobSearchBar', () => {
     render(<JobSearchBar />);
     await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
 
-    expect(push).toHaveBeenCalledWith('/jobs');
+    expect(push).toHaveBeenCalledWith('/jobs', { scroll: false });
   });
 
   it('reflects a query applied elsewhere, e.g. by removing a chip', () => {
