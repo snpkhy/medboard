@@ -71,16 +71,19 @@ export function CategorizedSpecializationSelect({
   }, [value]);
 
   const availableOptions = useMemo(() => {
-    if (customOptions && customOptions.length > 0) {
-      if (category === 'all') return customOptions;
-      const catSpecs = getSpecializationsByCategory(category as SpecializationCategoryId);
-      return customOptions.filter((opt) => (catSpecs as readonly string[]).includes(opt));
-    }
-    if (category === 'all') {
-      return SPECIALIZATIONS;
-    }
-    return getSpecializationsByCategory(category as SpecializationCategoryId);
-  }, [category, customOptions]);
+    const list: readonly string[] = (() => {
+      if (customOptions && customOptions.length > 0) {
+        if (category === 'all') return customOptions;
+        const catSpecs = getSpecializationsByCategory(category as SpecializationCategoryId);
+        return customOptions.filter((opt) => (catSpecs as readonly string[]).includes(opt));
+      }
+      if (category === 'all') return SPECIALIZATIONS;
+      return getSpecializationsByCategory(category as SpecializationCategoryId);
+    })();
+    return [...list].sort((a, b) =>
+      getSpecializationLabel(a, t).localeCompare(getSpecializationLabel(b, t)),
+    );
+  }, [category, customOptions, t]);
 
   const handleCategoryChange = (e: SelectChangeEvent<string>) => {
     const nextCategory = e.target.value;

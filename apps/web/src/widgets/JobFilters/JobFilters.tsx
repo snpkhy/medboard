@@ -150,9 +150,14 @@ function SpecialtyFilter() {
   const query = search.trim();
 
   const categoryOptions = useMemo(() => {
-    if (category === 'all') return SPECIALIZATIONS as readonly string[];
-    return getSpecializationsByCategory(category as SpecializationCategoryId);
-  }, [category]);
+    const list: readonly string[] =
+      category === 'all'
+        ? (SPECIALIZATIONS as readonly string[])
+        : getSpecializationsByCategory(category as SpecializationCategoryId);
+    return [...list].sort((a, b) =>
+      getSpecializationLabel(a, t).localeCompare(getSpecializationLabel(b, t)),
+    );
+  }, [category, t]);
 
   const matches = useMemo(() => {
     const needle = query.toLowerCase();
@@ -166,6 +171,7 @@ function SpecialtyFilter() {
         selected.includes(option)
       );
     });
+    // categoryOptions is already sorted; filter preserves that order.
   }, [categoryOptions, query, selected, t]);
 
   // While searching, every match is shown — the result set is already narrow.
