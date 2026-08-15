@@ -30,6 +30,7 @@ interface CheckEmailNoticeProps {
   isResending: boolean;
   resendMessage: string | null;
   resendError: string | null;
+  deviceId?: string | null;
 }
 
 export default function CheckEmailNotice({
@@ -38,6 +39,7 @@ export default function CheckEmailNotice({
   isResending,
   resendMessage,
   resendError,
+  deviceId,
 }: CheckEmailNoticeProps) {
   const { t } = useI18n();
   const router = useRouter();
@@ -54,10 +56,37 @@ export default function CheckEmailNotice({
     };
 
     const checkSession = async () => {
+      if (!active) return;
+      
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      if (session) goToProfile();
+      
+      if (session) {
+        goToProfile();
+        return;
+      }
+
+      if (deviceId) {
+        try {
+          const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+          const res = await fetch(`${apiBase}/auth/session-transfer/${deviceId}`);
+          if (res.ok) {
+            const result = await res.json();
+            if (result.found && result.data?.refreshToken) {
+              const { error } = await supabase.auth.setSession({
+                access_token: result.data.accessToken,
+                refresh_token: result.data.refreshToken,
+              });
+              if (!error) {
+                goToProfile();
+              }
+            }
+          }
+        } catch {
+          // Polling fails gracefully
+        }
+      }
     };
 
     const {
@@ -77,7 +106,7 @@ export default function CheckEmailNotice({
       clearInterval(interval);
       window.removeEventListener('focus', onFocus);
     };
-  }, [router]);
+  }, [router, deviceId]);
 
   return (
     <Root>

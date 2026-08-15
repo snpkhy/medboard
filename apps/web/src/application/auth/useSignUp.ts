@@ -20,6 +20,7 @@ interface SignUpState {
   errorMessage: string | null;
   successMessage: string | null;
   pendingEmail: string | null;
+  deviceId: string | null;
 }
 
 export function useSignUp({
@@ -35,6 +36,7 @@ export function useSignUp({
     errorMessage: null,
     successMessage: null,
     pendingEmail: null,
+    deviceId: null,
   });
   const [isResending, setIsResending] = useState(false);
   const [resendMessage, setResendMessage] = useState<string | null>(null);
@@ -52,15 +54,17 @@ export function useSignUp({
   const submit = useCallback(
     async (credentials: SignUpCredentials) => {
       clearRedirectTimer();
+      const deviceId = crypto.randomUUID();
       setState({
         isSubmitting: true,
         errorMessage: null,
         successMessage: null,
         pendingEmail: null,
+        deviceId: null,
       });
 
       try {
-        const result = await authService.signUp(credentials);
+        const result = await authService.signUp(credentials, deviceId);
 
         if (!result.success) {
           setState({
@@ -68,6 +72,7 @@ export function useSignUp({
             errorMessage: t(result.error ?? 'authErrors.signUpFailed'),
             successMessage: null,
             pendingEmail: null,
+            deviceId: null,
           });
           return;
         }
@@ -78,6 +83,7 @@ export function useSignUp({
             errorMessage: null,
             successMessage: null,
             pendingEmail: credentials.email,
+            deviceId,
           });
           return;
         }
@@ -87,6 +93,7 @@ export function useSignUp({
           errorMessage: null,
           successMessage: t('auth.accountCreatedRedirect'),
           pendingEmail: null,
+          deviceId: null,
         });
 
         redirectTimerRef.current = setTimeout(() => {
@@ -99,6 +106,7 @@ export function useSignUp({
           errorMessage: t('auth.unexpectedError'),
           successMessage: null,
           pendingEmail: null,
+          deviceId: null,
         });
       }
     },
@@ -113,7 +121,7 @@ export function useSignUp({
     setResendError(null);
 
     try {
-      const result = await authService.resendConfirmation(state.pendingEmail);
+      const result = await authService.resendConfirmation(state.pendingEmail, state.deviceId ?? undefined);
 
       if (result.success) {
         setResendMessage(t('auth.resendSuccess'));
@@ -125,7 +133,7 @@ export function useSignUp({
     } finally {
       setIsResending(false);
     }
-  }, [authService, isResending, state.pendingEmail, t]);
+  }, [authService, isResending, state.pendingEmail, state.deviceId, t]);
 
   return {
     ...state,

@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 
 import { UserPublic } from '@medboard/shared-types';
-import { Controller, Get, Post, Req, UnauthorizedException, Headers, Inject } from '@nestjs/common';
+import { Controller, Get, Post, Req, UnauthorizedException, Headers, Inject, Body, Param } from '@nestjs/common';
 import type { Request } from 'express';
 
 import {
@@ -14,6 +14,7 @@ import { AuthUserCache } from '../infrastructure/cache/auth-user-cache.service';
 
 import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
+import { SessionTransferDto } from './dtos/session-transfer.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -81,5 +82,28 @@ export class AuthController {
     }
 
     return { success: true };
+  }
+
+  @Public()
+  @Post('session-transfer')
+  async createSessionTransfer(@Body() body: SessionTransferDto) {
+    // Save to Redis for 60 seconds
+    await (this.userCache as any).redis.client.set(
+      `auth:transfer:${body.deviceId}`,
+      JSON.stringify({ accessToken: body.accessToken, refreshToken: body.refreshToken }),
+      'EX',
+      60,
+    );
+    return { success: true };
+  }
+
+  @Public()
+  @Get('session-transfer/:deviceId')
+  async getSessionTransfer(@Param('deviceId') deviceId: string) {
+    const raw = await (this.userCache as any).redis.client.get(`auth:transfer:${deviceId}`);
+    if (!raw) return { found: false };
+    
+    await (this.userCache as any).redis.client.del(`auth:transfer:${deviceId}`);
+    return { found: true, data: JSON.parse(raw) };
   }
 }

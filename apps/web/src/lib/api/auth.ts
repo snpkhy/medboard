@@ -13,8 +13,13 @@ function splitFullName(fullName: string): { firstName: string; lastName: string 
   return { firstName: firstName ?? '', lastName: rest.join(' ') };
 }
 
-function emailRedirectTo(): string {
-  return `${window.location.origin}/auth/callback?next=/profile`;
+function emailRedirectTo(deviceId?: string): string {
+  const url = new URL('/auth/callback', window.location.origin);
+  url.searchParams.set('next', '/profile');
+  if (deviceId) {
+    url.searchParams.set('device_id', deviceId);
+  }
+  return url.toString();
 }
 
 async function signIn({ email, password }: SignInCredentials): Promise<SignInResponse> {
@@ -35,7 +40,7 @@ async function signIn({ email, password }: SignInCredentials): Promise<SignInRes
   };
 }
 
-async function signUp(credentials: SignUpCredentials): Promise<SignUpResponse> {
+async function signUp(credentials: SignUpCredentials, deviceId?: string): Promise<SignUpResponse> {
   const supabase = createClient();
   const { firstName, lastName } = splitFullName(credentials.fullName);
 
@@ -43,7 +48,7 @@ async function signUp(credentials: SignUpCredentials): Promise<SignUpResponse> {
     email: credentials.email,
     password: credentials.password,
     options: {
-      emailRedirectTo: emailRedirectTo(),
+      emailRedirectTo: emailRedirectTo(deviceId),
       data: {
         role: credentials.role,
         firstName,
@@ -68,12 +73,12 @@ async function signUp(credentials: SignUpCredentials): Promise<SignUpResponse> {
   return { success: true, requiresEmailConfirmation: !data.session };
 }
 
-async function resendConfirmation(email: string): Promise<ResendConfirmationResponse> {
+async function resendConfirmation(email: string, deviceId?: string): Promise<ResendConfirmationResponse> {
   const supabase = createClient();
   const { error } = await supabase.auth.resend({
     type: 'signup',
     email,
-    options: { emailRedirectTo: emailRedirectTo() },
+    options: { emailRedirectTo: emailRedirectTo(deviceId) },
   });
 
   if (error) {

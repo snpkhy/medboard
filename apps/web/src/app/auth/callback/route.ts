@@ -14,14 +14,35 @@ export async function GET(request: Request) {
   const type = searchParams.get('type') as EmailOtpType | null;
   const next = safeNext(searchParams.get('next'));
 
+  const deviceId = searchParams.get('device_id');
   const supabase = createClient();
+  let session = null;
 
   if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL(next, origin));
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) session = data.session;
   } else if (tokenHash && type) {
-    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-    if (!error) return NextResponse.redirect(new URL(next, origin));
+    const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    if (!error) session = data.session;
+  }
+
+  if (session && deviceId) {
+    const publicApi = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:3001/api';
+    const internalApi = process.env.API_INTERNAL_URL ?? publicApi;
+    
+    await fetch(`${internalApi}/auth/session-transfer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        deviceId,
+        accessToken: session.access_token,
+        refreshToken: session.refresh_token,
+      }),
+    }).catch(() => null);
+
+    return NextResponse.redirect(new URL('/auth/success', origin));
+  } else if (session) {
+    return NextResponse.redirect(new URL(next, origin));
   }
 
   return NextResponse.redirect(new URL('/login?notice=confirm-signin', origin));
