@@ -29,7 +29,7 @@ export async function GET(request: Request) {
   if (session && deviceId) {
     const publicApi = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:3001/api';
     const internalApi = process.env.API_INTERNAL_URL ?? publicApi;
-    
+
     await fetch(`${internalApi}/auth/session-transfer`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

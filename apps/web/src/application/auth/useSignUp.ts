@@ -121,7 +121,10 @@ export function useSignUp({
     setResendError(null);
 
     try {
-      const result = await authService.resendConfirmation(state.pendingEmail, state.deviceId ?? undefined);
+      const result = await authService.resendConfirmation(
+        state.pendingEmail,
+        state.deviceId ?? undefined,
+      );
 
       if (result.success) {
         setResendMessage(t('auth.resendSuccess'));

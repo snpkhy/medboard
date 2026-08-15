@@ -57,11 +57,11 @@ export default function CheckEmailNotice({
 
     const checkSession = async () => {
       if (!active) return;
-      
+
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      
+
       if (session) {
         goToProfile();
         return;

@@ -73,7 +73,10 @@ async function signUp(credentials: SignUpCredentials, deviceId?: string): Promis
   return { success: true, requiresEmailConfirmation: !data.session };
 }
 
-async function resendConfirmation(email: string, deviceId?: string): Promise<ResendConfirmationResponse> {
+async function resendConfirmation(
+  email: string,
+  deviceId?: string,
+): Promise<ResendConfirmationResponse> {
   const supabase = createClient();
   const { error } = await supabase.auth.resend({
     type: 'signup',

@@ -55,13 +55,7 @@ export default function AuthSuccessPage() {
           </Typography>
         </Box>
 
-        <Button
-          component={Link}
-          href="/"
-          variant="outlined"
-          size="large"
-          sx={{ mt: 2 }}
-        >
+        <Button component={Link} href="/" variant="outlined" size="large" sx={{ mt: 2 }}>
           {t('auth.backToHome')}
         </Button>
       </Box>

@@ -1,7 +1,17 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 
 import { UserPublic } from '@medboard/shared-types';
-import { Controller, Get, Post, Req, UnauthorizedException, Headers, Inject, Body, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Req,
+  UnauthorizedException,
+  Headers,
+  Inject,
+  Body,
+  Param,
+} from '@nestjs/common';
 import type { Request } from 'express';
 
 import {
@@ -12,7 +22,6 @@ import { UserRole } from '../../../modules/users/domain/value-objects/user-role.
 import { RedisService } from '../../../shared/infrastructure/cache/redis.service';
 import { SyncUserFromSupabaseUseCase } from '../application/use-cases/sync-user-from-supabase.use-case';
 import { AuthUserCache } from '../infrastructure/cache/auth-user-cache.service';
-
 
 import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
@@ -105,7 +114,7 @@ export class AuthController {
   async getSessionTransfer(@Param('deviceId') deviceId: string) {
     const raw = await this.redis.client.get(`auth:transfer:${deviceId}`);
     if (!raw) return { found: false };
-    
+
     await this.redis.client.del(`auth:transfer:${deviceId}`);
     return { found: true, data: JSON.parse(raw) };
   }
