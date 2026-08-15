@@ -51,6 +51,7 @@ export class JobFilterInput {
   @Field({ nullable: true }) @IsOptional() @IsBoolean() remote?: boolean;
   @Field({ nullable: true }) @IsOptional() @IsBoolean() urgent?: boolean;
   @Field(() => Int, { nullable: true }) @IsOptional() @IsInt() @Min(0) salaryMin?: number;
+  @Field({ nullable: true }) @IsOptional() @IsString() currency?: string;
   @Field(() => JobSortOrderEnum, { nullable: true })
   @IsOptional()
   @IsEnum(JobSortOrderEnum)

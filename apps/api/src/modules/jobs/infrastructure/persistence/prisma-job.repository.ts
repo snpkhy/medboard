@@ -43,6 +43,7 @@ export class PrismaJobRepository implements JobRepository {
       ...(criteria.remote != null ? { remote: criteria.remote } : {}),
       ...(criteria.urgent != null ? { urgent: criteria.urgent } : {}),
       ...(criteria.salaryMin != null ? { salaryMax: { gte: criteria.salaryMin } } : {}),
+      ...(criteria.currency ? { currency: criteria.currency } : {}),
       ...(criteria.query
         ? {
             OR: [

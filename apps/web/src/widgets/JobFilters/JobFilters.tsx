@@ -250,6 +250,7 @@ function FilterGroups() {
   const shifts = getMulti('shifts');
   const city = getText('city');
   const salaryMin = getText('salaryMin');
+  const currency = getText('currency') || 'UAH';
 
   return (
     <>
@@ -319,7 +320,23 @@ function FilterGroups() {
             value={salaryMin}
             onCommit={(value) => setText('salaryMin', value)}
             inputProps={{ min: 0 }}
-            InputProps={{ startAdornment: <InputAdornment position="start">$</InputAdornment> }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Select
+                    variant="standard"
+                    disableUnderline
+                    value={currency}
+                    onChange={(e) => setText('currency', e.target.value)}
+                    sx={{ mr: 1, '& .MuiSelect-select': { py: 0, '&:focus': { backgroundColor: 'transparent' } } }}
+                  >
+                    <MenuItem value="UAH">UAH ₴</MenuItem>
+                    <MenuItem value="EUR">EUR €</MenuItem>
+                    <MenuItem value="USD">USD $</MenuItem>
+                  </Select>
+                </InputAdornment>
+              ),
+            }}
           />
         </LocationPayColumn>
       </FilterSection>

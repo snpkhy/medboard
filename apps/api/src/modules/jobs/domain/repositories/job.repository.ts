@@ -14,6 +14,7 @@ export interface JobSearchCriteria {
   remote?: boolean;
   urgent?: boolean;
   salaryMin?: number;
+  currency?: string;
   publishedOnly?: boolean;
   employerId?: string;
   sort?: JobSortOrder;

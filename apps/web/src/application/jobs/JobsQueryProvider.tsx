@@ -8,7 +8,7 @@ export const MULTI_KEYS = ['specializations', 'employmentTypes', 'shifts'] as co
 /** Booleans live in the URL only when true (`?remote=true`). */
 export const FLAG_KEYS = ['remote', 'urgent'] as const;
 /** Free-text / numeric params. */
-export const TEXT_KEYS = ['query', 'city', 'salaryMin'] as const;
+export const TEXT_KEYS = ['query', 'city', 'salaryMin', 'currency'] as const;
 
 export type MultiKey = (typeof MULTI_KEYS)[number];
 export type FlagKey = (typeof FLAG_KEYS)[number];
