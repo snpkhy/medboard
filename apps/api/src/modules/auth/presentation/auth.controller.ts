@@ -9,10 +9,10 @@ import {
   UserRepository,
 } from '../../../modules/users/domain/repositories/user.repository';
 import { UserRole } from '../../../modules/users/domain/value-objects/user-role.vo';
+import { RedisService } from '../../../shared/infrastructure/cache/redis.service';
 import { SyncUserFromSupabaseUseCase } from '../application/use-cases/sync-user-from-supabase.use-case';
 import { AuthUserCache } from '../infrastructure/cache/auth-user-cache.service';
 
-import { RedisService } from '../../../shared/infrastructure/cache/redis.service';
 
 import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
