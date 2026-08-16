@@ -24,6 +24,9 @@ apps/web/next-env.d.ts
 next-env.d.ts
 *.tsbuildinfo
 
+# GraphQL — generated SDL (code-first autoSchemaFile)
+apps/api/src/schema.gql
+
 # Env
 .env
 .env.local
