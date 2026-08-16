@@ -249,6 +249,7 @@ function FilterGroups() {
   const employmentTypes = getMulti('employmentTypes');
   const shifts = getMulti('shifts');
   const city = getText('city');
+  const country = getText('country');
   const salaryMin = getText('salaryMin');
   const currency = getText('currency') || 'UAH';
 
@@ -310,6 +311,14 @@ function FilterGroups() {
             fullWidth
             value={city}
             onCommit={(value) => setText('city', value)}
+          />
+          <DebouncedTextField
+            label={t('jobs.country')}
+            placeholder={t('jobs.countryPlaceholder')}
+            size="small"
+            fullWidth
+            value={country}
+            onCommit={(value) => setText('country', value)}
           />
           <DebouncedTextField
             label={t('jobs.minSalary')}
