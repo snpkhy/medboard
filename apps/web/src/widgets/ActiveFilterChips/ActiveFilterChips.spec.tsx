@@ -53,7 +53,7 @@ describe('ActiveFilterChips', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Remove filter: Cardiology' }));
 
-    expect(push).toHaveBeenCalledWith('/jobs?specializations=Oncology');
+    expect(push).toHaveBeenCalledWith('/jobs?specializations=Oncology', { scroll: false });
   });
 
   it('drops every filter but keeps the sort order when clearing all', async () => {
@@ -62,7 +62,7 @@ describe('ActiveFilterChips', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
 
-    expect(push).toHaveBeenCalledWith('/jobs?sort=SALARY_DESC');
+    expect(push).toHaveBeenCalledWith('/jobs?sort=SALARY_DESC', { scroll: false });
   });
 
   it('offers no "clear all" shortcut for a single filter', () => {
