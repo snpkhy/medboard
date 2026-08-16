@@ -305,8 +305,6 @@ export const uk: Dictionary = {
     cityPlaceholder: 'напр. Бостон',
     country: 'Країна',
     countryPlaceholder: 'напр. Україна',
-    country: 'Країна',
-    countryPlaceholder: 'напр. США',
     remoteAvailable: 'Можлива віддалена робота',
     urgentPosition: 'Термінова вакансія',
     compensation: 'Оплата',
