@@ -1,4 +1,5 @@
 import type { EmailOtpType } from '@supabase/supabase-js';
+import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
 import { createClient } from '../../../lib/supabase/server';
@@ -13,12 +14,15 @@ export async function GET(request: Request) {
   const tokenHash = searchParams.get('token_hash');
   const type = searchParams.get('type') as EmailOtpType | null;
   const next = safeNext(searchParams.get('next'));
-
   const deviceId = searchParams.get('device_id');
+
   const supabase = createClient();
+  const cookieStore = cookies();
+  const hasCodeVerifier = cookieStore.getAll().some((c) => c.name.endsWith('-code-verifier'));
+
   let session = null;
 
-  if (code) {
+  if (code && hasCodeVerifier) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) session = data.session;
   } else if (tokenHash && type) {
@@ -26,22 +30,37 @@ export async function GET(request: Request) {
     if (!error) session = data.session;
   }
 
-  if (session && deviceId) {
-    const publicApi = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:3001/api';
-    const internalApi = process.env.API_INTERNAL_URL ?? publicApi;
+  const publicApi = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:3001/api';
+  const internalApi = process.env.API_INTERNAL_URL ?? publicApi;
 
-    await fetch(`${internalApi}/auth/session-transfer`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        deviceId,
-        accessToken: session.access_token,
-        refreshToken: session.refresh_token,
-      }),
-    }).catch(() => null);
+  if (deviceId) {
+    if (session) {
+      await fetch(`${internalApi}/auth/session-transfer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          deviceId,
+          accessToken: session.access_token,
+          refreshToken: session.refresh_token,
+        }),
+      }).catch(() => null);
 
-    return NextResponse.redirect(new URL('/auth/success', origin));
-  } else if (session) {
+      return NextResponse.redirect(new URL('/auth/success', origin));
+    } else if (code && !hasCodeVerifier) {
+      await fetch(`${internalApi}/auth/session-transfer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          deviceId,
+          code,
+        }),
+      }).catch(() => null);
+
+      return NextResponse.redirect(new URL('/auth/success', origin));
+    }
+  }
+
+  if (session) {
     return NextResponse.redirect(new URL(next, origin));
   }
 

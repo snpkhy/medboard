@@ -1,17 +1,24 @@
-import { IsString, IsUUID, MaxLength, IsNotEmpty } from 'class-validator';
+import { IsString, IsUUID, MaxLength, IsNotEmpty, IsOptional } from 'class-validator';
 
 export class SessionTransferDto {
   @IsUUID()
   @IsNotEmpty()
   deviceId!: string;
 
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @MaxLength(4096)
-  refreshToken!: string;
+  refreshToken?: string;
 
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @MaxLength(4096)
-  accessToken!: string;
+  accessToken?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(4096)
+  code?: string;
 }

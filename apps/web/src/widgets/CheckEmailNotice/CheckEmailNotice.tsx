@@ -73,13 +73,16 @@ export default function CheckEmailNotice({
           const res = await fetch(`${apiBase}/auth/session-transfer/${deviceId}`);
           if (res.ok) {
             const result = await res.json();
-            if (result.found && result.data?.refreshToken) {
-              const { error } = await supabase.auth.setSession({
-                access_token: result.data.accessToken,
-                refresh_token: result.data.refreshToken,
-              });
-              if (!error) {
-                goToProfile();
+            if (result.found) {
+              if (result.data?.code) {
+                const { error } = await supabase.auth.exchangeCodeForSession(result.data.code);
+                if (!error) goToProfile();
+              } else if (result.data?.refreshToken && result.data?.accessToken) {
+                const { error } = await supabase.auth.setSession({
+                  access_token: result.data.accessToken,
+                  refresh_token: result.data.refreshToken,
+                });
+                if (!error) goToProfile();
               }
             }
           }

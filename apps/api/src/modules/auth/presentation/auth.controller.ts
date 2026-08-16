@@ -102,7 +102,11 @@ export class AuthController {
     // Save to Redis for 60 seconds
     await this.redis.client.set(
       `auth:transfer:${body.deviceId}`,
-      JSON.stringify({ accessToken: body.accessToken, refreshToken: body.refreshToken }),
+      JSON.stringify({
+        accessToken: body.accessToken,
+        refreshToken: body.refreshToken,
+        code: body.code,
+      }),
       'EX',
       60,
     );
