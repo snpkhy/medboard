@@ -75,8 +75,11 @@ export default function CheckEmailNotice({
             const result = await res.json();
             if (result.found) {
               if (result.data?.code) {
-                const { error } = await supabase.auth.exchangeCodeForSession(result.data.code);
-                if (!error) goToProfile();
+                // Redirect to the callback route so the server can exchange
+                // the PKCE code using the code_verifier cookie from this browser.
+                active = false;
+                window.location.href = `/auth/callback?code=${encodeURIComponent(result.data.code)}&next=/profile`;
+                return;
               } else if (result.data?.refreshToken && result.data?.accessToken) {
                 const { error } = await supabase.auth.setSession({
                   access_token: result.data.accessToken,
