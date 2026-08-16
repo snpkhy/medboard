@@ -313,6 +313,7 @@ export interface JobFilter {
   remote?: boolean;
   urgent?: boolean;
   salaryMin?: number;
+  currency?: string;
   sort?: JobSortOrder;
   limit?: number;
   offset?: number;

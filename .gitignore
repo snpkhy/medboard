@@ -39,9 +39,6 @@ yarn-error.log*
 # Testing
 coverage
 
-# GraphQL — generated SDL (code-first autoSchemaFile)
-apps/api/src/schema.gql
-
 # Prisma
 apps/api/prisma/migrations/dev.db*
 # Playwright e2e artifacts
