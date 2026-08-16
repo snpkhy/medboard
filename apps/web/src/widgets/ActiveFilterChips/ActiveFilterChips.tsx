@@ -64,7 +64,8 @@ export function ActiveFilterChips() {
     chips.push({ id: 'city', label: city, onDelete: () => setText('city', '') });
   }
 
-  const currency = getText('currency') || 'UAH';
+  const rawCurrency = getText('currency') || 'UAH';
+  const currency = ['UAH', 'EUR', 'USD'].includes(rawCurrency) ? rawCurrency : 'UAH';
   const salaryMin = getText('salaryMin');
   if (salaryMin) {
     const formatted = new Intl.NumberFormat(locale, {
