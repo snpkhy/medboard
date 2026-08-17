@@ -23,6 +23,7 @@ import {
   getSpecializationCategoryLabel,
   getSpecializationLabel,
   getSpecializationsByCategory,
+  sortSpecialties,
 } from '../../lib/specializations';
 import { DebouncedTextField } from '../../ui-kit/DebouncedTextField';
 import { TogglePill, TogglePillGroup } from '../../ui-kit/TogglePillGroup';
@@ -141,7 +142,7 @@ function FilterSection({ title, activeCount = 0, children }: FilterSectionProps)
  * scroll area that would trap the page's wheel events.
  */
 function SpecialtyFilter() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { getMulti, toggleMulti } = useJobsQuery();
   const [category, setCategory] = useState<string>('all');
   const [search, setSearch] = useState('');
@@ -154,10 +155,8 @@ function SpecialtyFilter() {
       category === 'all'
         ? (SPECIALIZATIONS as readonly string[])
         : getSpecializationsByCategory(category as SpecializationCategoryId);
-    return [...list].sort((a, b) =>
-      getSpecializationLabel(a, t).localeCompare(getSpecializationLabel(b, t)),
-    );
-  }, [category, t]);
+    return sortSpecialties(list, locale, t);
+  }, [category, locale, t]);
 
   const matches = useMemo(() => {
     const needle = query.toLowerCase();

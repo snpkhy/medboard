@@ -6,6 +6,11 @@ import {
   type SpecializationCategoryId,
 } from '@medboard/shared-types';
 
+import { en } from '../i18n/dictionaries/en';
+import { uk } from '../i18n/dictionaries/uk';
+
+const DICTIONARIES = { en, uk } as const;
+
 /**
  * Canonical i18n dictionary key for a specialization.
  */
@@ -87,6 +92,46 @@ export function getSpecializationsByCategory(
   }
   const cat = SPECIALIZATION_CATEGORIES.find((c) => c.id === categoryId);
   return cat ? cat.specializations : SPECIALIZATIONS;
+}
+
+/**
+ * Generic helper to sort array items alphabetically based on explicit interface locale.
+ */
+export function sortByLocale<T>(
+  items: readonly T[],
+  locale: string,
+  getText: (item: T) => string,
+): T[] {
+  const activeLocale = locale || 'en';
+  return [...items].sort((a, b) => {
+    const textA = getText(a) ?? '';
+    const textB = getText(b) ?? '';
+    return textA.localeCompare(textB, activeLocale);
+  });
+}
+
+/**
+ * Sorts specializations by their localized display names according to the current locale.
+ */
+export function sortSpecialties(
+  specializations: readonly string[],
+  locale: string,
+  t?: (key: string) => string,
+): string[] {
+  const activeLocale = locale || 'en';
+  const getLabel = (spec: string): string => {
+    if (t) {
+      return getSpecializationLabel(spec, t);
+    }
+    const dictKey = activeLocale.startsWith('uk') ? 'uk' : 'en';
+    const dict = DICTIONARIES[dictKey]?.specializations;
+    if (dict && spec in dict) {
+      return dict[spec as keyof typeof dict];
+    }
+    return spec;
+  };
+
+  return sortByLocale(specializations, activeLocale, getLabel);
 }
 
 export {

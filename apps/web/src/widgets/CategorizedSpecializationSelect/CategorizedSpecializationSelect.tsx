@@ -17,6 +17,7 @@ import {
   getSpecializationCategoryLabel,
   getSpecializationLabel,
   getSpecializationsByCategory,
+  sortSpecialties,
 } from '../../lib/specializations';
 
 import { FieldsWrapper, SelectorContainer } from './styled';
@@ -54,7 +55,7 @@ export function CategorizedSpecializationSelect({
   allSpecializationsLabel,
   customOptions,
 }: CategorizedSpecializationSelectProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const [category, setCategory] = useState<string>(() => {
     return getSpecializationCategory(value) || 'all';
@@ -80,10 +81,8 @@ export function CategorizedSpecializationSelect({
       if (category === 'all') return SPECIALIZATIONS;
       return getSpecializationsByCategory(category as SpecializationCategoryId);
     })();
-    return [...list].sort((a, b) =>
-      getSpecializationLabel(a, t).localeCompare(getSpecializationLabel(b, t)),
-    );
-  }, [category, customOptions, t]);
+    return sortSpecialties(list, locale, t);
+  }, [category, customOptions, locale, t]);
 
   const handleCategoryChange = (e: SelectChangeEvent<string>) => {
     const nextCategory = e.target.value;
