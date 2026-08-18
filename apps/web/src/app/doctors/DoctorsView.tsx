@@ -15,7 +15,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
   type DoctorsPage,
@@ -31,6 +31,7 @@ import {
   getSpecializationLabel,
   getSpecializationsByCategory,
   SPECIALIZATIONS,
+  sortSpecialties,
 } from '../../lib/specializations';
 import { TogglePill } from '../../ui-kit/TogglePillGroup';
 import { DoctorCard } from '../../widgets/DoctorCard';
@@ -43,7 +44,7 @@ interface Props {
 }
 
 export function DoctorsView({ data: initialData, page, pageSize }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -57,10 +58,13 @@ export function DoctorsView({ data: initialData, page, pageSize }: Props) {
   const [minExp, setMinExp] = useState(searchParams.get('minExperience') ?? '');
   const [remoteOnly, setRemoteOnly] = useState(searchParams.get('openToRemote') === 'true');
 
-  const availableSpecializations =
-    category === 'all'
-      ? SPECIALIZATIONS
-      : getSpecializationsByCategory(category as SpecializationCategoryId);
+  const availableSpecializations = useMemo(() => {
+    const list =
+      category === 'all'
+        ? SPECIALIZATIONS
+        : getSpecializationsByCategory(category as SpecializationCategoryId);
+    return sortSpecialties(list, locale, t);
+  }, [category, locale, t]);
 
   useEffect(() => {
     setData(initialData);

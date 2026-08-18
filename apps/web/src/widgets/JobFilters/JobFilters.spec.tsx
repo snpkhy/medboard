@@ -44,9 +44,9 @@ describe('JobFilters', () => {
     search = 'specializations=Oncology';
     render(<JobFilters mobileOpen={false} onCloseMobile={noop} />);
 
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Pediatrics' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Allergology' }));
 
-    expect(push).toHaveBeenCalledWith('/jobs?specializations=Oncology%2CPediatrics', {
+    expect(push).toHaveBeenCalledWith('/jobs?specializations=Oncology%2CAllergology', {
       scroll: false,
     });
   });
