@@ -2,6 +2,7 @@ import { createHmac } from 'crypto';
 
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { ThrottlerModule } from '@nestjs/throttler';
 import request from 'supertest';
 
 import { SyncUserFromSupabaseUseCase } from '../src/modules/auth/application/use-cases/sync-user-from-supabase.use-case';
@@ -27,6 +28,7 @@ describe('Auth webhook (e2e)', () => {
     process.env.SUPABASE_WEBHOOK_SECRET = SECRET;
 
     const moduleRef = await Test.createTestingModule({
+      imports: [ThrottlerModule.forRoot()],
       controllers: [AuthController],
       providers: [
         { provide: SyncUserFromSupabaseUseCase, useValue: sync },

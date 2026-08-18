@@ -8,6 +8,14 @@ function safeNext(next: string | null): string {
   return next && next.startsWith('/') && !next.startsWith('//') ? next : '/profile';
 }
 
+/** Redirect with Referrer-Policy: no-referrer so device_id in the current URL
+ *  does not leak to the target page via the Referer header. */
+function safeRedirect(url: URL): NextResponse {
+  const response = NextResponse.redirect(url);
+  response.headers.set('Referrer-Policy', 'no-referrer');
+  return response;
+}
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
@@ -30,11 +38,19 @@ export async function GET(request: Request) {
     if (!error) session = data.session;
   }
 
+  // If exchange failed (e.g. token already consumed by email client prefetch),
+  // check if the prefetch already established a session in our cookies.
+  if (!session) {
+    const { data } = await supabase.auth.getSession();
+    session = data.session;
+  }
+
   const publicApi = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:3001/api';
   const internalApi = process.env.API_INTERNAL_URL ?? publicApi;
 
   if (deviceId) {
     if (session) {
+      // We have a session. Push it to Redis so the original browser can pick it up.
       await fetch(`${internalApi}/auth/session-transfer`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -44,9 +60,11 @@ export async function GET(request: Request) {
           refreshToken: session.refresh_token,
         }),
       }).catch(() => null);
-
-      return NextResponse.redirect(new URL('/auth/success', origin));
+      // The original tab picks up the session via polling —
+      // this (new) tab just needs to confirm and close.
+      return safeRedirect(new URL('/auth/success', origin));
     } else if (code && !hasCodeVerifier) {
+      // Cross-device: no verifier, so we can't exchange. Push the code to Redis.
       await fetch(`${internalApi}/auth/session-transfer`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -56,13 +74,17 @@ export async function GET(request: Request) {
         }),
       }).catch(() => null);
 
-      return NextResponse.redirect(new URL('/auth/success', origin));
+      return safeRedirect(new URL('/auth/success', origin));
+    } else {
+      // Same browser, code already consumed — the original tab handles auth
+      // via polling. Just show the "you can close this tab" page.
+      return safeRedirect(new URL('/auth/success', origin));
     }
   }
 
   if (session) {
-    return NextResponse.redirect(new URL(next, origin));
+    return safeRedirect(new URL(next, origin));
   }
 
-  return NextResponse.redirect(new URL('/login?notice=confirm-signin', origin));
+  return safeRedirect(new URL('/login?notice=confirm-signin', origin));
 }

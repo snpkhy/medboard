@@ -11,7 +11,10 @@ import {
   Inject,
   Body,
   Param,
+  ParseUUIDPipe,
+  UseGuards,
 } from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request } from 'express';
 
 import {
@@ -97,9 +100,12 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ 'session-transfer': {} })
   @Post('session-transfer')
   async createSessionTransfer(@Body() body: SessionTransferDto) {
-    // Save to Redis for 60 seconds
+    // NX = only set if key does not already exist. Prevents an attacker from
+    // overwriting legitimate tokens with their own (session fixation).
     await this.redis.client.set(
       `auth:transfer:${body.deviceId}`,
       JSON.stringify({
@@ -109,13 +115,16 @@ export class AuthController {
       }),
       'EX',
       60,
+      'NX',
     );
     return { success: true };
   }
 
   @Public()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ 'session-transfer': {} })
   @Get('session-transfer/:deviceId')
-  async getSessionTransfer(@Param('deviceId') deviceId: string) {
+  async getSessionTransfer(@Param('deviceId', ParseUUIDPipe) deviceId: string) {
     const raw = await this.redis.client.get(`auth:transfer:${deviceId}`);
     if (!raw) return { found: false };
 
