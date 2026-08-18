@@ -5,11 +5,7 @@ describe('sortByLocale', () => {
     const items = [{ name: 'Зубний' }, { name: 'Анестезіолог' }, { name: 'Педіатр' }];
     const sortedUk = sortByLocale(items, 'uk', (item) => item.name);
 
-    expect(sortedUk).toEqual([
-      { name: 'Анестезіолог' },
-      { name: 'Зубний' },
-      { name: 'Педіатр' },
-    ]);
+    expect(sortedUk).toEqual([{ name: 'Анестезіолог' }, { name: 'Зубний' }, { name: 'Педіатр' }]);
   });
 
   it('sorts english strings correctly', () => {
