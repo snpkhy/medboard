@@ -61,7 +61,7 @@
     "jest-environment-jsdom": "^30.4.1",
     "nx": "^20.0.0",
     "prettier": "^3.9.5",
-    "prisma": "^5.18.0",
+    "prisma": "^7.9.1",
     "supertest": "^7.0.0",
     "ts-jest": "^29.1.2",
     "ts-node": "^10.9.2",
