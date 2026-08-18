@@ -1,7 +1,20 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 
 import { UserPublic } from '@medboard/shared-types';
-import { Controller, Get, Post, Req, UnauthorizedException, Headers, Inject } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Req,
+  UnauthorizedException,
+  Headers,
+  Inject,
+  Body,
+  Param,
+  ParseUUIDPipe,
+  UseGuards,
+} from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request } from 'express';
 
 import {
@@ -9,11 +22,13 @@ import {
   UserRepository,
 } from '../../../modules/users/domain/repositories/user.repository';
 import { UserRole } from '../../../modules/users/domain/value-objects/user-role.vo';
+import { RedisService } from '../../../shared/infrastructure/cache/redis.service';
 import { SyncUserFromSupabaseUseCase } from '../application/use-cases/sync-user-from-supabase.use-case';
 import { AuthUserCache } from '../infrastructure/cache/auth-user-cache.service';
 
 import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
+import { SessionTransferDto } from './dtos/session-transfer.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -21,6 +36,7 @@ export class AuthController {
     private readonly syncUserUseCase: SyncUserFromSupabaseUseCase,
     @Inject(USER_REPOSITORY) private readonly userRepository: UserRepository,
     private readonly userCache: AuthUserCache,
+    private readonly redis: RedisService,
   ) {}
 
   @Get('me')
@@ -81,5 +97,38 @@ export class AuthController {
     }
 
     return { success: true };
+  }
+
+  @Public()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ 'session-transfer': {} })
+  @Post('session-transfer')
+  async createSessionTransfer(@Body() body: SessionTransferDto) {
+    // NX = only set if key does not already exist. Prevents an attacker from
+    // overwriting legitimate tokens with their own (session fixation).
+    await this.redis.client.set(
+      `auth:transfer:${body.deviceId}`,
+      JSON.stringify({
+        accessToken: body.accessToken,
+        refreshToken: body.refreshToken,
+        code: body.code,
+      }),
+      'EX',
+      60,
+      'NX',
+    );
+    return { success: true };
+  }
+
+  @Public()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ 'session-transfer': {} })
+  @Get('session-transfer/:deviceId')
+  async getSessionTransfer(@Param('deviceId', ParseUUIDPipe) deviceId: string) {
+    const raw = await this.redis.client.get(`auth:transfer:${deviceId}`);
+    if (!raw) return { found: false };
+
+    await this.redis.client.del(`auth:transfer:${deviceId}`);
+    return { found: true, data: JSON.parse(raw) };
   }
 }

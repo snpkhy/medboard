@@ -23,6 +23,7 @@ import {
   getSpecializationCategoryLabel,
   getSpecializationLabel,
   getSpecializationsByCategory,
+  sortSpecialties,
 } from '../../lib/specializations';
 import { DebouncedTextField } from '../../ui-kit/DebouncedTextField';
 import { TogglePill, TogglePillGroup } from '../../ui-kit/TogglePillGroup';
@@ -141,7 +142,7 @@ function FilterSection({ title, activeCount = 0, children }: FilterSectionProps)
  * scroll area that would trap the page's wheel events.
  */
 function SpecialtyFilter() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { getMulti, toggleMulti } = useJobsQuery();
   const [category, setCategory] = useState<string>('all');
   const [search, setSearch] = useState('');
@@ -150,9 +151,12 @@ function SpecialtyFilter() {
   const query = search.trim();
 
   const categoryOptions = useMemo(() => {
-    if (category === 'all') return SPECIALIZATIONS as readonly string[];
-    return getSpecializationsByCategory(category as SpecializationCategoryId);
-  }, [category]);
+    const list: readonly string[] =
+      category === 'all'
+        ? (SPECIALIZATIONS as readonly string[])
+        : getSpecializationsByCategory(category as SpecializationCategoryId);
+    return sortSpecialties(list, locale, t);
+  }, [category, locale, t]);
 
   const matches = useMemo(() => {
     const needle = query.toLowerCase();
@@ -166,6 +170,7 @@ function SpecialtyFilter() {
         selected.includes(option)
       );
     });
+    // categoryOptions is already sorted; filter preserves that order.
   }, [categoryOptions, query, selected, t]);
 
   // While searching, every match is shown — the result set is already narrow.

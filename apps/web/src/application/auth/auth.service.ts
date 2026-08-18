@@ -25,6 +25,6 @@ export interface ResendConfirmationResponse {
 
 export interface AuthService {
   signIn(credentials: SignInCredentials): Promise<SignInResponse>;
-  signUp(credentials: SignUpCredentials): Promise<SignUpResponse>;
-  resendConfirmation(email: string): Promise<ResendConfirmationResponse>;
+  signUp(credentials: SignUpCredentials, deviceId?: string): Promise<SignUpResponse>;
+  resendConfirmation(email: string, deviceId?: string): Promise<ResendConfirmationResponse>;
 }

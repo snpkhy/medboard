@@ -17,6 +17,7 @@ import {
   getSpecializationCategoryLabel,
   getSpecializationLabel,
   getSpecializationsByCategory,
+  sortSpecialties,
 } from '../../lib/specializations';
 
 import { FieldsWrapper, SelectorContainer } from './styled';
@@ -54,7 +55,7 @@ export function CategorizedSpecializationSelect({
   allSpecializationsLabel,
   customOptions,
 }: CategorizedSpecializationSelectProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const [category, setCategory] = useState<string>(() => {
     return getSpecializationCategory(value) || 'all';
@@ -71,16 +72,17 @@ export function CategorizedSpecializationSelect({
   }, [value]);
 
   const availableOptions = useMemo(() => {
-    if (customOptions && customOptions.length > 0) {
-      if (category === 'all') return customOptions;
-      const catSpecs = getSpecializationsByCategory(category as SpecializationCategoryId);
-      return customOptions.filter((opt) => (catSpecs as readonly string[]).includes(opt));
-    }
-    if (category === 'all') {
-      return SPECIALIZATIONS;
-    }
-    return getSpecializationsByCategory(category as SpecializationCategoryId);
-  }, [category, customOptions]);
+    const list: readonly string[] = (() => {
+      if (customOptions && customOptions.length > 0) {
+        if (category === 'all') return customOptions;
+        const catSpecs = getSpecializationsByCategory(category as SpecializationCategoryId);
+        return customOptions.filter((opt) => (catSpecs as readonly string[]).includes(opt));
+      }
+      if (category === 'all') return SPECIALIZATIONS;
+      return getSpecializationsByCategory(category as SpecializationCategoryId);
+    })();
+    return sortSpecialties(list, locale, t);
+  }, [category, customOptions, locale, t]);
 
   const handleCategoryChange = (e: SelectChangeEvent<string>) => {
     const nextCategory = e.target.value;

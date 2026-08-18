@@ -88,6 +88,9 @@ export const en = {
     createAccount: 'Create an account',
     passwordUpdated: 'Your password has been updated — sign in with your new password.',
     emailConfirmed: 'Your email is confirmed — sign in to continue.',
+    confirmedTitle: 'Email confirmed',
+    confirmedBody:
+      'Your email has been successfully confirmed. You can now close this tab and return to your original browser to continue.',
     backToHome: 'Back to home',
     brandLoginHeadline: 'Welcome back to Medboard.',
     brandLoginDesc:
