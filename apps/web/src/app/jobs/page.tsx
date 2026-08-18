@@ -39,6 +39,7 @@ function buildFilter(sp: SearchParams): JobFilter {
     remote: sp.remote === 'true' ? true : undefined,
     urgent: sp.urgent === 'true' ? true : undefined,
     salaryMin: Number.isFinite(salaryMinRaw) && salaryMinRaw > 0 ? salaryMinRaw : undefined,
+    currency: one('currency'),
     sort: one('sort') as JobSortOrder | undefined,
     limit: PAGE_SIZE,
     offset: (page - 1) * PAGE_SIZE,

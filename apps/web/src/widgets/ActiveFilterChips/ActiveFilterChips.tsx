@@ -18,7 +18,7 @@ interface Chip {
  * of view and users lose track of why the result set is small.
  */
 export function ActiveFilterChips() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { getText, getMulti, getFlag, setText, setFlag, toggleMulti, clearAll, activeCount } =
     useJobsQuery();
 
@@ -64,11 +64,18 @@ export function ActiveFilterChips() {
     chips.push({ id: 'city', label: city, onDelete: () => setText('city', '') });
   }
 
+  const rawCurrency = getText('currency') || 'UAH';
+  const currency = ['UAH', 'EUR', 'USD'].includes(rawCurrency) ? rawCurrency : 'UAH';
   const salaryMin = getText('salaryMin');
   if (salaryMin) {
+    const formatted = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: 0,
+    }).format(Number(salaryMin));
     chips.push({
       id: 'salaryMin',
-      label: `${t('jobs.minSalary')}: $${salaryMin}`,
+      label: `${t('jobs.minSalary')}: ${formatted}`,
       onDelete: () => setText('salaryMin', ''),
     });
   }

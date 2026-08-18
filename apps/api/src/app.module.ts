@@ -35,6 +35,7 @@ function parseCookies(header: string | undefined): Record<string, string> {
       { name: 'uploads', ttl: seconds(60 * 60), limit: 20 },
       { name: 'messaging', ttl: seconds(60), limit: 30 },
       { name: 'applications', ttl: seconds(60 * 60), limit: 30 },
+      { name: 'session-transfer', ttl: seconds(60), limit: 30 },
     ]),
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
