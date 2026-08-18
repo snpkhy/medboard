@@ -77,7 +77,7 @@
     "@hookform/resolvers": "^5.4.0",
     "@mui/icons-material": "^5.16.0",
     "@mui/material": "^5.16.0",
-    "@mui/material-nextjs": "^5.16.0",
+    "@mui/material-nextjs": "^9.3.0",
     "@nestjs/apollo": "^12",
     "@nestjs/common": "^10.3.0",
     "@nestjs/config": "^3.2.0",
