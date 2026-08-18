@@ -306,7 +306,7 @@ function FilterGroups() {
 
       <FilterSection
         title={t('jobs.locationAndPay')}
-        activeCount={(city ? 1 : 0) + (salaryMin ? 1 : 0)}
+        activeCount={(city ? 1 : 0) + (country ? 1 : 0) + (salaryMin ? 1 : 0)}
       >
         <LocationPayColumn>
           <DebouncedTextField

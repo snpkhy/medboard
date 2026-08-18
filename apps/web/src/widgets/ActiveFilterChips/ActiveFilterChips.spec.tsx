@@ -56,6 +56,15 @@ describe('ActiveFilterChips', () => {
     expect(push).toHaveBeenCalledWith('/jobs?specializations=Oncology', { scroll: false });
   });
 
+  it('removes country filter when clicking its chip', async () => {
+    search = 'country=Ukraine&page=2';
+    render(<ActiveFilterChips />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove filter: Ukraine' }));
+
+    expect(push).toHaveBeenCalledWith('/jobs', { scroll: false });
+  });
+
   it('drops every filter but keeps the sort order when clearing all', async () => {
     search = 'city=Boston&remote=true&sort=SALARY_DESC';
     render(<ActiveFilterChips />);

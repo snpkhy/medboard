@@ -69,6 +69,18 @@ describe('JobFilters', () => {
     expect(push).toHaveBeenCalledWith('/jobs?remote=true', { scroll: false });
   });
 
+  it('updates URL when country is typed in', async () => {
+    search = '';
+    render(<JobFilters mobileOpen={false} onCloseMobile={noop} />);
+
+    const countryInput = screen.getByRole('textbox', { name: 'Country' });
+    await userEvent.type(countryInput, 'Ukraine');
+    // DebouncedTextField commits on blur or enter.
+    await userEvent.tab();
+
+    expect(push).toHaveBeenCalledWith('/jobs?country=Ukraine', { scroll: false });
+  });
+
   it('expands the specialty list in place rather than scrolling inside the panel', async () => {
     render(<JobFilters mobileOpen={false} onCloseMobile={noop} />);
 
