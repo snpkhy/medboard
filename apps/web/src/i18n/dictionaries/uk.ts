@@ -89,6 +89,9 @@ export const uk: Dictionary = {
     createAccount: 'Створити акаунт',
     passwordUpdated: 'Пароль оновлено — увійдіть із новим паролем.',
     emailConfirmed: 'Вашу пошту підтверджено — увійдіть, щоб продовжити.',
+    confirmedTitle: 'Пошту підтверджено',
+    confirmedBody:
+      'Вашу пошту успішно підтверджено. Тепер ви можете закрити цю вкладку та повернутися до вашого браузера для продовження.',
     backToHome: 'На головну',
     brandLoginHeadline: 'З поверненням на Medboard.',
     brandLoginDesc:

@@ -100,6 +100,7 @@ export default function SignUpForm() {
     errorMessage,
     successMessage,
     pendingEmail,
+    deviceId,
     resend,
     isResending,
     resendMessage,
@@ -127,6 +128,7 @@ export default function SignUpForm() {
         isResending={isResending}
         resendMessage={resendMessage}
         resendError={resendError}
+        deviceId={deviceId}
       />
     );
   }
