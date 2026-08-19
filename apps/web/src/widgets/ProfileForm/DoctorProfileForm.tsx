@@ -219,7 +219,21 @@ export function DoctorProfileForm({ user }: { user: User }) {
                 fullWidth
                 label={t('profile.yearsOfExperience')}
                 type="number"
-                {...register('yearsOfExp', { valueAsNumber: true })}
+                inputProps={{ min: 0, max: 80 }}
+                {...register('yearsOfExp', {
+                  valueAsNumber: true,
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                    const val = e.target.value;
+                    if (val !== '' && Number(val) < 0) {
+                      e.target.value = '0';
+                    }
+                  },
+                })}
+                onKeyDown={(e) => {
+                  if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                    e.preventDefault();
+                  }
+                }}
                 error={!!errors.yearsOfExp}
                 helperText={errors.yearsOfExp?.message}
               />
