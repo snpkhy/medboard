@@ -24,8 +24,8 @@ export async function GET(request: Request) {
   const next = safeNext(searchParams.get('next'));
   const deviceId = searchParams.get('device_id');
 
-  const supabase = createClient();
-  const cookieStore = cookies();
+  const supabase = await createClient();
+  const cookieStore = await cookies();
   const hasCodeVerifier = cookieStore.getAll().some((c) => c.name.endsWith('-code-verifier'));
 
   let session = null;
