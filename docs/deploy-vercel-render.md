@@ -1,5 +1,8 @@
 # Deploying to Vercel + Render (free tier)
 
+> Superseded for the web app by [deploy-cloudflare.md](deploy-cloudflare.md).
+> This file is retained as the previous platform reference.
+
 Web on Vercel, API on Render, Postgres/auth/storage on Supabase.
 
 > This document covers **bringing the platforms up for the first time**. Once

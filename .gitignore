@@ -3,6 +3,8 @@ dist
 tmp
 out-tsc
 .next
+.open-next
+apps/web/.dev.vars
 package-lock.json
 apps/web/next-env.d.ts
 .nx/cache
