@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
  * Production smoke. Every assertion here maps to a deployment failure that has
  * actually happened on this project and that no local test can catch:
  *
- *   - a standalone Next build on Vercel deploys "successfully" and then 404s on
+ *   - a standalone Next build on the edge platform deploys "successfully" and then 404s on
  *     every path (fixed in 534e294) → "landing page renders"
  *   - a wrong/missing API_INTERNAL_URL makes the /graphql rewrite point nowhere,
  *     so the browser's queries fail while the pages still render (1503d68)
@@ -37,7 +37,7 @@ test.describe('Production smoke', () => {
 
   test('jobs board renders server-side', async ({ page }) => {
     // /jobs is a server component that awaits the API, so this fails whenever
-    // the API is asleep or unreachable from Vercel's runtime.
+    // the API is asleep or unreachable from the Worker runtime.
     const response = await page.goto('/jobs');
     expect(response?.status()).toBeLessThan(400);
 

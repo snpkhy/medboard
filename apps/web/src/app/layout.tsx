@@ -1,4 +1,3 @@
-import { Analytics } from '@vercel/analytics/react';
 import type { Metadata } from 'next';
 
 import { themeInitScript } from '../theme/ColorModeProvider';
@@ -20,7 +19,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body style={{ margin: 0 }}>
         <Providers>{children}</Providers>
-        <Analytics />
       </body>
     </html>
   );

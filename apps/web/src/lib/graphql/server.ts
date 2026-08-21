@@ -7,7 +7,7 @@ import { createClient } from '../supabase/server';
 import { GRAPHQL_URL } from './client';
 
 export async function createServerGqlClient(): Promise<GraphQLClient> {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const rawSbToken = cookieStore.get('sb-access-token')?.value;
 
   const cookiePairs = cookieStore.getAll().map((c) => `${c.name}=${c.value}`);
@@ -15,7 +15,7 @@ export async function createServerGqlClient(): Promise<GraphQLClient> {
   let token = rawSbToken;
   if (!token) {
     try {
-      const supabase = createClient();
+      const supabase = await createClient();
       const {
         data: { session },
       } = await supabase.auth.getSession();
