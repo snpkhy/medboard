@@ -64,6 +64,11 @@ export function ActiveFilterChips() {
     chips.push({ id: 'city', label: city, onDelete: () => setText('city', '') });
   }
 
+  const country = getText('country');
+  if (country) {
+    chips.push({ id: 'country', label: country, onDelete: () => setText('country', '') });
+  }
+
   const rawCurrency = getText('currency') || 'UAH';
   const currency = ['UAH', 'EUR', 'USD'].includes(rawCurrency) ? rawCurrency : 'UAH';
   const salaryMin = getText('salaryMin');

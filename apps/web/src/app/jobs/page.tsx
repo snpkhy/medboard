@@ -36,6 +36,7 @@ function buildFilter(sp: SearchParams): JobFilter {
     employmentTypes: many('employmentTypes') as EmploymentType[] | undefined,
     shifts: many('shifts') as Shift[] | undefined,
     city: one('city'),
+    country: one('country'),
     remote: sp.remote === 'true' ? true : undefined,
     urgent: sp.urgent === 'true' ? true : undefined,
     salaryMin: Number.isFinite(salaryMinRaw) && salaryMinRaw > 0 ? salaryMinRaw : undefined,

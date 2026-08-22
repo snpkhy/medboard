@@ -254,6 +254,7 @@ function FilterGroups() {
   const employmentTypes = getMulti('employmentTypes');
   const shifts = getMulti('shifts');
   const city = getText('city');
+  const country = getText('country');
   const salaryMin = getText('salaryMin');
   const currency = getText('currency') || 'UAH';
 
@@ -305,7 +306,7 @@ function FilterGroups() {
 
       <FilterSection
         title={t('jobs.locationAndPay')}
-        activeCount={(city ? 1 : 0) + (salaryMin ? 1 : 0)}
+        activeCount={(city ? 1 : 0) + (country ? 1 : 0) + (salaryMin ? 1 : 0)}
       >
         <LocationPayColumn>
           <DebouncedTextField
@@ -315,6 +316,14 @@ function FilterGroups() {
             fullWidth
             value={city}
             onCommit={(value) => setText('city', value)}
+          />
+          <DebouncedTextField
+            label={t('jobs.country')}
+            placeholder={t('jobs.countryPlaceholder')}
+            size="small"
+            fullWidth
+            value={country}
+            onCommit={(value) => setText('country', value)}
           />
           <DebouncedTextField
             label={t('jobs.minSalary')}
