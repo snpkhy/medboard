@@ -220,15 +220,7 @@ export function DoctorProfileForm({ user }: { user: User }) {
                 label={t('profile.yearsOfExperience')}
                 type="number"
                 inputProps={{ min: 0, max: 80 }}
-                {...register('yearsOfExp', {
-                  valueAsNumber: true,
-                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-                    const val = e.target.value;
-                    if (val !== '' && Number(val) < 0) {
-                      e.target.value = '0';
-                    }
-                  },
-                })}
+                {...register('yearsOfExp', { valueAsNumber: true })}
                 onKeyDown={(e) => {
                   if (e.key === '-' || e.key === 'e' || e.key === 'E') {
                     e.preventDefault();

@@ -152,8 +152,8 @@ describe('DoctorProfileForm', () => {
     await userEvent.clear(expInput);
     await userEvent.type(expInput, '-5');
 
-    expect(expInput.value).not.toBe('-5');
-    expect(Number(expInput.value)).toBeGreaterThanOrEqual(0);
+    // The minus key is blocked by onKeyDown, so only '5' reaches the input.
+    expect(expInput.value).toBe('5');
   });
 
   it('pre-selects the stored job-search preferences', () => {
