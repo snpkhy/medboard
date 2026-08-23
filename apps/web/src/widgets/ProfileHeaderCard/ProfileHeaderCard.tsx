@@ -26,7 +26,7 @@ export function ProfileHeaderCard({ user }: { user: User }) {
     ? [user.doctorProfile?.city, user.doctorProfile?.country].filter(Boolean).join(', ')
     : '';
 
-  const handleUploadSuccess = (url: string) => {
+  const handleUploadSuccess = (url: string | null) => {
     updateAvatarUrl(url);
     router.refresh();
   };
