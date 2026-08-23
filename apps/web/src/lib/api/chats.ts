@@ -1,10 +1,10 @@
-import { gql } from 'graphql-request';
-
 import {
   type ChatMessage,
   type ConversationDetail,
   type ConversationSummary,
 } from '@medboard/shared-types';
+import { gql } from 'graphql-request';
+
 
 import { gqlClient } from '../graphql/client';
 import { getWsClient } from '../graphql/ws-client';

@@ -20,9 +20,10 @@ import {
   styled,
 } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
-import { useToast } from '../../ui-kit/SnackbarProvider/SnackbarProvider';
 
 import { deleteAvatar, updateAvatar, type User } from '../../lib/api/users';
+import { useToast } from '../../ui-kit/SnackbarProvider/SnackbarProvider';
+
 import { AvatarCropDialog } from './AvatarCropDialog';
 import { CameraCaptureDialog } from './CameraCaptureDialog';
 import { IdentityAvatar } from './styled';
@@ -111,7 +112,7 @@ export function AvatarUpload({
 
     setIsUploading(true);
     try {
-      const res = await deleteAvatar();
+      await deleteAvatar();
       setLocalAvatarUrl(null);
       onUploadSuccess('');
       toast('Profile picture deleted successfully', 'success');

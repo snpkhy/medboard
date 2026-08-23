@@ -33,7 +33,7 @@ async function bootstrap() {
   app.use(
     json({
       limit: '15mb',
-      verify: (req: any, res, buf) => {
+      verify: (req: Record<string, unknown>, res, buf) => {
         req.rawBody = buf;
       },
     }),

@@ -1,8 +1,8 @@
 'use client';
 
+import { type JobsPage } from '@medboard/shared-types';
 import { useState } from 'react';
 
-import { type JobsPage } from '@medboard/shared-types';
 
 import { JobsQueryProvider, useJobsQuery } from '../../application/jobs/JobsQueryProvider';
 import { useI18n } from '../../i18n/I18nProvider';

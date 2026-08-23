@@ -1,7 +1,7 @@
+import { JobSummary } from '@medboard/shared-types';
 import { render as rtlRender, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 
-import { JobSummary } from '@medboard/shared-types';
 
 import { I18nProvider } from '../../i18n/I18nProvider';
 

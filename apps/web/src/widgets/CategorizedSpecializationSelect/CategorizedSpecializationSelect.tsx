@@ -1,3 +1,4 @@
+import { SPECIALIZATION_CATEGORIES, type SpecializationCategoryId } from '@medboard/shared-types';
 import {
   FormControl,
   FormHelperText,
@@ -8,7 +9,6 @@ import {
 } from '@mui/material';
 import React, { useEffect, useMemo, useState } from 'react';
 
-import { SPECIALIZATION_CATEGORIES, type SpecializationCategoryId } from '@medboard/shared-types';
 
 import { useI18n } from '../../i18n';
 import {

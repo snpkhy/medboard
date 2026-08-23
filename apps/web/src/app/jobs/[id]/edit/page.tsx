@@ -1,10 +1,10 @@
 'use client';
 
+import { type JobDetail } from '@medboard/shared-types';
 import SearchOffRoundedIcon from '@mui/icons-material/SearchOffRounded';
 import { CircularProgress } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 
-import { type JobDetail } from '@medboard/shared-types';
 
 import { useI18n } from '../../../../i18n/I18nProvider';
 import { fetchJob } from '../../../../lib/api/jobs';

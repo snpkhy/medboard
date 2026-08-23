@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
 import { UserType } from '../../presentation/graphql/user.type';
 import { AVATAR_STORAGE, AvatarStorage } from '../ports/avatar-storage';

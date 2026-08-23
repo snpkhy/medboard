@@ -1,5 +1,6 @@
 'use client';
 
+import { type JobDetail } from '@medboard/shared-types';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import {
   Checkbox,
@@ -16,7 +17,6 @@ import {
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 
-import { type JobDetail } from '@medboard/shared-types';
 
 import { useI18n } from '../../i18n/I18nProvider';
 // TODO(fsd-migration): repoint to ../../ui-kit/DynamicListInput once it moves into ui-kit/.

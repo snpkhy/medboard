@@ -1,11 +1,11 @@
 'use client';
 
+import { type ConversationSummary } from '@medboard/shared-types';
 import ForumRoundedIcon from '@mui/icons-material/ForumRounded';
 import { Badge, Skeleton, Stack } from '@mui/material';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-import { type ConversationSummary } from '@medboard/shared-types';
 
 import { fetchMyConversations } from '../../lib/api/chats';
 import { getErrorMessage } from '../../lib/errors';

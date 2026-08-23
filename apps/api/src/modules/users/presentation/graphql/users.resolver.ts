@@ -2,8 +2,10 @@ import { Args, Mutation, Parent, Query, ResolveField, Resolver } from '@nestjs/g
 
 import { CurrentUser } from '../../../auth/presentation/decorators/current-user.decorator';
 import { Roles } from '../../../auth/presentation/decorators/roles.decorator';
+import { DeleteAvatarUseCase } from '../../application/use-cases/delete-avatar.use-case';
 import { GetUserUseCase } from '../../application/use-cases/get-user.use-case';
 import { SearchDoctorsUseCase } from '../../application/use-cases/search-doctors.use-case';
+import { UpdateAvatarUseCase } from '../../application/use-cases/update-avatar.use-case';
 import { UpdateDoctorProfileUseCase } from '../../application/use-cases/update-doctor-profile.use-case';
 import { UpdateEmployerProfileUseCase } from '../../application/use-cases/update-employer-profile.use-case';
 
@@ -15,8 +17,6 @@ import { UpdateAvatarInput } from './update-avatar.input';
 import { UpdateDoctorProfileInput } from './update-doctor-profile.input';
 import { UpdateEmployerProfileInput } from './update-employer-profile.input';
 import { UserType } from './user.type';
-import { DeleteAvatarUseCase } from '../../application/use-cases/delete-avatar.use-case';
-import { UpdateAvatarUseCase } from '../../application/use-cases/update-avatar.use-case';
 
 @Resolver(() => UserType)
 export class UsersResolver {

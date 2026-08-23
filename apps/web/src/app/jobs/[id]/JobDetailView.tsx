@@ -1,5 +1,6 @@
 'use client';
 
+import { type JobDetail } from '@medboard/shared-types';
 import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AttachMoneyOutlinedIcon from '@mui/icons-material/AttachMoneyOutlined';
@@ -10,7 +11,6 @@ import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOu
 import { Box, Grid, List, ListItemText, Stack, Typography } from '@mui/material';
 import Link from 'next/link';
 
-import { type JobDetail } from '@medboard/shared-types';
 
 import { employmentTypeKey, shiftKey } from '../../../application/jobs/job-filter-options';
 import { useI18n } from '../../../i18n/I18nProvider';
