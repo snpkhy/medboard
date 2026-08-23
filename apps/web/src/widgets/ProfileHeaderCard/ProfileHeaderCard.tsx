@@ -3,16 +3,18 @@
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 import { Stack, Typography } from '@mui/material';
+import { useRouter } from 'next/navigation';
 
+import { useAuth } from '../../application/auth/useAuth';
 import { useI18n } from '../../i18n/I18nProvider';
 import type { User } from '../../lib/api/users';
 import { getSpecializationLabel } from '../../lib/specializations';
 
+import { AvatarUpload } from './AvatarUpload';
 import { ProfileCompletenessMeter } from './ProfileCompletenessMeter';
 import {
   Email,
   FullName,
-  IdentityAvatar,
   IdentityBody,
   MetaIconWrap,
   MetaRow,
@@ -20,23 +22,10 @@ import {
   Root,
 } from './styled';
 
-function getInitials(user: User): string {
-  const first = user.firstName?.trim();
-  const last = user.lastName?.trim();
-  if (first && last) {
-    return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
-  }
-  if (first) {
-    return first.slice(0, 2).toUpperCase();
-  }
-  if (user.email) {
-    return user.email.slice(0, 2).toUpperCase();
-  }
-  return 'U';
-}
-
 export function ProfileHeaderCard({ user }: { user: User }) {
   const { t } = useI18n();
+  const router = useRouter();
+  const { updateAvatarUrl } = useAuth();
   const fullName =
     [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email || 'My profile';
   const isDoctor = user.role === 'DOCTOR';
@@ -45,6 +34,11 @@ export function ProfileHeaderCard({ user }: { user: User }) {
     ? [user.doctorProfile?.city, user.doctorProfile?.country].filter(Boolean).join(', ')
     : '';
 
+  const handleUploadSuccess = (url: string) => {
+    updateAvatarUrl(url);
+    router.refresh();
+  };
+
   return (
     <Root variant="outlined">
       <Stack
@@ -52,7 +46,7 @@ export function ProfileHeaderCard({ user }: { user: User }) {
         spacing={{ xs: 2, sm: 3 }}
         alignItems={{ sm: 'center' }}
       >
-        <IdentityAvatar>{getInitials(user)}</IdentityAvatar>
+        <AvatarUpload user={user} onUploadSuccess={handleUploadSuccess} />
 
         <IdentityBody>
           <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>

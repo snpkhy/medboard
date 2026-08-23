@@ -6,6 +6,7 @@ export interface UserProfile {
   role: 'DOCTOR' | 'EMPLOYER' | null;
   firstName?: string;
   lastName?: string;
+  avatarUrl?: string | null;
 }
 
 /**

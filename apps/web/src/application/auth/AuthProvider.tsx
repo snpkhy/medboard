@@ -19,9 +19,11 @@ export interface AuthState {
   role: Role;
   firstName: string;
   lastName: string;
+  avatarUrl?: string | null;
   loading: boolean;
   isAuthenticated: boolean;
   logout: () => Promise<void>;
+  updateAvatarUrl: (url: string | null) => void;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -43,6 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [role, setRole] = useState<Role>(null);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -61,6 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setRole(null);
         setFirstName('');
         setLastName('');
+        setAvatarUrl(null);
         setLoading(false);
         return;
       }
@@ -78,6 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setRole(me.role);
         if (me.firstName) setFirstName(me.firstName);
         if (me.lastName) setLastName(me.lastName);
+        if (me.avatarUrl) setAvatarUrl(me.avatarUrl);
       } catch {
         // Role stays null, so role-gated routes bounce instead of rendering a
         // page whose data the API would refuse anyway.
@@ -119,11 +124,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       role,
       firstName,
       lastName,
+      avatarUrl,
       loading,
       isAuthenticated: !!user,
       logout,
+      updateAvatarUrl: setAvatarUrl,
     }),
-    [user, role, firstName, lastName, loading, logout],
+    [user, role, firstName, lastName, avatarUrl, loading, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

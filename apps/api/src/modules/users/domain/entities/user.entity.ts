@@ -8,6 +8,7 @@ export interface UserProps {
   role: UserRole;
   firstName: string;
   lastName: string;
+  avatarUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -33,6 +34,7 @@ export class User extends AggregateRoot<string> {
       role: args.role,
       firstName: args.firstName,
       lastName: args.lastName,
+      avatarUrl: null,
       createdAt: now,
       updatedAt: now,
     });
@@ -55,6 +57,9 @@ export class User extends AggregateRoot<string> {
   }
   get lastName(): string {
     return this.props.lastName;
+  }
+  get avatarUrl(): string | null {
+    return this.props.avatarUrl;
   }
   get createdAt(): Date {
     return this.props.createdAt;

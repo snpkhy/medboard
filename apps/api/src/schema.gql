@@ -103,6 +103,7 @@ type DoctorProfile {
 }
 
 type DoctorPublicProfile {
+  avatarUrl: String
   firstName: String!
   lastName: String!
   profile: DoctorProfile
@@ -126,6 +127,7 @@ type DoctorSearchResult {
 
 type DoctorSummary {
   availableFrom: DateTime
+  avatarUrl: String
   bio: String
   city: String
   country: String
@@ -253,6 +255,7 @@ type Mutation {
   applyToJob(coverLetter: String, jobId: ID!): ID!
   closeJob(id: ID!): ID!
   createJob(input: CreateJobInputType!): ID!
+  deleteAvatar: User!
   deleteCertificate(id: ID!): ID!
   markConversationRead(id: ID!): Boolean!
   publishJob(id: ID!): ID!
@@ -261,6 +264,7 @@ type Mutation {
   startConversation(applicationId: ID!): ID!
   unsaveJob(jobId: ID!): ID!
   updateApplicationStatus(id: ID!, status: ApplicationStatus!): ID!
+  updateAvatar(input: UpdateAvatarInput!): User!
   updateDoctorProfile(input: UpdateDoctorProfileInput!): DoctorProfile!
   updateEmployerProfile(input: UpdateEmployerProfileInput!): EmployerProfile!
   updateJob(input: UpdateJobInputType!): ID!
@@ -303,6 +307,11 @@ enum Shift {
 
 type Subscription {
   messageAdded(conversationId: ID!): MessageType!
+}
+
+input UpdateAvatarInput {
+  base64Image: String!
+  mimeType: String!
 }
 
 input UpdateDoctorProfileInput {
@@ -354,6 +363,7 @@ input UpdateJobInputType {
 }
 
 type User {
+  avatarUrl: String
   createdAt: DateTime!
   doctorProfile: DoctorProfile
   email: String!
