@@ -7,13 +7,14 @@ import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
 import { Grid, TextField } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { useProfileDraft } from '../../application/profile/ProfileDraftProvider';
 import { useI18n } from '../../i18n/I18nProvider';
 import { updateEmployerProfile, type User } from '../../lib/api/users';
 import { getErrorMessage } from '../../lib/errors';
+import { LocationAutocomplete } from '../../ui-kit/LocationAutocomplete';
 
 import {
   FormAlert,
@@ -136,21 +137,37 @@ export function EmployerProfileForm({ user }: { user: User }) {
 
           <Grid container spacing={2}>
             <Grid item xs={12} sm={6}>
-              <TextField
-                fullWidth
-                label={t('profile.city')}
-                {...register('city')}
-                error={!!errors.city}
-                helperText={errors.city?.message}
+              <Controller
+                name="city"
+                control={control}
+                render={({ field }) => (
+                  <LocationAutocomplete
+                    type="city"
+                    label={t('profile.city')}
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    error={!!errors.city}
+                    helperText={errors.city?.message}
+                  />
+                )}
               />
             </Grid>
             <Grid item xs={12} sm={6}>
-              <TextField
-                fullWidth
-                label={t('profile.country')}
-                {...register('country')}
-                error={!!errors.country}
-                helperText={errors.country?.message}
+              <Controller
+                name="country"
+                control={control}
+                render={({ field }) => (
+                  <LocationAutocomplete
+                    type="country"
+                    label={t('profile.country')}
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    error={!!errors.country}
+                    helperText={errors.country?.message}
+                  />
+                )}
               />
             </Grid>
           </Grid>

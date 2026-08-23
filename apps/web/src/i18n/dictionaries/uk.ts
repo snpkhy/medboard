@@ -124,7 +124,7 @@ export const uk: Dictionary = {
     organizationPlaceholder: "Riverside Children's Clinic",
     specialtyPlaceholder: 'напр. Екстрена медицина',
     workEmail: 'Робоча пошта',
-    signupPasswordPlaceholder: 'Щонайменше 6 символів',
+    signupPasswordPlaceholder: 'Мінімум 8 символів, літери та цифри',
     agreeIntro: 'Я погоджуюсь з',
     termsLabel: 'Умовами',
     and: 'та',
@@ -145,7 +145,7 @@ export const uk: Dictionary = {
       ' існує акаунт, ми надіслали посилання для скидання пароля. Лист може надійти за хвилину — перевірте також папку зі спамом.',
     newPassword: 'Новий пароль',
     confirmNewPassword: 'Підтвердьте новий пароль',
-    newPasswordPlaceholder: 'Щонайменше 8 символів',
+    newPasswordPlaceholder: 'Мінімум 8 символів, літери та цифри',
     confirmPasswordPlaceholder: 'Повторіть новий пароль',
     updatePassword: 'Оновити пароль',
     updating: 'Оновлення...',
@@ -168,7 +168,8 @@ export const uk: Dictionary = {
     emailNotConfirmed:
       'Спочатку підтвердьте пошту — відкрийте лист, який ми надіслали (перевірте і спам).',
     emailExists: 'Ця пошта вже зареєстрована. Спробуйте увійти замість реєстрації.',
-    weakPassword: 'Оберіть надійніший пароль — щонайменше 6 символів.',
+    weakPassword:
+      'Будь ласка, виберіть надійніший пароль — мінімум 8 символів з літерами та цифрами.',
     invalidEmail: 'Схоже, адреса пошти введена некоректно. Перевірте її, будь ласка.',
     rateLimited: 'Забагато спроб. Зачекайте трохи й спробуйте ще раз.',
     emailSendRateLimited:

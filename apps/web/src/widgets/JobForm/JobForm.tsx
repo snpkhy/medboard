@@ -22,6 +22,7 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { createJob, publishJob, updateJob } from '../../lib/api/jobs';
 import { getErrorMessage } from '../../lib/errors';
 import { DynamicListInput } from '../../ui-kit/DynamicListInput';
+import { LocationAutocomplete } from '../../ui-kit/LocationAutocomplete';
 import { CategorizedSpecializationSelect } from '../CategorizedSpecializationSelect';
 
 import {
@@ -276,24 +277,26 @@ export function JobForm({ mode, initial }: JobFormProps) {
 
           <Grid container spacing={3}>
             <Grid item xs={12} sm={6}>
-              <TextField
+              <LocationAutocomplete
+                type="city"
                 label={t('jobForm.city')}
                 placeholder={t('jobForm.cityPlaceholder')}
                 fullWidth
                 variant="outlined"
                 value={city}
-                onChange={(e) => setCity(e.target.value)}
+                onChange={setCity}
               />
             </Grid>
 
             <Grid item xs={12} sm={6}>
-              <TextField
+              <LocationAutocomplete
+                type="country"
                 label={t('jobForm.country')}
                 placeholder={t('jobForm.countryPlaceholder')}
                 fullWidth
                 variant="outlined"
                 value={country}
-                onChange={(e) => setCountry(e.target.value)}
+                onChange={setCountry}
               />
             </Grid>
 

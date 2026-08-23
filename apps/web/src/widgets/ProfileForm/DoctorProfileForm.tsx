@@ -34,6 +34,7 @@ import { useI18n } from '../../i18n/I18nProvider';
 import { updateDoctorProfile, type User } from '../../lib/api/users';
 import { getErrorMessage } from '../../lib/errors';
 import { DynamicListInput } from '../../ui-kit/DynamicListInput';
+import { LocationAutocomplete } from '../../ui-kit/LocationAutocomplete';
 import { TogglePill, TogglePillGroup, TogglePillRow } from '../../ui-kit/TogglePillGroup';
 import { CategorizedSpecializationSelect } from '../CategorizedSpecializationSelect';
 
@@ -415,10 +416,38 @@ export function DoctorProfileForm({ user }: { user: User }) {
 
           <Grid container spacing={2}>
             <Grid item xs={12} sm={6}>
-              <TextField fullWidth label={t('profile.city')} {...register('city')} />
+              <Controller
+                name="city"
+                control={control}
+                render={({ field }) => (
+                  <LocationAutocomplete
+                    type="city"
+                    label={t('profile.city')}
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    error={!!errors.city}
+                    helperText={errors.city?.message}
+                  />
+                )}
+              />
             </Grid>
             <Grid item xs={12} sm={6}>
-              <TextField fullWidth label={t('profile.country')} {...register('country')} />
+              <Controller
+                name="country"
+                control={control}
+                render={({ field }) => (
+                  <LocationAutocomplete
+                    type="country"
+                    label={t('profile.country')}
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    error={!!errors.country}
+                    helperText={errors.country?.message}
+                  />
+                )}
+              />
             </Grid>
           </Grid>
         </SectionCard>
