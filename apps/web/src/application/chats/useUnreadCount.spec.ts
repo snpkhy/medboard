@@ -1,7 +1,6 @@
 import { ConversationSummary } from '@medboard/shared-types';
 import { renderHook, waitFor } from '@testing-library/react';
 
-
 import { fetchMyConversations } from '../../lib/api/chats';
 
 import { useUnreadCount } from './useUnreadCount';

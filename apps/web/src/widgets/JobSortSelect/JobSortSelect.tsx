@@ -3,7 +3,6 @@
 import { type JobSortOrder } from '@medboard/shared-types';
 import { MenuItem } from '@mui/material';
 
-
 import { useJobsQuery } from '../../application/jobs/JobsQueryProvider';
 import { useI18n } from '../../i18n/I18nProvider';
 

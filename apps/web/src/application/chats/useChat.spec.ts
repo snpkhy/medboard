@@ -1,7 +1,6 @@
 import { ChatMessage, ConversationDetail } from '@medboard/shared-types';
 import { act, renderHook, waitFor } from '@testing-library/react';
 
-
 import {
   fetchConversation,
   markConversationRead,

@@ -6,7 +6,6 @@ import { Badge, Skeleton, Stack } from '@mui/material';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-
 import { fetchMyConversations } from '../../lib/api/chats';
 import { getErrorMessage } from '../../lib/errors';
 import { formatLastActivity, initials } from '../MessageList/chat-format';

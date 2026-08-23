@@ -4,7 +4,6 @@ import { type JobSummary } from '@medboard/shared-types';
 import { Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 
-
 import { invalidateSavedJobs } from '../../application/jobs/useSavedJobs';
 import { useI18n } from '../../i18n/I18nProvider';
 import { fetchSavedJobs } from '../../lib/api/jobs';

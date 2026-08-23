@@ -23,7 +23,6 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
-
 import {
   EMPLOYMENT_TYPE_OPTIONS,
   SHIFT_OPTIONS,

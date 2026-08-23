@@ -6,7 +6,6 @@ import {
 } from '@medboard/shared-types';
 import { gql, type GraphQLClient } from 'graphql-request';
 
-
 import { gqlClient } from '../graphql/client';
 
 export interface CreateJobInput {
