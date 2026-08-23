@@ -9,7 +9,7 @@ import { parseAllowedOrigins } from './shared/presentation/cors-origins';
 import { DomainExceptionFilter } from './shared/presentation/domain-exception.filter';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { rawBody: true, bodyParser: false });
+  const app = await NestFactory.create(AppModule, { rawBody: true });
 
   const isDevelopment = process.env.NODE_ENV === 'development';
   const webOrigin = process.env.WEB_ORIGIN ?? (isDevelopment ? 'http://localhost:3000' : undefined);
@@ -28,17 +28,10 @@ async function bootstrap() {
   });
 
   app.use(cookieParser());
-
-  // Explicitly mount JSON parser with high limit to handle base64 images
-  app.use(
-    json({
-      limit: '15mb',
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      verify: (req: any, res, buf) => {
-        req.rawBody = buf;
-      },
-    }),
-  );
+  // Certificate uploads arrive as base64 in GraphQL mutations. Raise the body
+  // limit only for /graphql so other routes (and the webhook's raw body) keep
+  // the small default and can't be forced to buffer large payloads.
+  app.use('/graphql', json({ limit: '15mb' }));
 
   app.setGlobalPrefix('api');
   app.useGlobalPipes(

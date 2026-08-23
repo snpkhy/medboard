@@ -76,12 +76,14 @@ export class UsersResolver {
     @CurrentUser() user: { id: string },
     @Args('input') input: UpdateAvatarInput,
   ): Promise<UserType> {
-    return this.updateAvatarUseCase.execute(user.id, input);
+    await this.updateAvatarUseCase.execute(user.id, input);
+    return this.getUserUseCase.execute(user.id);
   }
 
   @Mutation(() => UserType, { name: 'deleteAvatar' })
   @Roles('DOCTOR', 'EMPLOYER', 'ADMIN')
   async deleteAvatar(@CurrentUser() user: { id: string }): Promise<UserType> {
-    return this.deleteAvatarUseCase.execute(user.id);
+    await this.deleteAvatarUseCase.execute(user.id);
+    return this.getUserUseCase.execute(user.id);
   }
 }

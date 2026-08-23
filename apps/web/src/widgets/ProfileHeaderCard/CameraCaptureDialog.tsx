@@ -9,6 +9,8 @@ import {
 } from '@mui/material';
 import { useEffect, useRef } from 'react';
 
+import { useI18n } from '../../i18n/I18nProvider';
+
 export function CameraCaptureDialog({
   open,
   onClose,
@@ -18,6 +20,7 @@ export function CameraCaptureDialog({
   onClose: () => void;
   onCapture: (dataUrl: string) => void;
 }) {
+  const { t } = useI18n();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -32,7 +35,7 @@ export function CameraCaptureDialog({
           }
         })
         .catch((err) => {
-          console.error('Failed to get user media', err);
+          console.warn('Failed to get user media', err);
         });
     }
 
@@ -64,9 +67,9 @@ export function CameraCaptureDialog({
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle sx={{ m: 0, p: 2 }}>
-        Take a Photo
+        {t('avatarUpload.takePhoto')}
         <IconButton
-          aria-label="close"
+          aria-label={t('common.close') || 'close'}
           onClick={onClose}
           sx={{
             position: 'absolute',
@@ -91,7 +94,7 @@ export function CameraCaptureDialog({
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', p: 2 }}>
         <Button variant="contained" onClick={handleCapture} size="large">
-          Capture
+          {t('avatarUpload.capture')}
         </Button>
       </DialogActions>
     </Dialog>

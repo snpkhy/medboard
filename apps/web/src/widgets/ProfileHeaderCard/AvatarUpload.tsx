@@ -3,13 +3,14 @@
 import CloseIcon from '@mui/icons-material/Close';
 import CollectionsIcon from '@mui/icons-material/Collections';
 import DeleteIcon from '@mui/icons-material/Delete';
-import FolderIcon from '@mui/icons-material/Folder';
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
 import {
   Badge,
   Box,
+  Button,
   CircularProgress,
   Dialog,
+  DialogActions,
   DialogContent,
   DialogTitle,
   IconButton,
@@ -21,6 +22,7 @@ import {
 } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 
+import { useI18n } from '../../i18n/I18nProvider';
 import { deleteAvatar, updateAvatar, type User } from '../../lib/api/users';
 import { useToast } from '../../ui-kit/SnackbarProvider/SnackbarProvider';
 
@@ -64,8 +66,9 @@ export function AvatarUpload({
   onUploadSuccess,
 }: {
   user: User;
-  onUploadSuccess: (url: string) => void;
+  onUploadSuccess: (url: string | null) => void;
 }) {
+  const { t } = useI18n();
   const inputRefFile = useRef<HTMLInputElement>(null);
   const inputRefCamera = useRef<HTMLInputElement>(null);
 
@@ -79,6 +82,7 @@ export function AvatarUpload({
   const [cropMimeType, setCropMimeType] = useState<string | null>(null);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [isViewingAvatar, setIsViewingAvatar] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const { toast } = useToast();
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -106,19 +110,22 @@ export function AvatarUpload({
     inputRefFile.current?.click();
   };
 
-  const handleDeletePhoto = async () => {
+  const handleDeleteClick = () => {
     handleMenuClose();
-    if (!confirm('Are you sure you want to delete your profile photo?')) return;
+    setIsDeleteDialogOpen(true);
+  };
 
+  const handleDeleteConfirm = async () => {
+    setIsDeleteDialogOpen(false);
     setIsUploading(true);
     try {
       await deleteAvatar();
       setLocalAvatarUrl(null);
-      onUploadSuccess('');
-      toast('Profile picture deleted successfully', 'success');
+      onUploadSuccess(null);
+      toast(t('avatarUpload.deleteSuccess') || 'Profile picture deleted successfully', 'success');
     } catch (err) {
-      console.error(err);
-      toast('Failed to delete profile picture', 'error');
+      console.warn(err);
+      toast(t('avatarUpload.deleteError') || 'Failed to delete profile picture', 'error');
     } finally {
       setIsUploading(false);
     }
@@ -129,7 +136,7 @@ export function AvatarUpload({
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      toast('Image must be less than 5MB', 'error');
+      toast(t('avatarUpload.sizeError') || 'Image must be less than 5MB', 'error');
       return;
     }
 
@@ -142,8 +149,8 @@ export function AvatarUpload({
       };
       reader.readAsDataURL(file);
     } catch (err) {
-      console.error(err);
-      toast('Failed to read file', 'error');
+      console.warn(err);
+      toast(t('avatarUpload.readError') || 'Failed to read file', 'error');
     }
 
     // Clear input so selecting the same file works again
@@ -163,12 +170,15 @@ export function AvatarUpload({
         base64Image: croppedImageBase64,
         mimeType: cropMimeType || 'image/jpeg',
       });
-      setLocalAvatarUrl(res.avatarUrl);
-      onUploadSuccess(res.avatarUrl);
-      toast('Profile picture updated successfully', 'success');
+      // Add a cache buster only on the frontend to force image reload, 
+      // without storing it in the DB URL.
+      const urlWithBuster = `${res.avatarUrl}?v=${Date.now()}`;
+      setLocalAvatarUrl(urlWithBuster);
+      onUploadSuccess(urlWithBuster);
+      toast(t('avatarUpload.uploadSuccess') || 'Profile picture updated successfully', 'success');
     } catch (err) {
-      console.error(err);
-      toast('Failed to upload profile picture', 'error');
+      console.warn(err);
+      toast(t('avatarUpload.uploadError') || 'Failed to upload profile picture', 'error');
     } finally {
       setIsUploading(false);
     }
@@ -236,29 +246,45 @@ export function AvatarUpload({
           <ListItemIcon>
             <PhotoCameraIcon fontSize="small" />
           </ListItemIcon>
-          <ListItemText>Take a photo</ListItemText>
+          <ListItemText>{t('avatarUpload.takePhoto')}</ListItemText>
         </MenuItem>
         <MenuItem onClick={handleChooseFile}>
           <ListItemIcon>
             <CollectionsIcon fontSize="small" />
           </ListItemIcon>
-          <ListItemText>Choose from gallery</ListItemText>
-        </MenuItem>
-        <MenuItem onClick={handleChooseFile}>
-          <ListItemIcon>
-            <FolderIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>Choose from files</ListItemText>
+          <ListItemText>{t('avatarUpload.uploadImage') || 'Upload image'}</ListItemText>
         </MenuItem>
         {localAvatarUrl && (
-          <MenuItem onClick={handleDeletePhoto}>
+          <MenuItem onClick={handleDeleteClick}>
             <ListItemIcon>
               <DeleteIcon fontSize="small" color="error" />
             </ListItemIcon>
-            <ListItemText sx={{ color: 'error.main' }}>Delete photo</ListItemText>
+            <ListItemText sx={{ color: 'error.main' }}>{t('avatarUpload.deletePhoto')}</ListItemText>
           </MenuItem>
         )}
       </Menu>
+
+      <Dialog
+        open={isDeleteDialogOpen}
+        onClose={() => setIsDeleteDialogOpen(false)}
+        aria-labelledby="alert-dialog-title"
+        aria-describedby="alert-dialog-description"
+      >
+        <DialogTitle id="alert-dialog-title">
+          {t('avatarUpload.deleteConfirmTitle') || 'Delete profile photo?'}
+        </DialogTitle>
+        <DialogContent>
+          {t('avatarUpload.confirmDelete') || 'Are you sure you want to delete your profile photo? This action cannot be undone.'}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setIsDeleteDialogOpen(false)} color="inherit">
+            {t('common.cancel') || 'Cancel'}
+          </Button>
+          <Button onClick={handleDeleteConfirm} color="error" variant="contained" autoFocus>
+            {t('common.delete') || 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {isUploading && (
         <CircularProgress
@@ -304,7 +330,7 @@ export function AvatarUpload({
         >
           <DialogTitle sx={{ m: 0, p: 2 }}>
             <IconButton
-              aria-label="close"
+              aria-label={t('common.close') || 'close'}
               onClick={() => setIsViewingAvatar(false)}
               sx={{
                 position: 'absolute',
@@ -321,7 +347,7 @@ export function AvatarUpload({
           >
             <img
               src={localAvatarUrl}
-              alt="Profile"
+              alt={t('avatarUpload.profileAlt') || 'Profile'}
               style={{ width: '100%', height: 'auto', maxHeight: '80vh', objectFit: 'contain' }}
             />
           </DialogContent>

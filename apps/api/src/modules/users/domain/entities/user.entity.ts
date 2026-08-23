@@ -73,4 +73,9 @@ export class User extends AggregateRoot<string> {
     this.props.lastName = lastName;
     this.props.updatedAt = new Date();
   }
+
+  updateAvatarUrl(url: string | null): void {
+    this.props.avatarUrl = url;
+    this.props.updatedAt = new Date();
+  }
 }
