@@ -4,12 +4,13 @@ import { TextField } from '@mui/material';
 import { type SyntheticEvent, useCallback, useMemo } from 'react';
 
 import { useI18n } from '../../i18n/I18nProvider';
+import { getCountries, CITIES } from '../../lib/location-data';
 
 import { StyledAutocomplete } from './styled';
 
 export interface LocationAutocompleteProps {
-  /** The full list of suggestions (cities or countries). */
-  options: readonly string[];
+  /** The type of location to suggest. */
+  type: 'country' | 'city';
   /** Current value (controlled). */
   value: string;
   /** Called when the value changes — receives the raw string, not the event. */
@@ -37,11 +38,11 @@ export interface LocationAutocompleteProps {
 /**
  * A freeSolo MUI Autocomplete pre-wired for location (city or country) fields.
  *
- * Users get filtered suggestions from the static list as they type, but can
+ * Users get filtered suggestions from the library/static list as they type, but can
  * enter any value (freeSolo) since we don't enforce a closed set.
  */
 export function LocationAutocomplete({
-  options,
+  type,
   value,
   onChange,
   label,
@@ -54,7 +55,7 @@ export function LocationAutocomplete({
   onBlur,
   sx,
 }: LocationAutocompleteProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const handleChange = useCallback(
     (_event: SyntheticEvent, newValue: string | null) => {
@@ -70,15 +71,20 @@ export function LocationAutocomplete({
     [onChange],
   );
 
-  // Memoize the mutable copy so Autocomplete doesn't re-sort on every render.
-  const mutableOptions = useMemo(() => [...options], [options]);
+  // Memoize the mutable options array based on locale and type
+  const options = useMemo(() => {
+    if (type === 'country') {
+      return getCountries(locale);
+    }
+    return [...CITIES];
+  }, [type, locale]);
 
   return (
     <StyledAutocomplete
       freeSolo
       autoHighlight
       autoSelect={false}
-      options={mutableOptions}
+      options={options}
       value={value || null}
       onChange={handleChange}
       inputValue={value}

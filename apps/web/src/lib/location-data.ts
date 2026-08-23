@@ -7,43 +7,17 @@
  * against this list, so users may type anything (freeSolo).
  */
 
-export const COUNTRIES = [
-  'Austria',
-  'Belgium',
-  'Bulgaria',
-  'Canada',
-  'Croatia',
-  'Czech Republic',
-  'Denmark',
-  'Estonia',
-  'Finland',
-  'France',
-  'Germany',
-  'Greece',
-  'Hungary',
-  'Ireland',
-  'Israel',
-  'Italy',
-  'Latvia',
-  'Lithuania',
-  'Luxembourg',
-  'Moldova',
-  'Netherlands',
-  'Norway',
-  'Poland',
-  'Portugal',
-  'Romania',
-  'Slovakia',
-  'Slovenia',
-  'Spain',
-  'Sweden',
-  'Switzerland',
-  'Turkey',
-  'Ukraine',
-  'United Arab Emirates',
-  'United Kingdom',
-  'United States',
-] as const;
+import countries from 'i18n-iso-countries';
+import enLocale from 'i18n-iso-countries/langs/en.json';
+import ukLocale from 'i18n-iso-countries/langs/uk.json';
+
+countries.registerLocale(enLocale);
+countries.registerLocale(ukLocale);
+
+export function getCountries(locale = 'en'): string[] {
+  const countryObj = countries.getNames(locale, { select: 'official' });
+  return Object.values(countryObj).sort((a, b) => a.localeCompare(b, locale));
+}
 
 export const CITIES = [
   // Ukraine
