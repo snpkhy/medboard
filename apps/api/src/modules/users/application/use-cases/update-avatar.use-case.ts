@@ -1,4 +1,10 @@
-import { BadRequestException, Inject, Injectable, PayloadTooLargeException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  PayloadTooLargeException,
+  NotFoundException,
+} from '@nestjs/common';
 
 import { USER_REPOSITORY, UserRepository } from '../../domain/repositories/user.repository';
 import { UpdateAvatarInput } from '../../presentation/graphql/update-avatar.input';
@@ -27,7 +33,7 @@ export class UpdateAvatarUseCase {
       'image/png': 'png',
       'image/webp': 'webp',
     };
-    
+
     const extension = allowedMimeTypes[input.mimeType];
     if (!extension) {
       throw new BadRequestException('Only JPEG, PNG and WebP images are allowed');

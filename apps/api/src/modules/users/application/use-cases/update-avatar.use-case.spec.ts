@@ -32,7 +32,11 @@ describe('UpdateAvatarUseCase', () => {
       mimeType: 'image/jpeg',
     });
 
-    expect(storage.uploadPublic).toHaveBeenCalledWith(expect.stringContaining('u1.'), expect.any(Buffer), 'image/jpeg');
+    expect(storage.uploadPublic).toHaveBeenCalledWith(
+      expect.stringContaining('u1.'),
+      expect.any(Buffer),
+      'image/jpeg',
+    );
     expect(mockUser.updateAvatarUrl).toHaveBeenCalledWith('https://example.com/avatars/u1.jpg');
     expect(userRepository.save).toHaveBeenCalledWith(mockUser);
   });

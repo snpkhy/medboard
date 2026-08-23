@@ -170,7 +170,7 @@ export function AvatarUpload({
         base64Image: croppedImageBase64,
         mimeType: cropMimeType || 'image/jpeg',
       });
-      // Add a cache buster only on the frontend to force image reload, 
+      // Add a cache buster only on the frontend to force image reload,
       // without storing it in the DB URL.
       const urlWithBuster = `${res.avatarUrl}?v=${Date.now()}`;
       setLocalAvatarUrl(urlWithBuster);
@@ -259,7 +259,9 @@ export function AvatarUpload({
             <ListItemIcon>
               <DeleteIcon fontSize="small" color="error" />
             </ListItemIcon>
-            <ListItemText sx={{ color: 'error.main' }}>{t('avatarUpload.deletePhoto')}</ListItemText>
+            <ListItemText sx={{ color: 'error.main' }}>
+              {t('avatarUpload.deletePhoto')}
+            </ListItemText>
           </MenuItem>
         )}
       </Menu>
@@ -274,7 +276,8 @@ export function AvatarUpload({
           {t('avatarUpload.deleteConfirmTitle') || 'Delete profile photo?'}
         </DialogTitle>
         <DialogContent>
-          {t('avatarUpload.confirmDelete') || 'Are you sure you want to delete your profile photo? This action cannot be undone.'}
+          {t('avatarUpload.confirmDelete') ||
+            'Are you sure you want to delete your profile photo? This action cannot be undone.'}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setIsDeleteDialogOpen(false)} color="inherit">
