@@ -1,12 +1,11 @@
 'use client';
 
+import { SPECIALIZATIONS } from '@medboard/shared-types';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import PeopleOutlineRoundedIcon from '@mui/icons-material/PeopleOutlineRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { Box, Button } from '@mui/material';
 import Link from 'next/link';
-
-import { SPECIALIZATIONS } from '@medboard/shared-types';
 
 import { useAuth } from '../application/auth/useAuth';
 import { useI18n } from '../i18n/I18nProvider';

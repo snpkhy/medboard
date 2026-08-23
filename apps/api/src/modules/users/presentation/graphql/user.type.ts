@@ -21,6 +21,9 @@ export class UserType {
   @Field()
   lastName!: string;
 
+  @Field(() => String, { nullable: true })
+  avatarUrl?: string | null;
+
   @Field()
   createdAt!: Date;
 

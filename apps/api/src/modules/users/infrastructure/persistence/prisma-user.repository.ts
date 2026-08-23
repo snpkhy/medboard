@@ -30,6 +30,7 @@ export class PrismaUserRepository implements UserRepository {
         role: data.role,
         firstName: data.firstName,
         lastName: data.lastName,
+        avatarUrl: data.avatarUrl,
       },
     });
   }

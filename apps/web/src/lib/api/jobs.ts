@@ -1,11 +1,10 @@
-import { gql, type GraphQLClient } from 'graphql-request';
-
 import {
   type JobDetail,
   type JobFilter,
   type JobsPage,
   type JobSummary,
 } from '@medboard/shared-types';
+import { gql, type GraphQLClient } from 'graphql-request';
 
 import { gqlClient } from '../graphql/client';
 

@@ -6,6 +6,14 @@ import type { User } from '../../lib/api/users';
 
 import { ProfileHeaderCard } from './ProfileHeaderCard';
 
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: jest.fn() }),
+}));
+
+jest.mock('../../application/auth/useAuth', () => ({
+  useAuth: () => ({ updateAvatarUrl: jest.fn() }),
+}));
+
 // The completeness meter is a client component that reads its copy from the
 // dictionary, so every render needs the provider in scope.
 const render = (ui: ReactElement) => rtlRender(ui, { wrapper: I18nProvider });

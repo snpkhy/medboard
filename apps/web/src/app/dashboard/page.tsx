@@ -1,5 +1,6 @@
 'use client';
 
+import { type JobDetail } from '@medboard/shared-types';
 import AddIcon from '@mui/icons-material/Add';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
@@ -22,8 +23,6 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useState, useEffect, useMemo } from 'react';
-
-import { type JobDetail } from '@medboard/shared-types';
 
 import { useI18n } from '../../i18n/I18nProvider';
 import {

@@ -1,5 +1,3 @@
-import { gql, type GraphQLClient } from 'graphql-request';
-
 import {
   type EmploymentType,
   type SalaryPeriod,
@@ -7,6 +5,7 @@ import {
   type DoctorSearchFilter,
   type DoctorsPage,
 } from '@medboard/shared-types';
+import { gql, type GraphQLClient } from 'graphql-request';
 
 import { gqlClient } from '../graphql/client';
 
@@ -58,6 +57,7 @@ const ME_QUERY = gql`
       role
       firstName
       lastName
+      avatarUrl
       doctorProfile {
         ...DoctorProfileFields
         certificates {
@@ -72,6 +72,15 @@ const ME_QUERY = gql`
         city
         country
       }
+    }
+  }
+`;
+
+export const UPDATE_AVATAR_MUTATION = gql`
+  mutation UpdateAvatar($input: UpdateAvatarInput!) {
+    updateAvatar(input: $input) {
+      id
+      avatarUrl
     }
   }
 `;
@@ -145,12 +154,29 @@ export interface EmployerProfile {
 
 export interface User {
   id: string;
-  email?: string;
-  role: 'DOCTOR' | 'EMPLOYER';
-  firstName?: string;
-  lastName?: string;
-  doctorProfile?: DoctorProfile;
-  employerProfile?: EmployerProfile;
+  email: string;
+  role: 'DOCTOR' | 'EMPLOYER' | 'ADMIN';
+  firstName: string;
+  lastName: string;
+  avatarUrl?: string | null;
+  createdAt: string;
+  doctorProfile?: DoctorProfile | null;
+  employerProfile?: EmployerProfile | null;
+}
+
+export interface DoctorSummary {
+  userId: string;
+  firstName: string;
+  lastName: string;
+  avatarUrl?: string | null;
+  specialization: string;
+  yearsOfExp?: number;
+  bio?: string;
+  city?: string;
+  country?: string;
+  openToRemote?: boolean;
+  openToRelocation?: boolean;
+  availableFrom?: string | null;
 }
 
 export interface MeResponse {
@@ -175,11 +201,12 @@ const AUTH_ME_QUERY = gql`
       role
       firstName
       lastName
+      avatarUrl
     }
   }
 `;
 
-export type AuthUser = Pick<User, 'id' | 'email' | 'role' | 'firstName' | 'lastName'>;
+export type AuthUser = Pick<User, 'id' | 'email' | 'role' | 'firstName' | 'lastName' | 'avatarUrl'>;
 
 export async function fetchAuthUser(client: GraphQLClient = gqlClient): Promise<AuthUser> {
   const data = await client.request<{ me: AuthUser }>(AUTH_ME_QUERY);
@@ -253,6 +280,7 @@ const DOCTOR_PUBLIC_PROFILE_QUERY = gql`
       userId
       firstName
       lastName
+      avatarUrl
       profile {
         id
         specialization
@@ -317,6 +345,7 @@ const SEARCH_DOCTORS_QUERY = gql`
         userId
         firstName
         lastName
+        avatarUrl
         specialization
         yearsOfExp
         bio
@@ -344,4 +373,35 @@ export async function fetchDoctors(
     console.error('FETCH DOCTORS ERROR:', err);
     return null;
   }
+}
+
+export interface UpdateAvatarInput {
+  base64Image: string;
+  mimeType: string;
+}
+
+export async function updateAvatar(
+  input: UpdateAvatarInput,
+): Promise<{ id: string; avatarUrl: string }> {
+  const data = await gqlClient.request<{ updateAvatar: { id: string; avatarUrl: string } }>(
+    UPDATE_AVATAR_MUTATION,
+    { input },
+  );
+  return data.updateAvatar;
+}
+
+export const DELETE_AVATAR_MUTATION = gql`
+  mutation DeleteAvatar {
+    deleteAvatar {
+      id
+      avatarUrl
+    }
+  }
+`;
+
+export async function deleteAvatar(): Promise<{ id: string; avatarUrl: string | null }> {
+  const data = await gqlClient.request<{ deleteAvatar: { id: string; avatarUrl: string | null } }>(
+    DELETE_AVATAR_MUTATION,
+  );
+  return data.deleteAvatar;
 }

@@ -2,8 +2,10 @@ import { Args, Mutation, Parent, Query, ResolveField, Resolver } from '@nestjs/g
 
 import { CurrentUser } from '../../../auth/presentation/decorators/current-user.decorator';
 import { Roles } from '../../../auth/presentation/decorators/roles.decorator';
+import { DeleteAvatarUseCase } from '../../application/use-cases/delete-avatar.use-case';
 import { GetUserUseCase } from '../../application/use-cases/get-user.use-case';
 import { SearchDoctorsUseCase } from '../../application/use-cases/search-doctors.use-case';
+import { UpdateAvatarUseCase } from '../../application/use-cases/update-avatar.use-case';
 import { UpdateDoctorProfileUseCase } from '../../application/use-cases/update-doctor-profile.use-case';
 import { UpdateEmployerProfileUseCase } from '../../application/use-cases/update-employer-profile.use-case';
 
@@ -11,6 +13,7 @@ import { DoctorProfileType } from './doctor-profile.type';
 import { DoctorSearchResultType } from './doctor-search-result.type';
 import { DoctorSearchInput } from './doctor-search.input';
 import { EmployerProfileType } from './employer-profile.type';
+import { UpdateAvatarInput } from './update-avatar.input';
 import { UpdateDoctorProfileInput } from './update-doctor-profile.input';
 import { UpdateEmployerProfileInput } from './update-employer-profile.input';
 import { UserType } from './user.type';
@@ -21,6 +24,8 @@ export class UsersResolver {
     private readonly getUserUseCase: GetUserUseCase,
     private readonly updateDoctorProfileUseCase: UpdateDoctorProfileUseCase,
     private readonly updateEmployerProfileUseCase: UpdateEmployerProfileUseCase,
+    private readonly updateAvatarUseCase: UpdateAvatarUseCase,
+    private readonly deleteAvatarUseCase: DeleteAvatarUseCase,
     private readonly searchDoctorsUseCase: SearchDoctorsUseCase,
   ) {}
 
@@ -63,5 +68,22 @@ export class UsersResolver {
     @Args('input') input: UpdateEmployerProfileInput,
   ): Promise<EmployerProfileType> {
     return this.updateEmployerProfileUseCase.execute(user.id, input);
+  }
+
+  @Mutation(() => UserType, { name: 'updateAvatar' })
+  @Roles('DOCTOR', 'EMPLOYER', 'ADMIN')
+  async updateAvatar(
+    @CurrentUser() user: { id: string },
+    @Args('input') input: UpdateAvatarInput,
+  ): Promise<UserType> {
+    await this.updateAvatarUseCase.execute(user.id, input);
+    return this.getUserUseCase.execute(user.id);
+  }
+
+  @Mutation(() => UserType, { name: 'deleteAvatar' })
+  @Roles('DOCTOR', 'EMPLOYER', 'ADMIN')
+  async deleteAvatar(@CurrentUser() user: { id: string }): Promise<UserType> {
+    await this.deleteAvatarUseCase.execute(user.id);
+    return this.getUserUseCase.execute(user.id);
   }
 }

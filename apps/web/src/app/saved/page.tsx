@@ -1,9 +1,8 @@
 'use client';
 
+import { type JobSummary } from '@medboard/shared-types';
 import { Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
-
-import { type JobSummary } from '@medboard/shared-types';
 
 import { invalidateSavedJobs } from '../../application/jobs/useSavedJobs';
 import { useI18n } from '../../i18n/I18nProvider';

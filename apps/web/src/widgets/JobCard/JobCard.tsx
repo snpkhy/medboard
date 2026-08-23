@@ -1,13 +1,12 @@
 'use client';
 
+import { type JobSummary } from '@medboard/shared-types';
 import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
 import BoltIcon from '@mui/icons-material/Bolt';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 import { Box, Stack } from '@mui/material';
 import Link from 'next/link';
-
-import { type JobSummary } from '@medboard/shared-types';
 
 import { employmentTypeKey, shiftKey } from '../../application/jobs/job-filter-options';
 import { useI18n } from '../../i18n/I18nProvider';

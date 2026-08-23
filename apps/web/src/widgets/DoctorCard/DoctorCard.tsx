@@ -1,13 +1,12 @@
 'use client';
 
+import { type DoctorSummary } from '@medboard/shared-types';
 import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 import { Stack } from '@mui/material';
 import Link from 'next/link';
-
-import { type DoctorSummary } from '@medboard/shared-types';
 
 import { useI18n } from '../../i18n/I18nProvider';
 import { getSpecializationLabel } from '../../lib/specializations';

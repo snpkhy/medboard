@@ -36,6 +36,7 @@ describe('UserMapper', () => {
         role: UserRole.Employer,
         firstName: 'Acme',
         lastName: 'Corp',
+        avatarUrl: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       });
@@ -48,6 +49,7 @@ describe('UserMapper', () => {
         role: 'EMPLOYER',
         firstName: 'Acme',
         lastName: 'Corp',
+        avatarUrl: null,
       });
     });
   });

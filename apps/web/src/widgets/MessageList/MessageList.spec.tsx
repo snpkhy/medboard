@@ -1,6 +1,5 @@
-import { render, screen } from '@testing-library/react';
-
 import { ChatMessage } from '@medboard/shared-types';
+import { render, screen } from '@testing-library/react';
 
 import { MessageList } from './MessageList';
 
