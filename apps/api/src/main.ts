@@ -33,7 +33,8 @@ async function bootstrap() {
   app.use(
     json({
       limit: '15mb',
-      verify: (req: Record<string, unknown>, res, buf) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      verify: (req: any, res, buf) => {
         req.rawBody = buf;
       },
     }),

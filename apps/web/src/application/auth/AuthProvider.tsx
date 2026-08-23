@@ -6,7 +6,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { fetchAuthUser } from '../../lib/api/users';
 import { createClient } from '../../lib/supabase/client';
 
-export type Role = 'DOCTOR' | 'EMPLOYER' | null;
+export type Role = 'DOCTOR' | 'EMPLOYER' | 'ADMIN' | null;
 
 export interface AuthState {
   user: SupabaseUser | null;

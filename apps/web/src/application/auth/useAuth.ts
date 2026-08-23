@@ -3,7 +3,7 @@ import { type AuthState, useAuthContext } from './AuthProvider';
 export interface UserProfile {
   id: string;
   email?: string;
-  role: 'DOCTOR' | 'EMPLOYER' | null;
+  role: 'DOCTOR' | 'EMPLOYER' | 'ADMIN' | null;
   firstName?: string;
   lastName?: string;
   avatarUrl?: string | null;
