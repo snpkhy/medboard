@@ -23,7 +23,6 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
-
 import {
   EMPLOYMENT_TYPE_OPTIONS,
   SHIFT_OPTIONS,
@@ -415,42 +414,42 @@ export function DoctorProfileForm({ user }: { user: User }) {
             <SectionHint>{t('profile.sectionLocationHint')}</SectionHint>
           </SectionHeader>
 
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
-                <Controller
-                  name="city"
-                  control={control}
-                  render={({ field }) => (
-                    <LocationAutocomplete
-                      type="city"
-                      label={t('profile.city')}
-                      value={field.value ?? ''}
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                      error={!!errors.city}
-                      helperText={errors.city?.message}
-                    />
-                  )}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Controller
-                  name="country"
-                  control={control}
-                  render={({ field }) => (
-                    <LocationAutocomplete
-                      type="country"
-                      label={t('profile.country')}
-                      value={field.value ?? ''}
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                      error={!!errors.country}
-                      helperText={errors.country?.message}
-                    />
-                  )}
-                />
-              </Grid>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <Controller
+                name="city"
+                control={control}
+                render={({ field }) => (
+                  <LocationAutocomplete
+                    type="city"
+                    label={t('profile.city')}
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    error={!!errors.city}
+                    helperText={errors.city?.message}
+                  />
+                )}
+              />
             </Grid>
+            <Grid item xs={12} sm={6}>
+              <Controller
+                name="country"
+                control={control}
+                render={({ field }) => (
+                  <LocationAutocomplete
+                    type="country"
+                    label={t('profile.country')}
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    error={!!errors.country}
+                    helperText={errors.country?.message}
+                  />
+                )}
+              />
+            </Grid>
+          </Grid>
         </SectionCard>
 
         <SectionCard variant="outlined">

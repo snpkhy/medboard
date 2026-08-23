@@ -7,7 +7,6 @@ import {
 } from '@medboard/shared-types';
 import { gql, type GraphQLClient } from 'graphql-request';
 
-
 import { gqlClient } from '../graphql/client';
 
 /** Selection shared by the `me` query and the doctor-profile mutation. */

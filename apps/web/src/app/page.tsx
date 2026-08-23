@@ -7,7 +7,6 @@ import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { Box, Button } from '@mui/material';
 import Link from 'next/link';
 
-
 import { useAuth } from '../application/auth/useAuth';
 import { useI18n } from '../i18n/I18nProvider';
 import { getSpecializationLabel } from '../lib/specializations';

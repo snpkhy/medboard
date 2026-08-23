@@ -17,7 +17,6 @@ import {
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 
-
 import { useI18n } from '../../i18n/I18nProvider';
 // TODO(fsd-migration): repoint to ../../ui-kit/DynamicListInput once it moves into ui-kit/.
 import { createJob, publishJob, updateJob } from '../../lib/api/jobs';

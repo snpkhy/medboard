@@ -5,7 +5,6 @@ import SearchOffRoundedIcon from '@mui/icons-material/SearchOffRounded';
 import { CircularProgress } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 
-
 import { useI18n } from '../../../../i18n/I18nProvider';
 import { fetchJob } from '../../../../lib/api/jobs';
 import { EmptyState } from '../../../../ui-kit';

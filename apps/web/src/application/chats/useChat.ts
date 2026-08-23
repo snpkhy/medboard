@@ -3,7 +3,6 @@
 import { type ChatMessage, type ConversationDetail } from '@medboard/shared-types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-
 import {
   fetchConversation,
   markConversationRead,

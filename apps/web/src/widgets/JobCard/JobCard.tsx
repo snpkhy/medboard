@@ -8,7 +8,6 @@ import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
 import { Box, Stack } from '@mui/material';
 import Link from 'next/link';
 
-
 import { employmentTypeKey, shiftKey } from '../../application/jobs/job-filter-options';
 import { useI18n } from '../../i18n/I18nProvider';
 import { formatSalary, relativePosted, salaryPeriodKeys } from '../../lib/format';

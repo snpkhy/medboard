@@ -4,7 +4,6 @@ import { type JobSummary } from '@medboard/shared-types';
 import SearchOffRoundedIcon from '@mui/icons-material/SearchOffRounded';
 import { Stack } from '@mui/material';
 
-
 import { useI18n } from '../../i18n/I18nProvider';
 import { EmptyState } from '../../ui-kit/EmptyState';
 import { JobCard } from '../JobCard';

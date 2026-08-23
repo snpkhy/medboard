@@ -1,7 +1,6 @@
 import { type JobSummary } from '@medboard/shared-types';
 import { gql } from 'graphql-request';
 
-
 import { gqlClient } from '../graphql/client';
 
 /** A doctor's own application, as returned by the `myApplications` query. */

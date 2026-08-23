@@ -5,7 +5,6 @@ import {
 } from '@medboard/shared-types';
 import { gql } from 'graphql-request';
 
-
 import { gqlClient } from '../graphql/client';
 import { getWsClient } from '../graphql/ws-client';
 

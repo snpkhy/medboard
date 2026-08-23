@@ -4,7 +4,6 @@ import { type ChatMessage } from '@medboard/shared-types';
 import { CircularProgress } from '@mui/material';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
-
 import { formatTime } from './chat-format';
 import { BodyText, Bubble, MessageRow, OlderSpinnerRow, ScrollArea, TimeStamp } from './styled';
 

@@ -24,7 +24,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useState, useEffect, useMemo } from 'react';
 
-
 import { useI18n } from '../../i18n/I18nProvider';
 import {
   type JobApplicationRow,
