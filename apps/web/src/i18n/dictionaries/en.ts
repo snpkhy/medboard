@@ -418,7 +418,8 @@ export const en = {
     uploadSuccess: 'Profile picture updated successfully',
     uploadError: 'Failed to upload profile picture',
     deleteConfirmTitle: 'Delete profile photo?',
-    confirmDelete: 'Are you sure you want to delete your profile photo? This action cannot be undone.',
+    confirmDelete:
+      'Are you sure you want to delete your profile photo? This action cannot be undone.',
     profileAlt: 'Profile',
     cropPicture: 'Crop picture',
     zoom: 'Zoom',
