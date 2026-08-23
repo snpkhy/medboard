@@ -9,7 +9,7 @@ import { defineConfig, devices } from '@playwright/test';
  * wired to the API, not that features are correct. Feature coverage belongs in
  * the e2e run that gates the merge.
  *
- * Usage: SMOKE_BASE_URL=https://<app>.vercel.app pnpm smoke:web
+ * Usage: SMOKE_BASE_URL=https://<web-origin> pnpm smoke:web
  */
 const baseURL = process.env.SMOKE_BASE_URL;
 
@@ -21,8 +21,8 @@ export default defineConfig({
   testDir: './e2e-smoke',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  // A just-deployed Vercel function can cold-start, and the /jobs server
-  // component awaits a Render API that may itself be waking up.
+  // A just-deployed Worker can cold-start, and the /jobs server component
+  // awaits a Render API that may itself be waking up.
   retries: 3,
   workers: 1,
   timeout: 60_000,
@@ -30,12 +30,6 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'on-first-retry',
-    // Deployment protection / preview auth would otherwise 401 silently.
-    extraHTTPHeaders: process.env.VERCEL_AUTOMATION_BYPASS_SECRET
-      ? {
-          'x-vercel-protection-bypass': process.env.VERCEL_AUTOMATION_BYPASS_SECRET,
-        }
-      : {},
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });

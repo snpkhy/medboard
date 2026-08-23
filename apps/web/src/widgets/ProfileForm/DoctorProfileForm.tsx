@@ -219,7 +219,13 @@ export function DoctorProfileForm({ user }: { user: User }) {
                 fullWidth
                 label={t('profile.yearsOfExperience')}
                 type="number"
+                inputProps={{ min: 0, max: 80 }}
                 {...register('yearsOfExp', { valueAsNumber: true })}
+                onKeyDown={(e) => {
+                  if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                    e.preventDefault();
+                  }
+                }}
                 error={!!errors.yearsOfExp}
                 helperText={errors.yearsOfExp?.message}
               />

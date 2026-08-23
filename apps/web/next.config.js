@@ -25,9 +25,9 @@ function graphqlUpstream() {
 
 /**
  * `standalone` produces a self-contained server bundle for the Docker / long-lived
- * host path. It must NOT be used on Vercel: Vercel compiles its own serverless
- * output, and a standalone build leaves it with nothing routable — the deployment
- * succeeds and then every path returns Vercel's own 404.
+ * host path. Vercel compiles its own serverless output, so it must receive the
+ * regular Next.js output. OpenNext, on the other hand, explicitly enables the
+ * standalone build mode while transforming the app for Workers.
  */
 function resolveOutput() {
   if (process.env.VERCEL) return undefined;

@@ -143,6 +143,19 @@ describe('DoctorProfileForm', () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it('prevents entering negative numbers for years of experience', async () => {
+    render(<ProfileForm user={makeDoctor()} />);
+    const expInput = screen.getByLabelText('Years of experience') as HTMLInputElement;
+
+    expect(expInput).toHaveAttribute('min', '0');
+
+    await userEvent.clear(expInput);
+    await userEvent.type(expInput, '-5');
+
+    // The minus key is blocked by onKeyDown, so only '5' reaches the input.
+    expect(expInput.value).toBe('5');
+  });
+
   it('pre-selects the stored job-search preferences', () => {
     render(
       <ProfileForm

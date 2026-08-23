@@ -1,5 +1,8 @@
 # CI/CD — how code reaches production
 
+> The current web deployment is Cloudflare Workers/OpenNext; see
+> [deploy-cloudflare.md](deploy-cloudflare.md) for setup.
+
 Deployment used to be whatever Render and Vercel decided to do with a Git push:
 both platforms watched `main` directly, so a red CI run did not stop a release.
 This document describes the pipeline that replaced that, and the one-time
