@@ -407,6 +407,23 @@ export const en = {
     discardChanges: 'Discard',
     profileStrength: 'Profile strength',
   },
+  avatarUpload: {
+    takePhoto: 'Take photo',
+    uploadImage: 'Upload image',
+    deletePhoto: 'Delete photo',
+    deleteSuccess: 'Profile picture deleted successfully',
+    deleteError: 'Failed to delete profile picture',
+    sizeError: 'Image must be less than 5MB',
+    readError: 'Failed to read file',
+    uploadSuccess: 'Profile picture updated successfully',
+    uploadError: 'Failed to upload profile picture',
+    deleteConfirmTitle: 'Delete profile photo?',
+    confirmDelete: 'Are you sure you want to delete your profile photo? This action cannot be undone.',
+    profileAlt: 'Profile',
+    cropPicture: 'Crop picture',
+    zoom: 'Zoom',
+    capture: 'Capture',
+  },
   certificates: {
     deleteConfirmTitle: 'Delete certificate?',
     deleteConfirmBody:
