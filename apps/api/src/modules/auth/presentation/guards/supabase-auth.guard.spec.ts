@@ -26,6 +26,7 @@ function makeUser(): User {
     role: UserRole.Doctor,
     firstName: 'Jane',
     lastName: 'Doe',
+    avatarUrl: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });
