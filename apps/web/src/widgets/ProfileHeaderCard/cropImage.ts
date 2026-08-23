@@ -22,7 +22,7 @@ export default async function getCroppedImg(
   imageSrc: string,
   pixelCrop: PixelCrop,
   rotation = 0,
-  flip = { horizontal: false, vertical: false }
+  flip = { horizontal: false, vertical: false },
 ): Promise<string> {
   const image = await createImage(imageSrc);
   const canvas = document.createElement('canvas');

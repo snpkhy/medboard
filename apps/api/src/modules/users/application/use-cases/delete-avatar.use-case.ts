@@ -33,7 +33,7 @@ export class DeleteAvatarUseCase {
       });
       return updatedUser as unknown as UserType;
     }
-    
+
     return user as unknown as UserType;
   }
 }

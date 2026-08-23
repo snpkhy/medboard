@@ -1,5 +1,12 @@
 import CloseIcon from '@mui/icons-material/Close';
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton } from '@mui/material';
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+} from '@mui/material';
 import { useEffect, useRef } from 'react';
 
 export function CameraCaptureDialog({
@@ -71,7 +78,10 @@ export function CameraCaptureDialog({
           <CloseIcon />
         </IconButton>
       </DialogTitle>
-      <DialogContent dividers sx={{ display: 'flex', justifyContent: 'center', backgroundColor: '#000', p: 0 }}>
+      <DialogContent
+        dividers
+        sx={{ display: 'flex', justifyContent: 'center', backgroundColor: '#000', p: 0 }}
+      >
         <video
           ref={videoRef}
           autoPlay

@@ -38,7 +38,7 @@ export class SupabaseAvatarStorage implements AvatarStorage {
     const { error } = await this.getClient()
       .storage.from(BUCKET)
       .upload(path, data, { contentType: mimeType, upsert: true });
-    
+
     if (error) {
       throw new InternalServerErrorException(`Failed to upload avatar: ${error.message}`);
     }

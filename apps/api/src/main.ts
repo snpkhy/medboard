@@ -28,9 +28,16 @@ async function bootstrap() {
   });
 
   app.use(cookieParser());
-  
+
   // Explicitly mount JSON parser with high limit to handle base64 images
-  app.use(json({ limit: '15mb', verify: (req: any, res, buf) => { req.rawBody = buf; } }));
+  app.use(
+    json({
+      limit: '15mb',
+      verify: (req: any, res, buf) => {
+        req.rawBody = buf;
+      },
+    }),
+  );
 
   app.setGlobalPrefix('api');
   app.useGlobalPipes(

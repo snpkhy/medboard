@@ -23,7 +23,12 @@ export interface AvatarCropDialogProps {
   onCropComplete: (croppedImageBase64: string) => void;
 }
 
-export function AvatarCropDialog({ open, imageSrc, onClose, onCropComplete }: AvatarCropDialogProps) {
+export function AvatarCropDialog({
+  open,
+  imageSrc,
+  onClose,
+  onCropComplete,
+}: AvatarCropDialogProps) {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
@@ -70,7 +75,9 @@ export function AvatarCropDialog({ open, imageSrc, onClose, onCropComplete }: Av
       </DialogContent>
       <DialogActions sx={{ flexDirection: 'column', alignItems: 'stretch', px: 3, pb: 2, pt: 2 }}>
         <Box sx={{ px: 2, display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-          <Typography variant="body2" color="text.secondary">Zoom</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Zoom
+          </Typography>
           <Slider
             value={zoom}
             min={1}

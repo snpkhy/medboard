@@ -12,15 +12,7 @@ import { getSpecializationLabel } from '../../lib/specializations';
 
 import { AvatarUpload } from './AvatarUpload';
 import { ProfileCompletenessMeter } from './ProfileCompletenessMeter';
-import {
-  Email,
-  FullName,
-  IdentityBody,
-  MetaIconWrap,
-  MetaRow,
-  RoleChip,
-  Root,
-} from './styled';
+import { Email, FullName, IdentityBody, MetaIconWrap, MetaRow, RoleChip, Root } from './styled';
 
 export function ProfileHeaderCard({ user }: { user: User }) {
   const { t } = useI18n();

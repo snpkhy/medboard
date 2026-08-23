@@ -5,7 +5,20 @@ import CollectionsIcon from '@mui/icons-material/Collections';
 import DeleteIcon from '@mui/icons-material/Delete';
 import FolderIcon from '@mui/icons-material/Folder';
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
-import { Badge, Box, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, styled } from '@mui/material';
+import {
+  Badge,
+  Box,
+  CircularProgress,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+  styled,
+} from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { useToast } from '../../ui-kit/SnackbarProvider/SnackbarProvider';
 
@@ -45,10 +58,16 @@ function getInitials(user: User): string {
   return 'U';
 }
 
-export function AvatarUpload({ user, onUploadSuccess }: { user: User; onUploadSuccess: (url: string) => void }) {
+export function AvatarUpload({
+  user,
+  onUploadSuccess,
+}: {
+  user: User;
+  onUploadSuccess: (url: string) => void;
+}) {
   const inputRefFile = useRef<HTMLInputElement>(null);
   const inputRefCamera = useRef<HTMLInputElement>(null);
-  
+
   const [localAvatarUrl, setLocalAvatarUrl] = useState<string | null>(user.avatarUrl || null);
   useEffect(() => {
     setLocalAvatarUrl(user.avatarUrl || null);
@@ -89,7 +108,7 @@ export function AvatarUpload({ user, onUploadSuccess }: { user: User; onUploadSu
   const handleDeletePhoto = async () => {
     handleMenuClose();
     if (!confirm('Are you sure you want to delete your profile photo?')) return;
-    
+
     setIsUploading(true);
     try {
       const res = await deleteAvatar();
@@ -139,7 +158,10 @@ export function AvatarUpload({ user, onUploadSuccess }: { user: User; onUploadSu
     setCropDialogSrc(null);
     setIsUploading(true);
     try {
-      const res = await updateAvatar({ base64Image: croppedImageBase64, mimeType: cropMimeType || 'image/jpeg' });
+      const res = await updateAvatar({
+        base64Image: croppedImageBase64,
+        mimeType: cropMimeType || 'image/jpeg',
+      });
       setLocalAvatarUrl(res.avatarUrl);
       onUploadSuccess(res.avatarUrl);
       toast('Profile picture updated successfully', 'success');
@@ -168,7 +190,7 @@ export function AvatarUpload({ user, onUploadSuccess }: { user: User; onUploadSu
         ref={inputRefCamera}
         onChange={handleFileChange}
       />
-      
+
       <UploadBadge
         overlap="circular"
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
@@ -183,8 +205,8 @@ export function AvatarUpload({ user, onUploadSuccess }: { user: User; onUploadSu
           </IconButton>
         }
       >
-        <IdentityAvatar 
-          src={localAvatarUrl || undefined} 
+        <IdentityAvatar
+          src={localAvatarUrl || undefined}
           sx={{ opacity: isUploading ? 0.5 : 1, cursor: localAvatarUrl ? 'pointer' : 'default' }}
           onClick={() => {
             if (localAvatarUrl) {
@@ -236,7 +258,7 @@ export function AvatarUpload({ user, onUploadSuccess }: { user: User; onUploadSu
           </MenuItem>
         )}
       </Menu>
-      
+
       {isUploading && (
         <CircularProgress
           size={32}
@@ -273,7 +295,12 @@ export function AvatarUpload({ user, onUploadSuccess }: { user: User; onUploadSu
       )}
 
       {isViewingAvatar && localAvatarUrl && (
-        <Dialog open={isViewingAvatar} onClose={() => setIsViewingAvatar(false)} maxWidth="sm" fullWidth>
+        <Dialog
+          open={isViewingAvatar}
+          onClose={() => setIsViewingAvatar(false)}
+          maxWidth="sm"
+          fullWidth
+        >
           <DialogTitle sx={{ m: 0, p: 2 }}>
             <IconButton
               aria-label="close"
@@ -288,11 +315,13 @@ export function AvatarUpload({ user, onUploadSuccess }: { user: User; onUploadSu
               <CloseIcon />
             </IconButton>
           </DialogTitle>
-          <DialogContent sx={{ p: 0, display: 'flex', justifyContent: 'center', backgroundColor: '#000' }}>
-            <img 
-              src={localAvatarUrl} 
-              alt="Profile" 
-              style={{ width: '100%', height: 'auto', maxHeight: '80vh', objectFit: 'contain' }} 
+          <DialogContent
+            sx={{ p: 0, display: 'flex', justifyContent: 'center', backgroundColor: '#000' }}
+          >
+            <img
+              src={localAvatarUrl}
+              alt="Profile"
+              style={{ width: '100%', height: 'auto', maxHeight: '80vh', objectFit: 'contain' }}
             />
           </DialogContent>
         </Dialog>

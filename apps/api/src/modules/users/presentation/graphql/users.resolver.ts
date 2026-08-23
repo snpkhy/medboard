@@ -81,9 +81,7 @@ export class UsersResolver {
 
   @Mutation(() => UserType, { name: 'deleteAvatar' })
   @Roles('DOCTOR', 'EMPLOYER', 'ADMIN')
-  async deleteAvatar(
-    @CurrentUser() user: { id: string },
-  ): Promise<UserType> {
+  async deleteAvatar(@CurrentUser() user: { id: string }): Promise<UserType> {
     return this.deleteAvatarUseCase.execute(user.id);
   }
 }

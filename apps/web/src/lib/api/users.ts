@@ -381,10 +381,12 @@ export interface UpdateAvatarInput {
   mimeType: string;
 }
 
-export async function updateAvatar(input: UpdateAvatarInput): Promise<{ id: string; avatarUrl: string }> {
+export async function updateAvatar(
+  input: UpdateAvatarInput,
+): Promise<{ id: string; avatarUrl: string }> {
   const data = await gqlClient.request<{ updateAvatar: { id: string; avatarUrl: string } }>(
     UPDATE_AVATAR_MUTATION,
-    { input }
+    { input },
   );
   return data.updateAvatar;
 }
@@ -400,7 +402,7 @@ export const DELETE_AVATAR_MUTATION = gql`
 
 export async function deleteAvatar(): Promise<{ id: string; avatarUrl: string | null }> {
   const data = await gqlClient.request<{ deleteAvatar: { id: string; avatarUrl: string | null } }>(
-    DELETE_AVATAR_MUTATION
+    DELETE_AVATAR_MUTATION,
   );
   return data.deleteAvatar;
 }
