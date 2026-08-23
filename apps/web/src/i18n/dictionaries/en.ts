@@ -124,7 +124,7 @@ export const en = {
     organizationPlaceholder: "Riverside Children's Clinic",
     specialtyPlaceholder: 'e.g. Emergency Medicine',
     workEmail: 'Work email',
-    signupPasswordPlaceholder: 'At least 6 characters',
+    signupPasswordPlaceholder: 'At least 8 chars, letters & numbers',
     agreeIntro: 'I agree to the',
     termsLabel: 'Terms',
     and: 'and',
@@ -145,7 +145,7 @@ export const en = {
       ', we sent a link to reset your password. It may take a minute to arrive — check your spam folder too.',
     newPassword: 'New password',
     confirmNewPassword: 'Confirm new password',
-    newPasswordPlaceholder: 'At least 8 characters',
+    newPasswordPlaceholder: 'At least 8 chars, letters & numbers',
     confirmPasswordPlaceholder: 'Repeat your new password',
     updatePassword: 'Update password',
     updating: 'Updating...',
@@ -168,7 +168,7 @@ export const en = {
     emailNotConfirmed:
       'Please confirm your email first — open the link we sent to your inbox (check spam too).',
     emailExists: 'This email is already registered. Try signing in instead.',
-    weakPassword: 'Please choose a stronger password — at least 6 characters.',
+    weakPassword: 'Please choose a stronger password — at least 8 characters with letters and numbers.',
     invalidEmail: "That email address doesn't look right. Please double-check it.",
     rateLimited: 'Too many attempts. Please wait a moment and try again.',
     emailSendRateLimited:

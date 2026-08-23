@@ -1,5 +1,6 @@
 'use client';
 
+import { SPECIALIZATION_CATEGORIES, type SpecializationCategoryId } from '@medboard/shared-types';
 import BoltRoundedIcon from '@mui/icons-material/BoltRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined';
@@ -8,7 +9,6 @@ import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import { Collapse, FormControl, InputAdornment, InputLabel, MenuItem, Select } from '@mui/material';
 import { useMemo, useState } from 'react';
 
-import { SPECIALIZATION_CATEGORIES, type SpecializationCategoryId } from '@medboard/shared-types';
 
 import {
   EMPLOYMENT_TYPE_OPTIONS,

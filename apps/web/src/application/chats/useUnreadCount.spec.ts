@@ -1,6 +1,6 @@
+import { ConversationSummary } from '@medboard/shared-types';
 import { renderHook, waitFor } from '@testing-library/react';
 
-import { ConversationSummary } from '@medboard/shared-types';
 
 import { fetchMyConversations } from '../../lib/api/chats';
 

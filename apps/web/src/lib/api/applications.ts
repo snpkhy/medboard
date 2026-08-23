@@ -1,6 +1,6 @@
+import { type JobSummary } from '@medboard/shared-types';
 import { gql } from 'graphql-request';
 
-import { type JobSummary } from '@medboard/shared-types';
 
 import { gqlClient } from '../graphql/client';
 

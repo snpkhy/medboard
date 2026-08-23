@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { SPECIALIZATIONS } from '@medboard/shared-types';
 import EventAvailableOutlinedIcon from '@mui/icons-material/EventAvailableOutlined';
 import FlightTakeoffOutlinedIcon from '@mui/icons-material/FlightTakeoffOutlined';
 import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined';
@@ -22,7 +23,6 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
-import { SPECIALIZATIONS } from '@medboard/shared-types';
 
 import {
   EMPLOYMENT_TYPE_OPTIONS,

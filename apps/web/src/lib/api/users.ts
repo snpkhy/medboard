@@ -1,5 +1,3 @@
-import { gql, type GraphQLClient } from 'graphql-request';
-
 import {
   type EmploymentType,
   type SalaryPeriod,
@@ -7,6 +5,8 @@ import {
   type DoctorSearchFilter,
   type DoctorsPage,
 } from '@medboard/shared-types';
+import { gql, type GraphQLClient } from 'graphql-request';
+
 
 import { gqlClient } from '../graphql/client';
 
