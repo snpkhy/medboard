@@ -11,6 +11,9 @@ export class DoctorSummaryType {
   @Field()
   lastName!: string;
 
+  @Field(() => String, { nullable: true })
+  avatarUrl?: string | null;
+
   @Field()
   specialization!: string;
 

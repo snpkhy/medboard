@@ -40,7 +40,8 @@ import {
 export function AppHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, role, firstName, lastName, isAuthenticated, loading, logout } = useAuth();
+  const { user, role, firstName, lastName, avatarUrl, isAuthenticated, loading, logout } =
+    useAuth();
   const { t } = useI18n();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -147,7 +148,9 @@ export function AppHeader() {
                     aria-label={t('nav.account')}
                     aria-haspopup="true"
                   >
-                    <AccountAvatar>{getInitials()}</AccountAvatar>
+                    <AccountAvatar src={avatarUrl || undefined}>
+                      {!avatarUrl && getInitials()}
+                    </AccountAvatar>
                   </AvatarButton>
                   <AccountMenu
                     anchorEl={anchorEl}

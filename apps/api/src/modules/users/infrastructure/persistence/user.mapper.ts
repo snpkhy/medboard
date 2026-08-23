@@ -11,6 +11,7 @@ export class UserMapper {
       role: row.role as unknown as UserRole,
       firstName: row.firstName,
       lastName: row.lastName,
+      avatarUrl: row.avatarUrl,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     });
@@ -23,6 +24,7 @@ export class UserMapper {
       role: user.role as unknown as PrismaUserRole,
       firstName: user.firstName,
       lastName: user.lastName,
+      avatarUrl: user.avatarUrl,
     };
   }
 }

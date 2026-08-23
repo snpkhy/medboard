@@ -12,6 +12,7 @@ function makeUser(id: string, email = 'u@example.com'): User {
     role: UserRole.Doctor,
     firstName: 'Old',
     lastName: 'Name',
+    avatarUrl: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });

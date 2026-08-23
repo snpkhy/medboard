@@ -7,5 +7,6 @@ export class DoctorPublicProfileType {
   @Field(() => ID) userId!: string;
   @Field() firstName!: string;
   @Field() lastName!: string;
+  @Field(() => String, { nullable: true }) avatarUrl?: string | null;
   @Field(() => DoctorProfileType, { nullable: true }) profile?: DoctorProfileType | null;
 }
