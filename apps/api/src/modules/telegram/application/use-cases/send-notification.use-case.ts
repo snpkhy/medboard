@@ -1,6 +1,7 @@
-// Application layer use-case for sending notifications
 export class SendNotificationUseCase {
-  async execute(payload: any): Promise<void> {
-    // Logic to send notification
+  public async execute(payload: unknown): Promise<void> {
+    if (!payload) {
+      throw new Error('payload is required');
+    }
   }
 }
