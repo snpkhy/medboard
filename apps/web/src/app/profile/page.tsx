@@ -5,6 +5,7 @@ import { getMe } from '../../lib/api/users';
 import { createServerGqlClient } from '../../lib/graphql/server';
 import { AppHeader } from '../../widgets/AppHeader';
 import { CertificatesSection } from '../../widgets/CertificatesSection';
+import { DeleteAccountSection } from '../../widgets/DeleteAccountSection';
 import ProfileForm from '../../widgets/ProfileForm';
 import { ProfileHeaderCard } from '../../widgets/ProfileHeaderCard';
 
@@ -40,6 +41,8 @@ export default async function ProfilePage() {
           {user.role === 'DOCTOR' && user.doctorProfile && (
             <CertificatesSection certificates={user.doctorProfile.certificates ?? []} />
           )}
+
+          <DeleteAccountSection />
         </ProfileContainer>
       </>
     );

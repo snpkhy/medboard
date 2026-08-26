@@ -2,6 +2,7 @@ import { Args, Mutation, Parent, Query, ResolveField, Resolver } from '@nestjs/g
 
 import { CurrentUser } from '../../../auth/presentation/decorators/current-user.decorator';
 import { Roles } from '../../../auth/presentation/decorators/roles.decorator';
+import { DeleteAccountUseCase } from '../../application/use-cases/delete-account.use-case';
 import { DeleteAvatarUseCase } from '../../application/use-cases/delete-avatar.use-case';
 import { GetUserUseCase } from '../../application/use-cases/get-user.use-case';
 import { SearchDoctorsUseCase } from '../../application/use-cases/search-doctors.use-case';
@@ -27,6 +28,7 @@ export class UsersResolver {
     private readonly updateAvatarUseCase: UpdateAvatarUseCase,
     private readonly deleteAvatarUseCase: DeleteAvatarUseCase,
     private readonly searchDoctorsUseCase: SearchDoctorsUseCase,
+    private readonly deleteAccountUseCase: DeleteAccountUseCase,
   ) {}
 
   @Query(() => DoctorSearchResultType, { name: 'searchDoctors' })
@@ -85,5 +87,11 @@ export class UsersResolver {
   async deleteAvatar(@CurrentUser() user: { id: string }): Promise<UserType> {
     await this.deleteAvatarUseCase.execute(user.id);
     return this.getUserUseCase.execute(user.id);
+  }
+
+  @Mutation(() => Boolean, { name: 'deleteAccount' })
+  @Roles('DOCTOR', 'EMPLOYER', 'ADMIN')
+  async deleteAccount(@CurrentUser() user: { id: string }): Promise<boolean> {
+    return this.deleteAccountUseCase.execute(user.id);
   }
 }
