@@ -34,9 +34,11 @@ describe('UserMapper', () => {
       const user = User.restore('user-1', {
         email: Email.create('emp@example.com'),
         role: UserRole.Employer,
-        firstName: 'Acme',
-        lastName: 'Corp',
+        firstName: 'Emma',
+        lastName: 'Ployer',
         avatarUrl: null,
+        telegramChatId: null,
+        telegramUsername: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       });
@@ -47,9 +49,11 @@ describe('UserMapper', () => {
         id: 'user-1',
         email: 'emp@example.com',
         role: 'EMPLOYER',
-        firstName: 'Acme',
-        lastName: 'Corp',
+        firstName: 'Emma',
+        lastName: 'Ployer',
         avatarUrl: null,
+        telegramChatId: null,
+        telegramUsername: null,
       });
     });
   });

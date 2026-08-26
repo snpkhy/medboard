@@ -36,7 +36,11 @@ export class SupabaseAuthGuard implements CanActivate {
     if (isPublic) return true;
 
     let request;
-    if (context.getType() === 'http') {
+    const ctxType = context.getType<string>();
+
+    if (ctxType === 'telegraf') {
+      return true; // Telegram updates do not use Supabase auth
+    } else if (ctxType === 'http') {
       request = context.switchToHttp().getRequest();
     } else {
       const gqlCtx = GqlExecutionContext.create(context);

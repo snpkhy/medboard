@@ -27,7 +27,11 @@ export class RolesGuard implements CanActivate {
     }
 
     let request;
-    if (context.getType() === 'http') {
+    const ctxType = context.getType<string>();
+
+    if (ctxType === 'telegraf') {
+      return true;
+    } else if (ctxType === 'http') {
       request = context.switchToHttp().getRequest();
     } else {
       const gqlCtx = GqlExecutionContext.create(context);

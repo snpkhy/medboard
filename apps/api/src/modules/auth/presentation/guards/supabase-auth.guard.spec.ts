@@ -24,9 +24,11 @@ function makeUser(): User {
   return User.restore('sub-1', {
     email: Email.create('u@example.com'),
     role: UserRole.Doctor,
-    firstName: 'Jane',
-    lastName: 'Doe',
+    firstName: 'Doc',
+    lastName: 'Tor',
     avatarUrl: null,
+    telegramChatId: null,
+    telegramUsername: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });
