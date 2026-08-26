@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectBot } from 'nestjs-telegraf';
 import { Telegraf } from 'telegraf';
+
 import { type ITelegramAdapter } from '../domain/telegram.constants';
 
 @Injectable()

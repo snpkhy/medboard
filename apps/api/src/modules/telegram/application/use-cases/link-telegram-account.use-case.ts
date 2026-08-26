@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
+
 import { RedisService } from '../../../../shared/infrastructure/cache/redis.service';
+import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
 
 @Injectable()
 export class LinkTelegramAccountUseCase {

@@ -1,5 +1,6 @@
 import { Update, Ctx, Start, Help } from 'nestjs-telegraf';
 import { Context } from 'telegraf';
+
 import { LinkTelegramAccountUseCase } from '../application/use-cases/link-telegram-account.use-case';
 
 @Update()
@@ -8,7 +9,9 @@ export class TelegramUpdate {
 
   @Start()
   public async onStart(@Ctx() ctx: Context): Promise<void> {
-    const payload = (ctx.message as any)?.text?.split(' ')[1];
+    const message = ctx.message;
+    const text = message && 'text' in message ? message.text : undefined;
+    const payload = text?.split(' ')[1];
     const chatId = ctx.chat?.id.toString();
     const username = ctx.from?.username;
 

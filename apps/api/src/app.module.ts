@@ -12,8 +12,8 @@ import { ApplicationsModule } from './modules/applications/applications.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ChatsModule } from './modules/chats/chats.module';
 import { JobsModule } from './modules/jobs/jobs.module';
-import { UsersModule } from './modules/users/users.module';
 import { TelegramModule } from './modules/telegram/telegram.module';
+import { UsersModule } from './modules/users/users.module';
 import { SharedInfrastructureModule } from './shared/infrastructure/shared-infrastructure.module';
 
 function parseCookies(header: string | undefined): Record<string, string> {

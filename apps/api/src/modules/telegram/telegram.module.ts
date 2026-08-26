@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TelegrafModule } from 'nestjs-telegraf';
+
+import { UsersModule } from '../users/users.module';
+
+import { LinkTelegramAccountUseCase } from './application/use-cases/link-telegram-account.use-case';
 import { TelegrafAdapter } from './infrastructure/telegraf.adapter';
 import { TelegramUpdate } from './presentation/telegram.update';
-import { LinkTelegramAccountUseCase } from './application/use-cases/link-telegram-account.use-case';
-import { UsersModule } from '../users/users.module';
 
 @Module({
   imports: [
