@@ -16,7 +16,7 @@ import { UsersModule } from '../users/users.module';
         const token = configService.get<string>('TELEGRAM_BOT_TOKEN');
         const domain = configService.get<string>('TELEGRAM_WEBHOOK_DOMAIN');
         const secret = configService.get<string>('TELEGRAM_WEBHOOK_SECRET');
-        
+
         if (!token) {
           throw new Error('TELEGRAM_BOT_TOKEN is not defined');
         }
@@ -36,11 +36,7 @@ import { UsersModule } from '../users/users.module';
       },
     }),
   ],
-  providers: [
-    TelegrafAdapter,
-    TelegramUpdate,
-    LinkTelegramAccountUseCase,
-  ],
+  providers: [TelegrafAdapter, TelegramUpdate, LinkTelegramAccountUseCase],
   exports: [TelegrafAdapter],
 })
 export class TelegramModule {}

@@ -11,7 +11,11 @@ export class LinkTelegramAccountUseCase {
     private readonly redis: RedisService,
   ) {}
 
-  public async execute(chatId: string, username: string | undefined, token: string | undefined): Promise<string> {
+  public async execute(
+    chatId: string,
+    username: string | undefined,
+    token: string | undefined,
+  ): Promise<string> {
     if (!token) {
       return 'To link your account, please go to your Profile Settings on MedBoard and click "Link Telegram".';
     }
@@ -29,8 +33,8 @@ export class LinkTelegramAccountUseCase {
       });
 
       if (existingUser && existingUser.id !== userId) {
-         // Optionally unlink from previous user, or reject. Let's reject for safety.
-         return '❌ This Telegram account is already linked to another MedBoard profile. Please unlink it first.';
+        // Optionally unlink from previous user, or reject. Let's reject for safety.
+        return '❌ This Telegram account is already linked to another MedBoard profile. Please unlink it first.';
       }
 
       // Update the user

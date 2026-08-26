@@ -20,6 +20,8 @@ export class TelegramUpdate {
 
   @Help()
   public async onHelp(@Ctx() ctx: Context): Promise<void> {
-    await ctx.reply('This bot is used to send you notifications from MedBoard. To link your account, go to your Profile Settings on the website.');
+    await ctx.reply(
+      'This bot is used to send you notifications from MedBoard. To link your account, go to your Profile Settings on the website.',
+    );
   }
 }
