@@ -49,9 +49,11 @@ describe('UserMapper', () => {
         id: 'user-1',
         email: 'emp@example.com',
         role: 'EMPLOYER',
-        firstName: 'Acme',
-        lastName: 'Corp',
+        firstName: 'Emma',
+        lastName: 'Ployer',
         avatarUrl: null,
+        telegramChatId: null,
+        telegramUsername: null,
       });
     });
   });
