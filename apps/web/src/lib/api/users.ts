@@ -405,3 +405,14 @@ export async function deleteAvatar(): Promise<{ id: string; avatarUrl: string | 
   );
   return data.deleteAvatar;
 }
+
+export const DELETE_ACCOUNT_MUTATION = gql`
+  mutation DeleteAccount {
+    deleteAccount
+  }
+`;
+
+export async function deleteAccount(): Promise<boolean> {
+  const data = await gqlClient.request<{ deleteAccount: boolean }>(DELETE_ACCOUNT_MUTATION);
+  return data.deleteAccount;
+}

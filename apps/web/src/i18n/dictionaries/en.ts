@@ -452,6 +452,7 @@ export const en = {
     attachRequired: 'Please attach a PDF or image of the certificate.',
     uploadFailed: 'Failed to upload the certificate. Please try again.',
     doctorEmpty: "This doctor hasn't added any certificates yet.",
+    issuedInFuture: 'The issue date cannot be in the future.',
   },
   applications: {
     title: 'My applications',
@@ -667,6 +668,17 @@ export const en = {
     Dermatology: 'Dermatology',
     Dentistry: 'Dentistry',
     'General Practice': 'General Practice',
+  },
+  account: {
+    deleteAccount: 'Delete account',
+    deleteAccountTitle: 'Delete Account',
+    deleteAccountSubtitle: 'Permanently remove your account and all associated data from Medboard.',
+    deleteAccountConfirm: 'Are you sure you want to delete your account?',
+    deleteAccountWarning:
+      'This action cannot be undone. All your profile information, job applications, and messages will be permanently deleted.',
+    deleteAccountButton: 'Delete my account',
+    deleteAccountSuccess: 'Your account has been successfully deleted.',
+    deleteAccountError: 'Failed to delete account. Please try again or contact support.',
   },
   footer: {
     privacy: 'Privacy',

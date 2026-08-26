@@ -255,6 +255,7 @@ type Mutation {
   applyToJob(coverLetter: String, jobId: ID!): ID!
   closeJob(id: ID!): ID!
   createJob(input: CreateJobInputType!): ID!
+  deleteAccount: Boolean!
   deleteAvatar: User!
   deleteCertificate(id: ID!): ID!
   markConversationRead(id: ID!): Boolean!

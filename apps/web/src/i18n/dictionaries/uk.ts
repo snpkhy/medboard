@@ -448,6 +448,7 @@ export const uk: Dictionary = {
     attachRequired: 'Додайте PDF або зображення сертифіката.',
     uploadFailed: 'Не вдалося завантажити сертифікат. Спробуйте ще раз.',
     doctorEmpty: 'Цей лікар ще не додав жодного сертифіката.',
+    issuedInFuture: 'Дата видачі не може бути в майбутньому.',
   },
   applications: {
     title: 'Мої заявки',
@@ -667,6 +668,18 @@ export const uk: Dictionary = {
     Dermatology: 'Дерматологія',
     Dentistry: 'Стоматологія',
     'General Practice': 'Загальна практика',
+  },
+  account: {
+    deleteAccount: 'Видалити акаунт',
+    deleteAccountTitle: 'Видалення акаунта',
+    deleteAccountSubtitle: "Назавжди видалити ваш акаунт та всі пов'язані дані з Medboard.",
+    deleteAccountConfirm: 'Ви впевнені, що хочете видалити свій акаунт?',
+    deleteAccountWarning:
+      'Цю дію неможливо скасувати. Уся інформація вашого профілю, заявки на роботу та повідомлення будуть видалені назавжди.',
+    deleteAccountButton: 'Видалити мій акаунт',
+    deleteAccountSuccess: 'Ваш акаунт було успішно видалено.',
+    deleteAccountError:
+      'Не вдалося видалити акаунт. Спробуйте ще раз або зверніться до служби підтримки.',
   },
   footer: {
     privacy: 'Конфіденційність',

@@ -106,6 +106,14 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
       return;
     }
 
+    if (issuedAt) {
+      const today = new Date().toISOString().split('T')[0];
+      if (issuedAt > today) {
+        setError(t('certificates.issuedInFuture'));
+        return;
+      }
+    }
+
     setSubmitting(true);
     setError(null);
     try {
@@ -261,6 +269,7 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
                 type="date"
                 fullWidth
                 InputLabelProps={{ shrink: true }}
+                inputProps={{ max: new Date().toISOString().split('T')[0] }}
                 value={issuedAt}
                 onChange={(e) => setIssuedAt(e.target.value)}
               />
