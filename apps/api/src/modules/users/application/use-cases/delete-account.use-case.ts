@@ -14,10 +14,10 @@ export class DeleteAccountUseCase implements UseCase<string, boolean> {
   async execute(userId: string): Promise<boolean> {
     // 1. Delete from Supabase Auth
     await this.authAdmin.deleteUser(userId);
-    
+
     // 2. Delete from Prisma Database
     await this.users.delete(userId);
-    
+
     return true;
   }
 }

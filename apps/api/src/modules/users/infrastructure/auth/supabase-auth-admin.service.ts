@@ -30,7 +30,9 @@ export class SupabaseAuthAdminService implements AuthAdminPort {
   async deleteUser(userId: string): Promise<void> {
     const { error } = await this.getClient().auth.admin.deleteUser(userId);
     if (error) {
-      throw new InternalServerErrorException(`Failed to delete user in auth provider: ${error.message}`);
+      throw new InternalServerErrorException(
+        `Failed to delete user in auth provider: ${error.message}`,
+      );
     }
   }
 }

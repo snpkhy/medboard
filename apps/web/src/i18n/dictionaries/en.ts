@@ -674,7 +674,8 @@ export const en = {
     deleteAccountTitle: 'Delete Account',
     deleteAccountSubtitle: 'Permanently remove your account and all associated data from Medboard.',
     deleteAccountConfirm: 'Are you sure you want to delete your account?',
-    deleteAccountWarning: 'This action cannot be undone. All your profile information, job applications, and messages will be permanently deleted.',
+    deleteAccountWarning:
+      'This action cannot be undone. All your profile information, job applications, and messages will be permanently deleted.',
     deleteAccountButton: 'Delete my account',
     deleteAccountSuccess: 'Your account has been successfully deleted.',
     deleteAccountError: 'Failed to delete account. Please try again or contact support.',

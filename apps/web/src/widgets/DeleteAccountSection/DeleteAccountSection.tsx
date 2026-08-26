@@ -44,12 +44,8 @@ export function DeleteAccountSection() {
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         {t('account.deleteAccountSubtitle')}
       </Typography>
-      
-      <Button
-        variant="contained"
-        color="error"
-        onClick={() => setOpen(true)}
-      >
+
+      <Button variant="contained" color="error" onClick={() => setOpen(true)}>
         {t('account.deleteAccount')}
       </Button>
 
