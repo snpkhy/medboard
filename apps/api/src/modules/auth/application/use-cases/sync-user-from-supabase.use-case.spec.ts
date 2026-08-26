@@ -10,9 +10,11 @@ function makeUser(id: string, email = 'u@example.com'): User {
   return User.restore(id, {
     email: Email.create(email),
     role: UserRole.Doctor,
-    firstName: 'Old',
-    lastName: 'Name',
+    firstName: 'Fn',
+    lastName: 'Ln',
     avatarUrl: null,
+    telegramChatId: null,
+    telegramUsername: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });
