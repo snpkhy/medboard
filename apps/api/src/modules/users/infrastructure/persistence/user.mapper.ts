@@ -12,6 +12,8 @@ export class UserMapper {
       firstName: row.firstName,
       lastName: row.lastName,
       avatarUrl: row.avatarUrl,
+      telegramChatId: row.telegramChatId,
+      telegramUsername: row.telegramUsername,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     });
@@ -25,6 +27,8 @@ export class UserMapper {
       firstName: user.firstName,
       lastName: user.lastName,
       avatarUrl: user.avatarUrl,
+      telegramChatId: user.telegramChatId,
+      telegramUsername: user.telegramUsername,
     };
   }
 }

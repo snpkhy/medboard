@@ -9,6 +9,8 @@ export interface UserProps {
   firstName: string;
   lastName: string;
   avatarUrl: string | null;
+  telegramChatId: string | null;
+  telegramUsername: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -35,6 +37,8 @@ export class User extends AggregateRoot<string> {
       firstName: args.firstName,
       lastName: args.lastName,
       avatarUrl: null,
+      telegramChatId: null,
+      telegramUsername: null,
       createdAt: now,
       updatedAt: now,
     });
@@ -60,6 +64,12 @@ export class User extends AggregateRoot<string> {
   }
   get avatarUrl(): string | null {
     return this.props.avatarUrl;
+  }
+  get telegramChatId(): string | null {
+    return this.props.telegramChatId;
+  }
+  get telegramUsername(): string | null {
+    return this.props.telegramUsername;
   }
   get createdAt(): Date {
     return this.props.createdAt;
