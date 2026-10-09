@@ -53,7 +53,7 @@ jobs:
           size=$(stat -c%s medboard-*.dump.gz.gpg)
           test "$size" -gt 4096 || { echo "Dump is only ${size} bytes — treating as failed"; exit 1; }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: db-backup
           path: medboard-*.dump.gz.gpg
